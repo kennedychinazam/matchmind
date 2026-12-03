@@ -11,7 +11,15 @@ test('partial ingestion remains partial even when inherited collector returns ok
 test('missing fields and retained issues cannot become a clean collector completion',()=>{const o=observation();delete o.receipt.body.upsertError;assert.equal(collectorReceiptHealth(o).state,'unverified');o.receipt.body=body();o.receipt.body.issues=['invented-private'];assert.equal(collectorReceiptHealth(o).state,'partial');});
 test('newest edition freshness is checked independently of publisher SQL success',()=>{const result=publicationHealth({observedAt:'2026-11-27T15:00:00Z',newestAsOf:'2026-11-27T14:40:00Z',lastPublisherSqlSuccess:'2026-11-27T14:59:59Z'});assert.equal(result.publisher.state,'stale');assert.equal(result.publisherSql,'observed');assert.equal(result.collector.state,'unverified');});
 test('a fresh edition does not imply verified downstream collection',()=>{const result=publicationHealth({observedAt:'2026-11-27T15:00:00Z',newestAsOf:'2026-11-27T14:58:00Z'});assert.equal(result.publisher.state,'fresh');assert.equal(result.collector.state,'unverified');});
-test('invalid/future timestamps fail closed, and freshness threshold is explicit',()=>{for(const newestAsOf of['invalid','2026-11-27T15:00:01Z'])assert.equal(publicationHealth({observedAt:'2026-11-27T15:00:00Z',newestAsOf}).publisher.state,'unknown');assert.equal(publicationHealth({observedAt:'2026-11-27T15:00:00Z',newestAsOf:'2026-11-27T14:58:00Z',maxEditionAgeSeconds:100}).publisher.state,'stale');});
+test('invalid/future timestamps fail closed, and freshness threshold is explicit',()=>{for(const newestAsOf of['invalid','2026-11-27T15:00:01Z'])assert.equal(publicationHealth({observedAt:'2026-11-27T15:00:00Z',newestAsOf}).publisher.state,'unknown');assert.equal(publicationHealth({observedAt:'2026-11-27T15:00:00Z',newestAsOf:'2026-11-27T14:58:00Z',maxEditionAgeSeconds:100}).publisher.state,'stale');
+ const observedAt='2026-03-02T12:00:30Z', invalid='2026-02-30T12:00:00Z';
+ const badEdition=publicationHealth({observedAt,newestAsOf:invalid,lastPublisherSqlSuccess:invalid});
+ assert.deepEqual(badEdition.publisher,{state:'unknown',reason:'edition_unavailable'});
+ assert.equal(badEdition.publisherSql,'unverified');
+ assert.deepEqual(publicationHealth({observedAt:invalid}).publisher,{state:'unknown',reason:'observation_invalid'});
+ const leap=publicationHealth({observedAt:'2024-03-01T01:01:00Z',newestAsOf:'2024-02-29T23:00:00-02:00'});
+ assert.deepEqual(leap.publisher,{state:'fresh',reason:'edition_age',ageSeconds:60});
+});
 
 test('missing transport timeout flag and invalid/reversed date windows stay unverified',()=>{
  const o=observation();delete o.receipt.timedOut;assert.equal(collectorReceiptHealth(o).state,'unverified');

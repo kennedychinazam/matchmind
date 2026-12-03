@@ -1,6 +1,6 @@
 // Private operational projections. Never return provider payloads, headers, errors or credentials.
 /** @param {unknown} v */
-const timestamp=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v)&&Number.isFinite(Date.parse(v))?Date.parse(v):NaN;
+const timestamp=v=>typeof v==='string'&&v[10]==='T'&&day(v.slice(0,10))&&Number.isFinite(Date.parse(v))?Date.parse(v):NaN;
 /** @param {unknown} v */
 const nonnegative=v=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
 /** @param {unknown} v */
