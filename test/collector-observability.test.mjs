@@ -17,3 +17,22 @@ test('missing transport timeout flag and invalid/reversed date windows stay unve
  const o=observation();delete o.receipt.timedOut;assert.equal(collectorReceiptHealth(o).state,'unverified');
  for(const window of[{from:'2026-11-31',to:'2026-12-04'},{from:'2026-12-04',to:'2026-11-27'}]){const x=observation();x.receipt.body.window=window;assert.equal(collectorReceiptHealth(x).state,'unverified');}
 });
+
+for(const field of ['detailFetchFails','injFetchFails']){
+ test(field+' prevents a clean receipt after a failed fetch',()=>{
+  const o=observation();
+  Object.assign(o.receipt.body,{detailFetchFails:0,injFetchFails:0});
+  assert.deepEqual(collectorReceiptHealth(o),{state:'completed',reason:'matched_normal_response'});
+  o.receipt.body[field]=1;
+  o.receipt.body.detailLastFetchFail='invented private detail';
+  o.receipt.body.injLastFail='invented private injury';
+  assert.deepEqual(collectorReceiptHealth(o),{state:'partial',reason:'collector_warning'});
+ });
+ test(field+' rejects malformed counters',()=>{
+  for(const count of [-1,0.5,'1',null,Number.MAX_SAFE_INTEGER+1]){
+   const o=observation();
+   o.receipt.body[field]=count;
+   assert.deepEqual(collectorReceiptHealth(o),{state:'unverified',reason:'response_contract'});
+  }
+ });
+}

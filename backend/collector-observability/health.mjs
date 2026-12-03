@@ -24,6 +24,12 @@ export function collectorReceiptHealth({expectedRequestId,receipt}={}){
  const errors=['upsertError','oddsWriteError','oddsQueryError','detailQueryError','detailStampError','byIdError'];
  if(errors.some(k=>!Object.hasOwn(b,k)))return{state:'unverified',reason:'response_contract'};
  if(errors.some(k=>b[k]!==null)||b.WARNING||!Array.isArray(b.issues)||b.issues.length)return{state:'partial',reason:'collector_warning'};
+ // Normal af-47/48 receipts expose detail and injury failures independently of issues.
+ for(const key of ['detailFetchFails','injFetchFails']){
+  if(!Object.hasOwn(b,key))continue;
+  if(!nonnegative(b[key]))return{state:'unverified',reason:'response_contract'};
+  if(b[key]!==0)return{state:'partial',reason:'collector_warning'};
+ }
  return{state:'completed',reason:'matched_normal_response'};
 }
 /** @param {{observedAt?:unknown,newestAsOf?:unknown,lastPublisherSqlSuccess?:unknown,collector?:CollectorObservation,maxEditionAgeSeconds?:number}} [observation] */
