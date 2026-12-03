@@ -49,7 +49,7 @@ export async function secureGeneration({admin,user,body,dailyLimit,providers,ava
  const quota={used:allocation.used,limit,quota_day:allocation.quota_day};
  const provenance={fxid:request.fxid,source_hash:sourceHash,prompt_version:PROMPT_VERSION,source_scope:private_?'private':'shared',selection_evidence:private_?'private':selectionEvidence(source)};
  if(allocation.status==='cached'){
-  try{const out=validOutput(allocation.output,request.mode);return{status:200,body:{ok:true,cached:true,mode:request.mode,text:out.text,provider:id,providerLabel:out.model||out.providerLabel,context:out.context,sources:out.sources,...quota,...provenance}};}
+  try{const out=validOutput(allocation.output,request.mode);return{status:200,body:{ok:true,cached:true,mode:request.mode,text:out.text,provider:id,providerLabel:out.providerLabel,context:out.context,sources:out.sources,...quota,...provenance}};}
   catch{return{status:503,body:{ok:false,error:'Stored AI analysis is unavailable.',...quota}};}
  }
  if(allocation.status==='quota')return{status:429,body:{ok:false,quotaExceeded:true,error:'The daily AI request allowance is fully allocated. It resets at midnight UTC.',...quota}};
