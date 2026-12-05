@@ -58,7 +58,7 @@ const LEAN_UP_PATH = path.join(REPO, 'release', 'lean-tiers', 'LEAN-TIERS-up.sql
 const ODDS_UP_PATH = path.join(REPO, 'release', 'odds-display', 'ODDS-DISPLAY-up.sql');
 const LOCK_ROOTS = [REPO, ...(CANONICAL && CANONICAL !== REPO ? [CANONICAL] : [])];
 const DEADLINE_MS = 300000;
-const EXPECTED_CHECKS = 37;
+const EXPECTED_CHECKS = 43;
 const STARTED = Date.now();
 const remaining = () => DEADLINE_MS - (Date.now() - STARTED);
 
@@ -505,6 +505,102 @@ do $a$declare caught boolean:=false; msg text; n int; begin
   and (select count(*)=n from mm_fixture_delivery.editions));
 end$a$;
 grant select(fxid) on public.predictions_retired to mm_display_materializer;
+
+-- ---------------------------------------------------------------------------------------------
+-- Three additional checks. They extend coverage only: no check above is restated, weakened or
+-- renumbered, and every one of them restores the database it touched.
+-- ---------------------------------------------------------------------------------------------
+
+-- Fixture 2000721 carries no prediction, no retired row and no lean, so a slip leg on it is the
+-- only possible issued reference. Checks 15/16 evidence an issued row through a prediction
+-- (refs=predictions:1); the three seeded slip legs sit on rows that are already OK, so the
+-- refs_total>0 branch is never reached through its slip term.
+insert into public.fixtures values
+(2000721,42,'Synthetic League','XX',to_char(current_date,'YYYY-MM-DD'),'19:45','NS',null,
+'Home 721','Away 721',null,null,null,null,null,null,null,'synthetic');
+insert into public.daily_slips values
+(to_char(current_date,'YYYY-MM-DD'),'Standard',4.1,368,'synthetic',jsonb_build_array(jsonb_build_object('fxid',2000721,'d',
+to_char(current_date,'YYYY-MM-DD'),'t','19:45','h','Home 721','a','Away 721','lid',42,'code','1',
+'p',0.7,'market','match_result','tab','test','rank',1,'sel','synthetic')));
+do $a$declare cb jsonb; cards jsonb; r jsonb; refs jsonb; caught boolean:=false; msg text; begin
+update public.shared_records set payload=jsonb_build_object('v',1,'ahead',7,'builtAt',${TS},
+'n',1,'notPassed',0,'noBars',0,'rows',jsonb_build_array(
+mm_test.row(2000721,'Away 721','Home 721',to_char(current_date,'YYYY-MM-DD'),'19:45','Pick 721')))
+where key='board';
+select payload into cb from public.shared_records where key='board';
+select jsonb_build_array(jsonb_build_object('fxid',f.fxid,'lid',f.lid,'home',f.home,
+'away',f.away,'date',f.date,'time',f.time)) into cards
+from public.fixtures f where f.fxid=2000721;
+r := mm_fixture_delivery.reconcile_board(cb, cards, mm_test.issued());
+select value->'refs' into refs from jsonb_array_elements(r->'entries') value;
+perform mm_test.check('a slip-leg reference alone prevents quarantine of an issued mismatch',
+(r->'summary'->>'ok')::int=0 and (r->'summary'->>'quarantined')::int=0
+and (r->'summary'->>'issuedReview')::int=1 and r->'summary'->>'blocked'='ISSUED-REVIEW-REQUIRED'
+and jsonb_array_length(r->'nextBoard'->'rows')=1 and r->'nextBoard'->'rows'->0->>'f'='2000721'
+and (refs->>'predictions')::int=0 and (refs->>'predictionsRetired')::int=0
+and (refs->>'leans')::int=0 and (refs->>'slipRefs')::int=1 and (refs->>'total')::int=1);
+begin perform mm_fixture_delivery.reconcile_or_fail(cb, cards, mm_test.issued());
+exception when others then caught:=true; msg:=sqlerrm; end;
+perform mm_test.check('a slip-leg-only issued mismatch is blocked by reconcile_or_fail',
+caught and msg like 'ISSUED-NEEDS-REVIEW:%fxid=2000721%'
+and msg like '%refs=predictions:0 retired:0 leans:0 slips:1%'
+and msg like '%action=keep-and-review-issued%' and msg like '%HOME-AWAY-SWAPPED%');
+end$a$;
+delete from public.daily_slips where step='synthetic' and odds=4.1;
+delete from public.fixtures where fxid=2000721;
+update public.shared_records set payload=(select payload from mm_test.orig_board) where key='board';
+
+-- (2) A slip outside the seven-day projection window. Every other seeded daily_slips row carries
+-- day=TODAY, inside the "day::date between day_utc-6 and day_utc" window that materialize()
+-- projects, so the historical path is never reached. This slip is dated one day older than the
+-- window opens and references fixture 2000722, which has no prediction, no retired row and no lean.
+-- FINDING: materialize() projects slips from that window only, so its issued inventory cannot see
+-- this slip at all. The classifier is handed zero references for the row and quarantines it, even
+-- though an issued slip names that fixture. Handed the whole daily_slips table instead, the same
+-- row is protected. Both outcomes are asserted below; the first is the defect, not a pass.
+insert into public.fixtures values
+(2000722,42,'Synthetic League','XX',to_char(current_date,'YYYY-MM-DD'),'19:45','NS',null,
+'Home 722','Away 722',null,null,null,null,null,null,null,'synthetic');
+insert into public.daily_slips values
+(to_char(current_date-7,'YYYY-MM-DD'),'Standard',4.2,368,'synthetic',jsonb_build_array(jsonb_build_object('fxid',2000722,'d',
+to_char(current_date-7,'YYYY-MM-DD'),'t','19:45','h','Home 722','a','Away 722','lid',42,'code','1',
+'p',0.7,'market','match_result','tab','test','rank',1,'sel','synthetic')));
+do $a$declare cb jsonb; cards jsonb; r jsonb; e jsonb; win jsonb; windowed boolean; begin
+update public.shared_records set payload=jsonb_build_object('v',1,'ahead',7,'builtAt',${TS},
+'n',1,'notPassed',0,'noBars',0,'rows',jsonb_build_array(
+mm_test.row(2000722,'Away 722','Home 722',to_char(current_date,'YYYY-MM-DD'),'19:45','Pick 722')))
+where key='board';
+select payload into cb from public.shared_records where key='board';
+select jsonb_build_array(jsonb_build_object('fxid',f.fxid,'lid',f.lid,'home',f.home,
+'away',f.away,'date',f.date,'time',f.time)) into cards
+from public.fixtures f where f.fxid=2000722;
+-- The inventory materialize() actually builds: slips restricted to its own projection window.
+windowed := pg_get_functiondef('mm_fixture_delivery.materialize()'::regprocedure)
+ like '%day::date between day_utc-6 and day_utc%';
+win := jsonb_set(mm_test.issued(),'{slips}',coalesce((select jsonb_agg(jsonb_build_object('legs',legs))
+ from public.daily_slips where day::date between current_date-6 and current_date),'[]'::jsonb));
+r := mm_fixture_delivery.reconcile_board(cb, cards, win);
+select value into e from jsonb_array_elements(r->'entries') value;
+perform mm_test.check(
+'a slip older than the seven-day window is invisible to the integration: the issued row is quarantined',
+windowed
+and (e->>'cls')='STALE-UNISSUED-QUARANTINE' and (e->>'action')='quarantine-stale-unissued'
+and ((e->'refs')->>'predictions')::int=0 and ((e->'refs')->>'slipRefs')::int=0
+and ((e->'refs')->>'total')::int=0
+and jsonb_array_length(r->'nextBoard'->'rows')=0
+and (r->'summary'->>'blocked') is null and (r->'summary'->>'quarantined')::int=1);
+r := mm_fixture_delivery.reconcile_board(cb, cards, mm_test.issued());
+select value->'refs' into e from jsonb_array_elements(r->'entries') value;
+perform mm_test.check(
+'the same row is protected when the inventory is the whole slip table, so the window is the cause',
+(e->>'slipRefs')::int=1 and (e->>'total')::int=1 and (e->>'predictions')::int=0
+and (r->'summary'->>'issuedReview')::int=1 and r->'summary'->>'blocked'='ISSUED-REVIEW-REQUIRED'
+and jsonb_array_length(r->'nextBoard'->'rows')=1
+and (select count(*)=1 from public.daily_slips where step='synthetic' and odds=4.2));
+end$a$;
+delete from public.daily_slips where step='synthetic' and odds=4.2;
+delete from public.fixtures where fxid=2000722;
+update public.shared_records set payload=(select payload from mm_test.orig_board) where key='board';
 `;
 
 const downAssertionsSql = String.raw`
@@ -598,6 +694,98 @@ end$a$;
 update public.fixtures set home='Home 1' where fxid=2000001;
 `);
   if (restore.status !== 0) throw new Error(`restoring the synthetic fixture failed: ${restore.stderr || ''}`);
+}
+
+// Concurrent ISSUANCE. concurrentFixtureChange() above is a concurrent fixture identity change; this
+// one commits a NEW issued row (a prediction plus a slip leg on a fixture the board does not carry)
+// while materialise() runs. The check asserts the consistency invariant that holds either way and
+// reports the observed membership, so it does not presuppose which snapshot wins.
+async function concurrentIssuance() {
+const args = psqlArgs();
+const child = spawn('docker', args, { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+child.stdin.write(String.raw`
+begin;
+insert into public.fixtures values
+(2000723,42,'Synthetic League','XX',to_char(current_date,'YYYY-MM-DD'),'19:45','NS',null,
+'Issued Home','Issued Away',null,null,null,null,null,null,null,'synthetic');
+insert into public.predictions
+select 2000723,42,'Synthetic League','Issued Home','Issued Away','Concurrent Pick',0.71,'match_result',
+0.5,0.3,0.2,1.4,1.1,to_char(current_date,'YYYY-MM-DD'),'19:45',null,null,null,368;
+insert into public.daily_slips values
+(to_char(current_date,'YYYY-MM-DD'),'Standard',4.3,368,'synthetic',jsonb_build_array(jsonb_build_object('fxid',2000723,'d',
+to_char(current_date,'YYYY-MM-DD'),'t','19:45','h','Issued Home','a','Issued Away','lid',42,'code','1',
+'p',0.7,'market','match_result','tab','test','rank',1,'sel','synthetic')));
+select pg_sleep(3);
+commit;
+`);
+child.stdin.end();
+let childErr = '';
+child.stderr.on('data', (b) => { childErr += b.toString('utf8'); });
+const done = new Promise((resolve) => child.on('exit', resolve));
+
+await sleep(900);
+const during = psql(String.raw`
+-- Which snapshot the overlapping publication took is not assumed here: it is read out and named in
+-- the check itself, so the TAP line records the observed outcome. The assertion is the invariant
+-- that holds whichever snapshot won.
+do $a$declare caught boolean:=false; msg text; n int; p boolean; c boolean; label text; begin
+select count(*) into n from mm_fixture_delivery.editions;
+begin perform mm_fixture_delivery.materialize(); exception when others then caught:=true; msg:=sqlerrm; end;
+select mm_fixture_delivery.payload_valid(payload)
+into p from mm_fixture_delivery.editions order by as_of desc,edition_id desc limit 1;
+select exists(select 1 from jsonb_array_elements(
+(select payload->'cards' from mm_fixture_delivery.editions order by as_of desc,edition_id desc limit 1))
+cv where cv->>'fxid'='2000723') into c;
+label := case when c then 'the overlapping edition already carries the new issuance'
+ else 'the overlapping edition does not yet carry the new issuance' end;
+perform mm_test.check('a publication overlapping a concurrent issuance stays consistent: '||label,
+not caught and msg is null
+and (select count(*)=n+1 from mm_fixture_delivery.editions)
+and p);
+end$a$;
+`);
+addTap(`${during.stdout || ''}\n${during.stderr || ''}`);
+if (during.status !== 0) {
+console.error(during.stdout || '');
+console.error(during.stderr || '');
+throw new Error('concurrent issuance publication failed');
+}
+
+const code = await done;
+if (code !== 0) throw new Error(`concurrent issuance failed: ${childErr.slice(0, 400)}`);
+
+const after = psql(String.raw`
+do $a$declare n int; latest jsonb; npred int; nslips int; cards jsonb; sliplegs jsonb; begin
+select count(*) into n from mm_fixture_delivery.editions;
+perform mm_fixture_delivery.materialize();
+select payload into latest from mm_fixture_delivery.editions order by as_of desc,edition_id desc limit 1;
+select count(*) into npred from public.predictions where fxid=2000723;
+select count(*) into nslips from public.daily_slips where step='synthetic' and odds=4.3;
+select jsonb_path_query_array(latest,'$.cards[*].fxid') into cards;
+select coalesce((select jsonb_agg(leg->>'fxid') from jsonb_array_elements(latest->'slips') s
+cross join lateral jsonb_array_elements(coalesce(s->'legs','[]'::jsonb)) leg),'[]'::jsonb) into sliplegs;
+perform mm_test.check('an issuance committed during materialise is carried by the next edition',
+npred=1 and nslips=1
+and (select count(*)=n+1 from mm_fixture_delivery.editions)
+and mm_fixture_delivery.payload_valid(latest)
+and (latest->'board'->>'n')::int=jsonb_array_length(latest->'board'->'rows')
+and cards @> jsonb_build_array(2000723)
+and sliplegs @> '["2000723"]'::jsonb);
+end$a$;
+`);
+addTap(`${after.stdout || ''}\n${after.stderr || ''}`);
+if (after.status !== 0) {
+console.error(after.stdout || '');
+console.error(after.stderr || '');
+throw new Error('concurrent issuance outcome was not consistent');
+}
+
+const restore = psql(String.raw`
+delete from public.daily_slips where step='synthetic' and odds=4.3;
+delete from public.predictions where fxid=2000723;
+delete from public.fixtures where fxid=2000723;
+`);
+if (restore.status !== 0) throw new Error(`restoring the synthetic issuance failed: ${restore.stderr || ''}`);
 }
 
 let printed = false;
@@ -763,6 +951,9 @@ insert into mm_test.prior select md5(prosrc),prosrc from pg_proc
   // Before commit the publisher must see one consistent snapshot; after commit the issued row must be
   // kept and blocked, never silently reassigned to the new identity.
   await concurrentFixtureChange();
+
+// Issuance committed by another connection while materialise() runs. Observed outcome asserted.
+await concurrentIssuance();
 
   const d = psql(down);
   addTap(`${d.stdout || ''}\n${d.stderr || ''}`);

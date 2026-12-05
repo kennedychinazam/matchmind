@@ -31,13 +31,19 @@ ok 28 - 20,000 unrelated issued rows do not change the reconciled edition
 ok 29 - the integration collects references with a bounded fxid predicate
 ok 30 - counters stay meaningful and add up to the board
 ok 31 - materialize() fails closed when the retired inventory is unreadable
-ok 32 - a publication overlapping an uncommitted fixture change sees one consistent snapshot
-ok 33 - an issued row is kept and blocked, never silently reassigned
-ok 34 - RECONCILE-down.sql drops the reconciliation functions
-ok 35 - down restores the exact prior materialize() definition
-ok 36 - down removes the narrow predictions_retired read
-ok 37 - the restored prior materialize() still parses and publishes the pruned board
-1..37
-# pass 37
+ok 32 - a slip-leg reference alone prevents quarantine of an issued mismatch
+ok 33 - a slip-leg-only issued mismatch is blocked by reconcile_or_fail
+ok 34 - a slip older than the seven-day window is invisible to the integration: the issued row is quarantined
+ok 35 - the same row is protected when the inventory is the whole slip table, so the window is the cause
+ok 36 - a publication overlapping an uncommitted fixture change sees one consistent snapshot
+ok 37 - an issued row is kept and blocked, never silently reassigned
+ok 38 - a publication overlapping a concurrent issuance stays consistent: the overlapping edition does not yet carry the new issuance
+ok 39 - an issuance committed during materialise is carried by the next edition
+ok 40 - RECONCILE-down.sql drops the reconciliation functions
+ok 41 - down restores the exact prior materialize() definition
+ok 42 - down removes the narrow predictions_retired read
+ok 43 - the restored prior materialize() still parses and publishes the pruned board
+1..43
+# pass 43
 # fail 0
-# duration_ms 121577
+# duration_ms 70888
