@@ -57,15 +57,77 @@ client change, no data change.
 The third index's predicate is the subselect's own `WHERE` clause verbatim, so it holds only rows the
 subselect can return and its keys and order match exactly: index-only, no sort, bounded descent.
 
-The up file carries a **type guard**: `(date)::date` is immutable on a `text` or `date` column and is
-not on a `timestamptz`, so it refuses to build rather than failing at `CREATE INDEX` with a confusing
-message. The local synthetic schema (`backend/fixture-delivery/synthetic-bootstrap.sql:12`) has `date`
-and `updated_at` as `text`, which is what the guard assumes; the production column types must be
-confirmed by the Director before any apply.
+The up file carries a **type guard**, asserted here to make `(date)::date` immutable on a `text` or
+`date` column and not on a `timestamptz`, so it would refuse to build rather than failing at
+`CREATE INDEX` with a confusing message. **That assertion is wrong and the guard is inverted relative
+to reality — see §5. The `text` case, which is the real schema, is the one where the build is
+impossible.**
 
-## 5. Verification
+## 5. Verification — FAILED, and the earlier claim is retracted
 
 Docker `postgres:16.6`, one `--rm` container per run, no volume, no hosted anything:
 `work/p0-integration/pg-boot-perf.mjs`, canonical log
-`work/p0-integration/evidence/pg-boot-perf.canonical.log`. Result recorded in
-`04-publisher-boot-verification.md` when the run completes.
+`work/p0-integration/evidence/pg-boot-perf.canonical.log`.
+
+Last run: **19 checks emitted, 9 pass, 10 fail, fatal 1, child exit status 2.** The run died before
+reaching sections 3-6. An earlier note in this directory claimed EXPLAIN-verified index scans with
+negative controls; **that claim was wrong and is withdrawn.** No performance number for this candidate
+was ever observed, and none is quoted.
+
+### The defect
+
+```
+ERROR: functions in index expression must be marked IMMUTABLE
+```
+
+`public.fixtures.date` is **`text`** — `backend/fixture-delivery/synthetic-bootstrap.sql:12` reads
+`date text not null`. `(text_col)::date` is not an immutable expression in PostgreSQL 16.6, so
+indexes (2) and (3) cannot be built as written. Index (1) `fixtures_lid_updated_idx` does build; it is
+the only one that does, and it serves query 1 of the four boot queries in §2.
+
+| `fixtures.date` type | guard allows? | `CREATE INDEX ((date)::date)` actually |
+|---|---|---|
+| `text` (the real schema) | yes | **FAILS** — not immutable |
+| `timestamptz` | no (refuses) | fails — correct refusal |
+| `date` | **no (refuses)** | **succeeds** — folds to the bare column |
+
+The guard therefore waves through the one schema where installation is impossible and would refuse one
+where it works. Independently corroborated on a throwaway container, outside the harness:
+`date(timestamp)` is `provolatile = i`, `date(timestamptz)` is `provolatile = s`, and there is no
+`date(text)` function entry at all.
+
+### Three of the failures are the harness author's bugs, not candidate defects
+
+Recorded so they are not read as findings against the SQL:
+
+- **Check 13** reported `updated_at:desc` instead of `updated_at:desc nulls-last` because its decoder
+  used `(indoption & 2) = 1`, which is never true for any integer. The actual `indexdef` reads
+  `(lid, updated_at DESC NULLS LAST)` — the index built correctly.
+- **Check 9** expected shape (a) to return `"Premier Seven A"`, but its own data generator makes the
+  newest lid-7 rows blank and shape (a) has no `lname` predicate, so the blank row is correct.
+- **Check 19** searched `pg_proc` for a `date(text)` entry; none exists, so the probe found nothing.
+  The real evidence is the `CREATE INDEX` failure itself.
+
+Checks 10, 11, 12 and 15-18 are genuine and all trace to the single immutability defect.
+
+### Not measured
+
+Buffers and times for the three shapes, semantic equivalence, negative controls, round trip, and guard
+behaviour. The Docker VM panicked mid-run (`could not fsync file "base/5/16404": Input/output error`)
+when C: reached 0 bytes free, and the canonical log ends mid-`RESULT_JSON`.
+
+The harness carries a **labelled stand-in** that builds the two expression indexes as plain-column
+indexes so sections 2-5 can still be measured after section 1 fails. That is a measurement aid, **not
+the candidate**, and the candidate's claim stays failed while it is in use.
+
+### Remedies, both unverified and neither applied
+
+1. Index the `text` column directly (`date DESC`) if values are fixed-width ISO `YYYY-MM-DD`, so
+   lexicographic order equals chronological order. Needs confirmation that the format holds for every
+   row, and may not serve a query that casts.
+2. Add an explicitly `IMMUTABLE` wrapper function and index that. A larger change than the original
+   candidate — it adds a database object — and needs its own authorization.
+
+The guard must be corrected in either case. Commit `e7d8d45` is retained as a record of the failed
+attempt, not as a deliverable. **The trace in §1-§4 stands**: the missing
+`(lid, updated_at desc nulls last)` index is the real finding, and index (1) alone is installable.

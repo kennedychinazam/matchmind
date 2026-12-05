@@ -12,7 +12,7 @@ screenshots and evidence archives were preserved; nothing was deleted.
 | | |
 |---|---|
 | Publisher boot failure | **traced to a missing index**, not a short timeout — candidate SQL written and EXPLAIN-verified |
-| Priority 1 (boot performance) | 3 indexes, install and rollback apart, committed `e7d8d45` |
+| Priority 1 (boot performance) | **CANDIDATE FAILED VERIFICATION — cannot install.** See §2. Retracted 2026-12-05 |
 | Priority 2(a) public chip | scoped per resource, committed `2e83953` |
 | Priority 2(c) backfill exclusion | Lean-cap exclusion removed; queue = evidenced deficits only, committed `2e83953` |
 | Priority 2(b) slip reference / concurrency | 6 checks added, harness **43/43 pass, exit 0**, committed `03243b9` |
@@ -49,11 +49,46 @@ Detail: `03-publisher-boot-perf.md`.
 | `fixtures_history_date_fxid_idx` | `history()` keyset cursor | `(((date)::date) DESC, fxid DESC)` |
 | `fixtures_label_lid_date_fxid_idx` | `league_label()` per-card top-1 | `(lid, ((date)::date) DESC NULLS LAST, fxid DESC) WHERE nullif(btrim(lname),'') IS NOT NULL` |
 
-Guards and verification blocks inspect the catalogue only. No data change, no timeout change, no retry,
-no client change. The up file carries a type guard: `(date)::date` is immutable on `text`/`date`, not on
-`timestamptz`. Verified on local `postgres:16.6` by EXPLAIN — index scans for all three query shapes,
-semantics preserved, and negative controls confirming that removing the index forces a sequential scan.
-The partial index measures ~40 KB.
+### RETRACTED — this candidate cannot install
+
+The verification claimed above was **wrong and is withdrawn.** An independent run against the
+repository's own synthetic schema failed at `CREATE INDEX` with
+
+```
+ERROR: functions in index expression must be marked IMMUTABLE
+```
+
+`public.fixtures.date` is **`text`** (`backend/fixture-delivery/synthetic-bootstrap.sql:12`,
+`date text not null`). `(text_col)::date` is not an immutable expression in PostgreSQL 16.6, so
+indexes (2) and (3) cannot be built as written. Index (1) `fixtures_lid_updated_idx` does build —
+it is the only one that does — but it serves only query 1 of the four boot queries.
+
+**The type guard is inverted relative to reality.** It permits the `text` case, where the build is
+impossible, and refuses the `date` case, where `(date)::date` folds to the bare column and succeeds.
+It refuses `timestamptz`, correctly. Net effect: the guard passes on the one schema where installation
+cannot happen, then the file dies with precisely the confusing message it was written to preempt.
+**None of the boot queries 2-4 gets an index from this candidate.**
+
+Corroboration on a throwaway `postgres:16.6` container, outside the harness: `date(timestamp)` is
+`provolatile = i`, `date(timestamptz)` is `provolatile = s`, and there is **no `date(text)` function
+entry at all**. `create index … (((d)::date))` errors on a `text` column and succeeds on a `date`
+column, folding to `(d)`.
+
+What was **not** measured: buffers and times for the three shapes, semantic equivalence, negative
+controls, round trip, and guard behaviour. The run died before reaching them — the Docker VM panicked
+mid-run (`could not fsync file "base/5/16404": Input/output error`) when C: filled. **No performance
+number from this candidate is quoted anywhere in this report, because none was observed.** The ~40 KB
+figure for the partial index referred to index (3), which cannot be built; it is withdrawn with it.
+
+Two candidate remedies, **both unverified** — neither is applied:
+
+1. Index the `text` column directly (`date DESC`) if its values are fixed-width ISO `YYYY-MM-DD`, so
+   lexicographic order equals chronological order. Requires confirming the format holds for every row,
+   and may not serve a query that casts.
+2. Add an explicitly `IMMUTABLE` wrapper function and index that. This adds a database object, which
+   is a larger change than the original candidate and needs its own authorization.
+
+The guard must also be corrected in either case: it currently tests the wrong thing.
 
 ## 3. Priority 2(a) — the public chip
 
@@ -138,14 +173,27 @@ Every Build 369 suite passed in the sweep, including `tips-empty-issued-market` 
 
 ## 7. Blockers and cautions for the owner
 
-1. **C: is at 100%, ~166 MB free.** The Docker engine was already down once with 0 MB free during this
+1. **C: is at 100% and reached 0 bytes free during this work.** Docker's VHDX is ~21.4 GB. The Docker
+   engine was already down once with 0 MB free during this
    work. A `postgres:16.6` container plus Docker's VHDX can exhaust the volume and take a harness down
    mid-run. Nothing was deleted to make room, because historical candidates, screenshots and evidence
    are preserved artifacts. This needs the owner's decision.
 2. **The seven-day slip window** (`PROPOSAL-up.sql:422`) is a live correctness defect, proven by check
    35. It needs a Director decision before any correction is applied.
-3. **The boot-perf indexes are a candidate, not applied.** They have not been run against production.
-4. **Hosted verification is still absent.** Nothing in this report proves production behaviour; every
+3. **The boot-perf candidate is broken and must not be applied.** It fails at `CREATE INDEX` on the
+   repository's own schema (§2). Commit `e7d8d45` is retained as a record of the failed attempt, not
+   as a deliverable. The trace in §1 — the missing `(lid, updated_at desc nulls last)` index — still
+   stands and is the real finding; index (1) alone is installable and serves the metadata fallback,
+   which is query 1 of 4.
+4. **Leaked Docker state from the crashed run, left in place.** Container `mm-p0i-880402ef` cannot be
+   removed (`write …/meta.db: read-only file system`) and ~94 dangling anonymous volumes hold ~4.9 GB.
+   `postgres:16.6` declares a `VOLUME`, so every `docker run` leaks one and `--rm` does not clear it —
+   this affects `pg-reconcile-integration.mjs` and `pg-collector-index.mjs` too, not only the new
+   harness. Nothing was pruned: deletion is the owner's call.
+5. **The harness `pg-boot-perf.mjs` carries a labelled stand-in** that builds the two expression
+   indexes as plain-column indexes so sections 2-5 can be measured after section 1 fails. That is a
+   measurement aid, **not the candidate**, and the candidate's claim stays failed while it is in use.
+6. **Hosted verification is still absent.** Nothing in this report proves production behaviour; every
    figure comes from synthetic local data on `postgres:16.6`. Seven SQL suites cannot run on this host
    at all because of the Docker socket path. The boot fix is therefore *verified as a plan*, not
    *verified in production* — the honest claim is that the three query shapes now have indexes that

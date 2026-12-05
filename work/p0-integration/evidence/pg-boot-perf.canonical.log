@@ -1,0 +1,99 @@
+TAP version 13
+# sha256 BOOT-PERF-up.sql = 6ba3aa8709d806848ae7b2a6ab3fa3c7dc150ad361263cc30d282fa431a1f816
+# sha256 BOOT-PERF-down.sql = 080cb16b0f9c057912516134cfdef71789211d8ae0cea56d5310a50f54f54225
+ok 1 - both shipped files name all three publisher-boot indexes # fixtures_lid_updated_idx,fixtures_history_date_fxid_idx,fixtures_label_lid_date_fxid_idx
+ok 2 - up file creates exactly three indexes # creates=3
+# container=mm-p0i-880402ef port=127.0.0.1:54763 image=postgres:16.6 deadline=1500000ms
+ok 3 - isolated local server is PostgreSQL 16.6 # server_version=16.6 (Debian 16.6-1.pgdg120+1)
+# server timezone=Etc/UTC server_version=16.6 (Debian 16.6-1.pgdg120+1)
+ok 4 - synthetic DDL taken verbatim from synthetic-bootstrap.sql:12-13
+ok 5 - synthetic fixtures declares date TEXT and updated_at TEXT # date text not null, updated_at text
+ok 6 - installed public.fixtures.date and updated_at are text # date=text updated_at=text
+# generated 150000 fixtures / 128572 predictions / 60 lids / 1462 distinct dates in 8358ms
+ok 7 - synthetic table is large enough for a real plan choice # fixtures=150000 predictions=128572 lids=60 distinctDates=1462
+# blank names: all=7536 lid7=36
+# six newest lid 7 rows (fxid, date, [lname]):
+# 1146106 | 2026-12-31 | []
+# 1141726 | 2026-12-31 | []
+# 1137346 | 2026-12-31 | []
+# 1132966 | 2026-12-31 | []
+# 1128586 | 2026-12-31 | []
+# 1125646 | 2026-12-31 | []
+# shape (a) answer="7 |  | Country 7"  shape (c) answer="Premier Seven A"
+ok 8 - lid 7 carries blank league names in the generated data # lid7Blanks=36
+not ok 9 - shape (a) really reads the row the index puts first # answer=7 | | Country 7
+not ok 10 - BOOT-PERF-up.sql installs cleanly on the synthetic schema # exit=3 ERROR: functions in index expression must be marked IMMUTABLE
+# up file stderr:
+# ERROR:  functions in index expression must be marked IMMUTABLE
+# index fixtures_lid_updated_idx = {"valid":true,"ready":true,"table":"fixtures","partial":false,"keys":"lid:asc, updated_at:desc","def":"CREATE INDEX fixtures_lid_updated_idx ON public.fixtures USING btree (lid, updated_at DESC NULLS LAST)"}
+# index fixtures_history_date_fxid_idx = null
+# index fixtures_label_lid_date_fxid_idx = null
+not ok 11 - all three indexes exist in pg_index after install # fixtures_lid_updated_idx=fixtures_lid_updated_idx fixtures_history_date_fxid_idx=null fixtures_label_lid_date_fxid_idx=null
+not ok 12 - all three indexes are valid and ready
+not ok 13 - fixtures_lid_updated_idx keys, order and nulls direction are as claimed # table=fixtures keys=lid:asc, updated_at:desc expected=lid:asc,updated_at:desc nulls-last
+ok 14 - fixtures_lid_updated_idx is NOT partial # indpred is not null = false
+not ok 15 - fixtures_history_date_fxid_idx keys, order and nulls direction are as claimed # table=undefined keys=<absent> expected=?date:desc,fxid:desc
+not ok 16 - fixtures_history_date_fxid_idx is NOT partial # indpred is not null = undefined
+not ok 17 - fixtures_label_lid_date_fxid_idx keys, order and nulls direction are as claimed # table=undefined keys=<absent> expected=lid:asc,?date:desc nulls-last,fxid:desc
+not ok 18 - fixtures_label_lid_date_fxid_idx IS partial # indpred is not null = undefined
+# casts producing date, with volatility:
+# date(timestamp without time zone) | i | internal
+# date(timestamp with time zone) | s | internal
+not ok 19 - the text->date cast is STABLE, not IMMUTABLE, on this server # no date(text) cast found
+# SECTION 1 FAILED: building the stand-in indexes so sections 2-5 can still be measured.
+#   stand-in for (2): CREATE INDEX fixtures_history_date_fxid_idx ON public.fixtures (date DESC, fxid DESC)
+#   stand-in for (3): CREATE INDEX fixtures_label_lid_date_fxid_idx ON public.fixtures (lid, date DESC NULLS LAST, fxid DESC) WHERE nullif(btrim(lname), '') IS NOT NULL
+# psql note: NOTICE: index "fixtures_history_date_fxid_idx" does not exist, skipping NOTICE: index "fixtures_label_lid_date_fxid_idx" does not exist, skipping
+# FATAL psql exit=2: PANIC:  could not fsync file "base/5/16404": Input/output error
+server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+connection to server was lost
+--- sql ---
+CREATE INDEX fixtures_history_date_fxid_idx ON public.fixtures (date DESC, fxid DESC)
+# WARNING: container cleanup failed for mm-p0i-880402ef: Error response from daemon: cannot remove container "mm-p0i-880402ef": write /var/lib/desktop-containerd/daemon/io.containerd.metadata.v1.bolt/meta.db: read-only file system
+1..19
+# total=19 passed=9 failed=10 fatal=1 elapsedMs=65955
+# RESULT_JSON {
+ "hashes": {
+  "up": "6ba3aa8709d806848ae7b2a6ab3fa3c7dc150ad361263cc30d282fa431a1f816",
+  "down": "080cb16b0f9c057912516134cfdef71789211d8ae0cea56d5310a50f54f54225"
+ },
+ "serverVersion": "16.6 (Debian 16.6-1.pgdg120+1)",
+ "scale": {
+  "fixtures": 150000,
+  "predictions": 128572,
+  "lids": 60,
+  "distinctDates": 1462
+ },
+ "generation": {
+  "blankAll": 7536,
+  "blankL7": 36,
+  "l7Newest": [
+   "1146106 | 2026-12-31 | []",
+   "1141726 | 2026-12-31 | []",
+   "1137346 | 2026-12-31 | []",
+   "1132966 | 2026-12-31 | []",
+   "1128586 | 2026-12-31 | []",
+   "1125646 | 2026-12-31 | []"
+  ],
+  "shapeA": "7 |  | Country 7",
+  "shapeC": "Premier Seven A"
+ },
+ "indexes": {
+  "fixtures_lid_updated_idx": {
+   "valid": true,
+   "ready": true,
+   "table": "fixtures",
+   "partial": false,
+   "keys": "lid:asc, updated_at:desc",
+   "def": "CREATE INDEX fixtures_lid_updated_idx ON public.fixtures USING btree (lid, updated_at DESC NULLS LAST)"
+  },
+  "fixtures_history_date_fxid_idx": null,
+  "fixtures_label_lid_date_fxid_idx": null
+ },
+ "dateCasts": [
+  "date(timestamp without time zone) | i | internal",
+  "date(timestamp with time zone) | s | internal"
+ ]
+}
