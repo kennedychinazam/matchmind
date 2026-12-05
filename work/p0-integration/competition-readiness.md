@@ -32,12 +32,12 @@ Policy/data split:
 |---|---|---|
 | policy cap (Lean XR) | 7 | 2, 848, 12, 20, 32, 5, 10 |
 | backfill-target data deficit (tier insufficient) | 8 | 137, 81, 531, 15, 533, 4, 19, 37 |
-| policy cap that is a backfill target | 0 | none |
+| policy cap that is also a backfill target | 5 | 12, 20, 32, 5, 10 — capped, and each lacks a goal-level sample |
 | `NO_PREDICT_COMPS` policy exclusion | 8 | 42, 43, 50, 51, 58, 59, 60, 931 |
 | rows with any evidenced gap | 18 | see `data_deficit` column |
 | ready with no gap evidenced | 43 | remainder of the 48 ready rows |
 
-The 18 rows with an evidenced gap are not 18 backfill targets. Five of them are Lean-capped (12, 20, 32, 5, 10): their gap is real, but backfill cannot lift their tier because the cap is policy. The backfill-target count is the eight insufficient rows and contains zero policy-capped competitions.
+The 18 rows with an evidenced gap are not 18 backfill targets. Five of them are Lean-capped (12, 20, 32, 5, 10): their gap is real evidence, so they are queued. **Correction, 2026-12-05:** a Lean cap no longer removes a row from the queue. Backfill cannot lift their Strong tier — the cap is policy — but it can close the evidence gap, so the backfill-target count is the thirteen evidenced deficits: eight tier-insufficient rows plus these five capped ones.
 
 ## Per-competition inventory (71 rows)
 

@@ -54,11 +54,13 @@ Dependency verdict: no priced 90-minute market and no gate needs a fixture's own
 
 ## Policy caps are not data targets
 
-The seven Lean-capped competitions (2, 848, 12, 20, 32, 5, 10) are capped by `XR_STRONG_OK` (`index.html:6542`) through the `1.01` return at `index.html:5070`. Their tier cannot move by adding history. They are never queued, never counted in the data-deficit total, and never listed as a backfill target. Where such a competition also lacks a goal-gate row (12, 20, 32, 5, 10), that is a real coverage gap shown in `competition-readiness.md`; it still does not make the cap a data defect.
+The seven Lean-capped competitions (2, 848, 12, 20, 32, 5, 10) are capped by `XR_STRONG_OK` (`index.html:6864`) through the `1.01` return at `index.html:5326`. Their Strong tier cannot move by adding history.
+
+  **Correction, 2026-12-05.** A cap is a label, never an exclusion. Queue membership is decided by the evidenced data deficit alone (`work/p0-integration/synthetic-plan-test.mjs`, checks 23-27). Where a capped competition also lacks a goal-gate row (12, 20, 32, 5, 10), that gap is evidence and it queues the competition. Only 2 and 848, capped with no evidenced gap, are absent — absent because there is nothing to fix, not because of the cap.
 
 The eight `NO_PREDICT_COMPS` (42, 43, 50, 51, 58, 59, 60, 931) remain out of scope by policy.
 
-The eight backfill targets are the tier-insufficient ids: 137, 81, 531, 15, 533, 4, 19, 37.
+The backfill targets are the thirteen evidenced deficits: the eight tier-insufficient ids 137, 81, 531, 15, 533, 4, 19, 37, plus the five Lean-capped ids with no goal-level sample, 12, 20, 32, 5, 10.
 
 ## Unchanged from v1 (by reference)
 

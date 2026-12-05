@@ -3278,24 +3278,28 @@ function publicActiveResource(){
 }
 function publicDataChip(){
  if(_dataSourceExplicit||fixtureRawCurrent())return false;
- /* build 369 (MM09): a refresh that fails on an expired edition reads Unavailable, whatever tab is
-    active. There is no honest badge for a window that has closed and cannot be reopened. */
- {const a=publicReadState('analysis');
-  if(a.accepted&&Number.isFinite(a.until)&&a.until<=Date.now()&&a.state==='failed'){
-   const h=$('dataChip');if(h){_chipBase='Public';h.textContent='● Unavailable';h.style.whiteSpace='nowrap';h.title='';}
-   return true;}}
+ /* build 369 (MM09 correction): the badge describes the resource on screen, and nothing else. The
+ earlier block ran before the active resource was known and wrote Unavailable on every tab whenever
+ the Analysis edition had expired and failed to refresh, so a healthy cloud Scores edition, a loaded
+ engine record or loaded Tips slips all read Unavailable, and every later correct repaint was
+ suppressed because refreshDataChip() returns early while this function holds the chip. The verdict
+ is derived per resource below: an expired edition that failed to refresh still reads Unavailable,
+ but only while Analysis is the active resource. */
  const name=publicActiveResource(),s=publicReadState(name),el=$('dataChip');if(!el)return true;
- let accepted=s.accepted,asOf=s.asOf,until=s.until;
+ /* Tips is served by the issued-cards read, not by the Analysis edition, so a loaded slips read
+ answers for its own status and carries no edition window of its own. */
+ const tips=typeof curView==='string'&&curView==='tips'&&typeof _sharedSlips!=='undefined'&&_sharedSlips.loaded;
+ let accepted=s.accepted,asOf=s.asOf,until=s.until,failed=s.state==='failed';
  if(name==='scores'&&!accepted&&afState.scores?.source==='cloud'){accepted=true;asOf=Date.parse(afState.scores.editionAsOf||'');until=Date.parse(afState.scores.editionUntil||'');}
- if(name==='analysis'&&!accepted&&_presentationAsOf){accepted=true;asOf=_presentationAsOf;until=_presentationUntil;}
- if(typeof curView==='string'&&curView==='tips'&&typeof _sharedSlips!=='undefined'&&_sharedSlips.loaded){accepted=!_sharedSlips.error;}
+ if(name==='analysis'&&!accepted&&!tips&&_presentationAsOf){accepted=true;asOf=_presentationAsOf;until=_presentationUntil;}
+ if(tips){accepted=!_sharedSlips.error;failed=!!_sharedSlips.error;asOf=undefined;until=undefined;}
  const expired=accepted&&Number.isFinite(until)&&until<=Date.now(),hours=Number.isFinite(asOf)?Math.floor((Date.now()-asOf)/3600000):0;
- const cl=name==='analysis'?_coldLoadState():null, owed=!!(cl&&!cl.accepted&&cl.pending===true);   // build 369 (MM09): owed only while a retry is scheduled
+ const cl=name==='analysis'&&!tips?_coldLoadState():null, owed=!!(cl&&!cl.accepted&&cl.pending===true); // build 369 (MM09): owed only while a retry is scheduled
  /* build 369 (MM09): an expired edition whose refresh has failed says Unavailable rather than keeping
-    a badge for a window that has closed. The owed retry is checked first, as everywhere else: a cold
-    screen still waiting on its one bounded attempt is loading, not unavailable. */
- const dead=expired&&s.state==='failed';
- const text=dead?'Unavailable':owed?'Loading':s.state==='failed'?'Unavailable':expired?'Edition expired':accepted?(hours>=7?'Edition · '+hours+'h old':'Published'):!supa?'Unavailable':'Loading';
+ a badge for a window that has closed. The owed retry is checked first, as everywhere else: a cold
+ screen still waiting on its one bounded attempt is loading, not unavailable. */
+ /* build 369 (MM09 correction): a window that has closed and cannot be reopened has no honest badge but Unavailable, on the resource that is on screen. */
+const text=expired?'Unavailable':owed?'Loading':failed?'Unavailable':accepted?(hours>=7?'Edition · '+hours+'h old':'Published'):!supa?'Unavailable':'Loading';
  _chipBase='Public';el.textContent='● '+text;el.style.whiteSpace='nowrap';
  el.title=accepted&&Number.isFinite(asOf)?'Published '+new Date(asOf).toISOString().slice(0,16).replace('T',' ')+' UTC':'';return true;
 }
@@ -3721,7 +3725,7 @@ async function loadFixturePresentation(){
     cl.token=null;cl.pending=false;
     /* A cold screen with nothing to show is not let off: the chip names the verdict on the provider's
        own words. An edition the reader HAS is kept and says so above, on its own figures. */
-    if(!Object.values(afState.leagues||{}).some(L=>L&&L._presentation))
+    if(publicActiveResource()==='analysis'&&!Object.values(afState.leagues||{}).some(L=>L&&L._presentation))
      setDataChip(why==='rejected'?'Edition not accepted':'No edition published');}
    publicReadPaint('analysis');   /* build 369: the verdict replaces the supervised load on this screen */
    _boardRecord={state:'failed',why,payload:null,computedAt:null,build:null,at:Date.now()};}

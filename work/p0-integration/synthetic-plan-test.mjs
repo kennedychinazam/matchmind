@@ -197,25 +197,41 @@ const originalPass = pass, originalFail = fail;
   ok(HALF_TIME_DEPENDENT.length === 1 && HALF_TIME_DEPENDENT[0] === 'HTFT',
      'correction: HT/FT is the only half-time-dependent judgement');
 }
-// (iii)+(iv) policy cap is not a data deficit, and a Lean-capped competition is never queued.
+// (iii)+(iv) a Lean cap is a label, never an exclusion. Queue membership is decided by the
+// evidenced data deficit alone, so a capped competition with a real evidence gap is queued and a
+// capped competition without one is not. Director instruction, 2026-12-05: remove automatic
+// backfill exclusion based solely on Lean caps.
 {
-  // Policy caps, from competition-audit.md / index.html XR_STRONG_OK (index.html:6791).
-  const POLICY_CAP = new Map([[2, 'lean-xr'], [848, 'lean-xr'], [12, 'lean-xr'], [20, 'lean-xr'], [32, 'lean-xr'], [5, 'lean-xr'], [10, 'lean-xr']]);
-  // Gate shortfalls evidenced by the audit: walk-forward n < 120 or no goal-level sample.
-  // 531 n=3, 533 n=3, 37 n=6, 4 n=51, 15 n=63, 19 n=73; 137 and 81 have no goal sample.
-  const GATE_SHORTFALL = new Map([[531, 117], [533, 117], [37, 114], [4, 69], [15, 57], [19, 47], [137, null], [81, null]]);
-  const isPolicyCapped = (c) => POLICY_CAP.has(c);
-  const isDataDefect = (c) => GATE_SHORTFALL.has(c) && !isPolicyCapped(c);
-  const backfillQueue = () => COMP_IDS.filter((c) => isDataDefect(c));
+ // Policy caps, from competition-audit.md / index.html XR_STRONG_OK (index.html:6791).
+ const POLICY_CAP = new Map([[2, 'lean-xr'], [848, 'lean-xr'], [12, 'lean-xr'], [20, 'lean-xr'], [32, 'lean-xr'], [5, 'lean-xr'], [10, 'lean-xr']]);
+ // Gate shortfalls evidenced by the audit: walk-forward n < 120 or no goal-level sample.
+ // 531 n=3, 533 n=3, 37 n=6, 4 n=51, 15 n=63, 19 n=73; 137 and 81 have no goal sample.
+ // Added 2026-12-05: 12, 20, 32, 5, 10 are Lean-capped AND carry a real gap (competition-readiness.md
+ // rows 105, 106, 112, 116, 117 — no goal-level sample, n=0; 32 also has BTTS gate `few`). Their gap
+ // is evidence, so it queues them whatever the cap says. 2 and 848 have no evidenced gap.
+ const GATE_SHORTFALL = new Map([[531, 117], [533, 117], [37, 114], [4, 69], [15, 57], [19, 47], [137, null], [81, null],
+ [12, 0], [20, 0], [32, 0], [5, 0], [10, 0]]);
+ const isPolicyCapped = (c) => POLICY_CAP.has(c);
+ // The cap term is gone: `&& !isPolicyCapped(c)` removed 2026-12-05.
+ const isDataDefect = (c) => GATE_SHORTFALL.has(c);
+ const backfillQueue = () => COMP_IDS.filter((c) => isDataDefect(c));
 
-  ok(!backfillQueue().includes(2), 'policy: Lean-capped competition is never queued for backfill');
-  ok([...POLICY_CAP.keys()].every((c) => !backfillQueue().includes(c)),
-     'policy: all seven Lean-capped competitions are absent from the backfill queue');
-  const leanInDefects = [...POLICY_CAP.keys()].filter((c) => isDataDefect(c)).length;
-  ok(leanInDefects === 0 && backfillQueue().length === 8,
-     'policy: policy caps do not appear in the data-defect count (0 capped, 8 defects)');
-  ok(isPolicyCapped(32) && !isDataDefect(32),
-     'policy: a Lean cap with an adequate sample (32, n=212) is still not a data defect');
+ // A cap never creates a queue entry on its own.
+ const cappedWithoutGap = [...POLICY_CAP.keys()].filter((c) => !isDataDefect(c));
+ ok(cappedWithoutGap.length === 2 && cappedWithoutGap.every((c) => !backfillQueue().includes(c)),
+ 'policy: a Lean cap with no evidenced gap (2, 848) is still not a backfill target');
+ // A capped competition with an evidenced gap IS queued.
+ const cappedWithGap = [...POLICY_CAP.keys()].filter((c) => isDataDefect(c));
+ ok(cappedWithGap.length === 5 && cappedWithGap.every((c) => backfillQueue().includes(c)),
+ 'policy: a Lean-capped competition with an evidenced gap (12, 20, 32, 5, 10) is queued');
+ // The queue is exactly the evidenced deficits, cap or no cap.
+ ok(backfillQueue().length === 13 && backfillQueue().every((c) => GATE_SHORTFALL.has(c)),
+ 'policy: the backfill queue is the 13 evidenced deficits, decided without reference to any cap');
+ ok(isPolicyCapped(32) && isDataDefect(32),
+ 'policy: the cap is a label on a queued row, not a reason to remove it (32, n=0 goal sample)');
+ // Product policy exclusion is untouched: NO_PREDICT_COMPS stay out whatever their evidence says.
+ ok(NO_PREDICT_COMPS.every((c) => !backfillQueue().includes(c)),
+ 'policy: NO_PREDICT_COMPS remain excluded by product policy, unchanged');
 }
 // (v) the original 15 assertions still pass unchanged.
 ok(originalPass === 15 && originalFail === 0, 'regression: original 15 assertions still pass unchanged');
