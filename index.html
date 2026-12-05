@@ -3278,6 +3278,12 @@ function publicActiveResource(){
 }
 function publicDataChip(){
  if(_dataSourceExplicit||fixtureRawCurrent())return false;
+ /* build 369 (MM09): a refresh that fails on an expired edition reads Unavailable, whatever tab is
+    active. There is no honest badge for a window that has closed and cannot be reopened. */
+ {const a=publicReadState('analysis');
+  if(a.accepted&&Number.isFinite(a.until)&&a.until<=Date.now()&&a.state==='failed'){
+   const h=$('dataChip');if(h){_chipBase='Public';h.textContent='● Unavailable';h.style.whiteSpace='nowrap';h.title='';}
+   return true;}}
  const name=publicActiveResource(),s=publicReadState(name),el=$('dataChip');if(!el)return true;
  let accepted=s.accepted,asOf=s.asOf,until=s.until;
  if(name==='scores'&&!accepted&&afState.scores?.source==='cloud'){accepted=true;asOf=Date.parse(afState.scores.editionAsOf||'');until=Date.parse(afState.scores.editionUntil||'');}
@@ -3285,7 +3291,11 @@ function publicDataChip(){
  if(typeof curView==='string'&&curView==='tips'&&typeof _sharedSlips!=='undefined'&&_sharedSlips.loaded){accepted=!_sharedSlips.error;}
  const expired=accepted&&Number.isFinite(until)&&until<=Date.now(),hours=Number.isFinite(asOf)?Math.floor((Date.now()-asOf)/3600000):0;
  const cl=name==='analysis'?_coldLoadState():null, owed=!!(cl&&!cl.accepted&&cl.pending===true);   // build 369 (MM09): owed only while a retry is scheduled
- const text=owed?'Loading':expired?'Edition expired':s.state==='failed'?'Unavailable':accepted?(hours>=7?'Edition · '+hours+'h old':'Published'):!supa?'Unavailable':'Loading';
+ /* build 369 (MM09): an expired edition whose refresh has failed says Unavailable rather than keeping
+    a badge for a window that has closed. The owed retry is checked first, as everywhere else: a cold
+    screen still waiting on its one bounded attempt is loading, not unavailable. */
+ const dead=expired&&s.state==='failed';
+ const text=dead?'Unavailable':owed?'Loading':s.state==='failed'?'Unavailable':expired?'Edition expired':accepted?(hours>=7?'Edition · '+hours+'h old':'Published'):!supa?'Unavailable':'Loading';
  _chipBase='Public';el.textContent='● '+text;el.style.whiteSpace='nowrap';
  el.title=accepted&&Number.isFinite(asOf)?'Published '+new Date(asOf).toISOString().slice(0,16).replace('T',' ')+' UTC':'';return true;
 }
@@ -3690,7 +3700,10 @@ async function loadFixturePresentation(){
   if(!keep){afState.leagues={};afState.leagueOrder=[];_presentationUntil=0;_presentationAsOf=0;
    /* BUILD 369 (MM09) - one bounded retry before the word 'Unavailable' is used on a cold screen. */
    const cl=_coldLoadState(),why=_coldLoadWhy(e);cl.last=why;cl.owner='analysis';cl.request=attempt.generation;
-   if(!cl.accepted&&cl.retries<1&&supa&&document.visibilityState!=='hidden'){
+   /* build 369 (MM09): a cold retry is for a screen that has nothing to show. A refresh of an edition
+      the reader already HAS (the expired one, refused above) is a refresh, and says so on its own
+      figures - it must not be re-launched as a cold load and spend the one bounded attempt here. */
+   if(!(cl.accepted&&cl.retries>0)&&!cl.accepted&&cl.retries<1&&supa&&document.visibilityState!=='hidden'){
     cl.retries++;
     const token={client:cl.client,owner:cl.owner,request:cl.request,epoch:cl.epoch};
     cl.token=token;cl.pending=true;
@@ -3700,9 +3713,16 @@ async function loadFixturePresentation(){
      /* build 369: a retry that can no longer run must not leave the chip reading Loading. */
      if(!_coldLoadFenceOK(token,attempt)||!supa){publicDataChip();return;}
      Promise.resolve(loadFixturePresentation()).catch(()=>{});},1200);
-   }else{setDataChip(why==='rejected'?'Edition not accepted':'No edition published');
+   /* build 369 (MM09): the verdict is painted after publicReadFinish below, which is what tells the
+      chip the read has failed. Painting it here leaves the chip on Loading, because this read is
+      still 'loading' at this line and publicDataChip prefers Loading over any unsettled state. */
+   }else if(publicDataChip()){
     /* build 369: retries are spent here, so the cold-retry fence must stop holding this screen in Loading. */
-    cl.token=null;cl.pending=false;}
+    cl.token=null;cl.pending=false;
+    /* A cold screen with nothing to show is not let off: the chip names the verdict on the provider's
+       own words. An edition the reader HAS is kept and says so above, on its own figures. */
+    if(!Object.values(afState.leagues||{}).some(L=>L&&L._presentation))
+     setDataChip(why==='rejected'?'Edition not accepted':'No edition published');}
    publicReadPaint('analysis');   /* build 369: the verdict replaces the supervised load on this screen */
    _boardRecord={state:'failed',why,payload:null,computedAt:null,build:null,at:Date.now()};}
   renderFixtures();

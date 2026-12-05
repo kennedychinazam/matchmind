@@ -280,7 +280,10 @@ test('the product describes statistical forecasts, not AI predictions', async t 
   assert.match(APP_HTML, /Professional AI Write-up/, 'the AI write-up feature must still be offered');
   assert.match(manifest, /AI-written commentary/i, 'the manifest should still name the AI commentary');
   // And the write-up must keep saying it is derived from the engine output.
-  assert.match(APP_HTML, /Written by \$\{r\.label\} from the engine output above/);
+  /* Build 362's provenance repair moved the basis wording into aiWriterBasis(), so the pin
+     follows it: the template names the label, and the basis function names the source. */
+  assert.match(APP_HTML, /Written by \$\{r\.label\} from \$\{aiWriterBasis\(r\)\}/);
+  assert.match(APP_HTML, /return result\.sourceScope==='shared' \? 'verified fixture data' : 'the engine output above'/);
 });
 
 test('a Draw No Bet headline is explained as conditional, with the three outright numbers', async t => {

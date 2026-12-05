@@ -53,6 +53,21 @@ async function edition(page,{asOf,expires,day}){
 async function load(page,day){
  return page.evaluate(async d=>{
   await loadCloudLeagues(true);
+  /* Build 369's one bounded cold retry runs before any verdict is shown, so a refusal is read
+     after it settles rather than while the page is still saying it is loading. */
+  for(let i=0;i<200;i++){
+   const cl=_coldLoadState(),st=publicReadState('analysis').state;
+   if(!cl.pending&&!cl.timer&&st!=='loading')break;
+   await new Promise(r=>setTimeout(r,100));
+  }
+  /* The read settling is not the screen settling: the published chip is painted by the render
+     that follows, so the chip itself is what is waited on before anything is read. */
+  const stop=_coldLoadState().pending?'● Unavailable':'● Loading';
+  for(let i=0;i<100;i++){
+   const chip=$('dataChip');
+   if(!chip||chip.textContent.trim()!==stop)break;
+   await new Promise(r=>setTimeout(r,100));
+  }
   afState.selectedDate=d;renderFixtures();
   const wrap=$('fixturesWrap');
   const status=($('fixturesMeta')||$('discoverStatus'));
@@ -203,6 +218,8 @@ test('the chip text follows the clock without a reload',async t=>{
  await edition(page,{asOf:'2026-11-08T05:00:00.000Z',expires:'2026-11-09T05:00:00.000Z',day:'2026-11-08'});
  await load(page,'2026-11-08');
  await setFakeNow(page,'2026-11-08T12:01:00.000Z');
- await page.evaluate(()=>setDataChip(_chipBase));
+ /* The chip is repainted from the published edition it was given, not from the bare word the
+    page last wrote into _chipBase ('Public' on a public screen). */
+ await page.evaluate(()=>refreshDataChip());
  assert.equal((await page.evaluate(()=>document.getElementById('dataChip').textContent.trim())),'● Edition · 7h old');
 });
