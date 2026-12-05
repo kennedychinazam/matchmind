@@ -1,0 +1,21 @@
+MatchMind: no price stamped at publication — synthetic prices unavailable
+✔ deferred price read cannot dispatch after kickoff (11.8652ms)
+✔ deferred price read cannot dispatch after identity (3.8566ms)
+✔ deferred price read cannot dispatch after epoch (4.0128ms)
+✔ deferred price read cannot dispatch after client (3.8537ms)
+✔ deferred price read cannot dispatch after authority (3.96ms)
+✔ benign price failure still publishes valid rows with duplicate-ignore and canonical readback (6.9355ms)
+✔ expired member is excluded while valid fresh member is still published (6.161ms)
+✔ canonical readback cannot merge after identity (5.2185ms)
+✔ canonical readback cannot merge after epoch (5.6341ms)
+✔ canonical readback cannot merge after client (5.5189ms)
+✔ drift failure after identity change cannot undo new owner state (4.2663ms)
+✔ same-owner denial releases every untried optimistic drift guard (4.0488ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.2099

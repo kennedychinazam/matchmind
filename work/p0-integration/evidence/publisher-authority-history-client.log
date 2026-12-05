@@ -1,0 +1,24 @@
+✔ the page names no publisher email and grants nothing until the server says publisher (8.8081ms)
+✖ history pages are read to the end, merged once, and any bad page fails the whole read (6.1528ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.1061
+
+✖ failing tests:
+
+test at test\publisher-authority-history-client.test.mjs:25:1
+✖ history pages are read to the end, merged once, and any bad page fails the whole read (6.1528ms)
+  ReferenceError: PUBLIC_READ_BUDGET_MS is not defined
+      at Object.fixtureHistoryPages (evalmachine.<anonymous>:2:66)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/publisher-authority-history-client.test.mjs:32:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

@@ -1,0 +1,334 @@
+✖ actual review/confirm buttons preserve original backup and merge known session edits with cloud settings (44.9814ms)
+✖ equal-clock repeated backups use durable sequence order, including a return to earlier preference values (12.0433ms)
+✖ cloud upload failure after confirmed local recovery leaves durable edits, readiness and a truthful failed sync state (9.2044ms)
+✖ Retry and account switches retain genuine post-corrupt-read session edits without activating defaults or uploading (6.3031ms)
+✖ external valid same-owner repair preserves session edits through Retry (6.3958ms)
+✖ external valid same-owner repair preserves session edits through account away and back (4.5519ms)
+✖ a quota failure while merging an externally valid repair retains a retryable combined owner snapshot (4.8527ms)
+✖ offline review durably preserves session edits and later recovery after reload hydrates untouched cloud preferences (8.171ms)
+✖ backup quota prevents any replacement or upload (8.1868ms)
+✖ backup blocked prevents any replacement or upload (7.612ms)
+✖ backup tampered-readback prevents any replacement or upload (9.4937ms)
+✖ edits made after review invalidate confirmation and a fresh review includes them (8.8305ms)
+✖ an account switch during cloud review cannot activate or write the former owner candidate (7.1828ms)
+✖ wrong owner blocks recovery confirmation (6.1637ms)
+✖ malformed preferences blocks recovery confirmation (4.7057ms)
+✖ changed cloud blocks recovery confirmation (4.3442ms)
+✖ changed original blocks recovery confirmation (4.9952ms)
+✖ ordinary cache clear/reset preserves immutable backups and ownerless legacy bytes (6.3798ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 0
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.1707
+
+✖ failing tests:
+
+test at test\personal-reconciliation.test.mjs:19:1
+✖ actual review/confirm buttons preserve original backup and merge known session edits with cloud settings (44.9814ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:20:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:35:1
+✖ equal-clock repeated backups use durable sequence order, including a return to earlier preference values (12.0433ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:36:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:46:1
+✖ cloud upload failure after confirmed local recovery leaves durable edits, readiness and a truthful failed sync state (9.2044ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:47:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:53:1
+✖ Retry and account switches retain genuine post-corrupt-read session edits without activating defaults or uploading (6.3031ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:54:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:59:59
+✖ external valid same-owner repair preserves session edits through Retry (6.3958ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:60:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:59:59
+✖ external valid same-owner repair preserves session edits through account away and back (4.5519ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:60:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:71:1
+✖ a quota failure while merging an externally valid repair retains a retryable combined owner snapshot (4.8527ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:72:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:81:1
+✖ offline review durably preserves session edits and later recovery after reload hydrates untouched cloud preferences (8.171ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:82:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:91:62
+✖ backup quota prevents any replacement or upload (8.1868ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:92:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:91:62
+✖ backup blocked prevents any replacement or upload (7.612ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:92:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:91:62
+✖ backup tampered-readback prevents any replacement or upload (9.4937ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:92:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:102:1
+✖ edits made after review invalidate confirmation and a fresh review includes them (8.8305ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:103:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:108:1
+✖ an account switch during cloud review cannot activate or write the former owner candidate (7.1828ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:109:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:116:96
+✖ wrong owner blocks recovery confirmation (6.1637ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:117:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:116:96
+✖ malformed preferences blocks recovery confirmation (4.7057ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:117:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:116:96
+✖ changed cloud blocks recovery confirmation (4.3442ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:117:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:116:96
+✖ changed original blocks recovery confirmation (4.9952ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:117:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-reconciliation.test.mjs:124:1
+✖ ordinary cache clear/reset preserves immutable backups and ownerless legacy bytes (6.3798ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-reconciliation.test.mjs:125:16) {
+    log: [],
+    name: 'Error'
+  }

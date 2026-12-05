@@ -1,0 +1,23 @@
+✔ only an exactly correlated successful normal collector response verifies completion (11.664ms)
+✔ project-wide HTTP and successful enqueue evidence never substitute for request correlation (0.5668ms)
+✔ HTTP200 with an application error is failed and raw details never escape (0.4792ms)
+✔ timed out and non-2xx matched responses are failures even with success JSON (0.4893ms)
+✔ successful diagnostic/probe/history response is not normal collection completion (0.8437ms)
+✔ partial ingestion remains partial even when inherited collector returns ok true (1.8113ms)
+✔ missing fields and retained issues cannot become a clean collector completion (0.4556ms)
+✔ newest edition freshness is checked independently of publisher SQL success (1.0889ms)
+✔ a fresh edition does not imply verified downstream collection (1.3693ms)
+✔ invalid/future timestamps fail closed, and freshness threshold is explicit (1.5331ms)
+✔ missing transport timeout flag and invalid/reversed date windows stay unverified (0.7855ms)
+✔ detailFetchFails prevents a clean receipt after a failed fetch (1.0031ms)
+✔ detailFetchFails rejects malformed counters (1.0511ms)
+✔ injFetchFails prevents a clean receipt after a failed fetch (0.3542ms)
+✔ injFetchFails rejects malformed counters (0.4337ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.6737

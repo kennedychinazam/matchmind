@@ -1,0 +1,408 @@
+✖ authLogin recovers rejection, ordinary error and retry without credentials in error text (5.2377ms)
+✖ authSignup recovers rejection, ordinary error and retry without credentials in error text (1.1468ms)
+✖ auth completion tolerates account DOM replacement and failed logout preserves visible session (0.7237ms)
+✖ sync badge requires confirmed write, handles returned/rejected errors and retains local data (0.7751ms)
+✖ delayed account pull/push cannot merge or acknowledge across account ownership (1.5196ms)
+✖ missing and invalid historical probabilities stay unavailable; real zeros remain zero (0.8256ms)
+✖ board vector comes only from the same complete board row, never local estimates (1.0633ms)
+✖ invalid provider vector cannot become a forecast and valid provider view never writes engine history (0.7779ms)
+✖ late provider responses cannot repaint a newer fixture (0.8296ms)
+✖ shared results revalidate finals, apply explicit withdrawals and retain issued legs (1.3245ms)
+✖ registry changes and expired/error cache cannot silently grade last-good shared scores (0.9257ms)
+✖ stored history shows missing probability as unavailable without changing stored pick (0.7414ms)
+✖ provider probability contract preserves zeros and rejects malformed/missing/implausible totals (0.7222ms)
+✖ new writes wait for old write completion; malformed acknowledgement never says synced (0.736ms)
+✖ same-row board overlay cannot retain a different local vector and DNB note cannot explain mismatched headline (0.704ms)
+✖ cross-consumer cloud withdrawal reaches registry before result filtering and leaves issued rows unchanged (0.7762ms)
+✖ frozen banker exposes withdrawal/staleness rather than a settled or silently pending result (0.7209ms)
+✖ played analysis with incomplete stored vector withholds bars and does not claim recalculation (0.8747ms)
+✖ signed percentage differences and returns retain generic formatting (0.6616ms)
+✖ ordinary FT withdrawal fences cached history, orders revisions and preserves unrelated FT fallback (0.8323ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 0
+ℹ fail 20
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.8853
+
+✖ failing tests:
+
+test at test\release-remediation.test.mjs:16:48
+✖ authLogin recovers rejection, ordinary error and retry without credentials in error text (5.2377ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:17:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:16:48
+✖ authSignup recovers rejection, ordinary error and retry without credentials in error text (1.1468ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:17:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:29:1
+✖ auth completion tolerates account DOM replacement and failed logout preserves visible session (0.7237ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:30:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:37:1
+✖ sync badge requires confirmed write, handles returned/rejected errors and retains local data (0.7751ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:38:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:48:1
+✖ delayed account pull/push cannot merge or acknowledge across account ownership (1.5196ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:49:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:58:1
+✖ missing and invalid historical probabilities stay unavailable; real zeros remain zero (0.8256ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:59:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:62:1
+✖ board vector comes only from the same complete board row, never local estimates (1.0633ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:63:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:71:1
+✖ invalid provider vector cannot become a forecast and valid provider view never writes engine history (0.7779ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:72:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:82:1
+✖ late provider responses cannot repaint a newer fixture (0.8296ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:83:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:90:1
+✖ shared results revalidate finals, apply explicit withdrawals and retain issued legs (1.3245ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:91:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:101:1
+✖ registry changes and expired/error cache cannot silently grade last-good shared scores (0.9257ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:102:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:113:1
+✖ stored history shows missing probability as unavailable without changing stored pick (0.7414ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:114:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:120:1
+✖ provider probability contract preserves zeros and rejects malformed/missing/implausible totals (0.7222ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:121:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:126:1
+✖ new writes wait for old write completion; malformed acknowledgement never says synced (0.736ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:127:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:137:1
+✖ same-row board overlay cannot retain a different local vector and DNB note cannot explain mismatched headline (0.704ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:138:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:145:1
+✖ cross-consumer cloud withdrawal reaches registry before result filtering and leaves issued rows unchanged (0.7762ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:146:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:154:1
+✖ frozen banker exposes withdrawal/staleness rather than a settled or silently pending result (0.7209ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:155:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:162:1
+✖ played analysis with incomplete stored vector withholds bars and does not claim recalculation (0.8747ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:163:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:169:1
+✖ signed percentage differences and returns retain generic formatting (0.6616ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:170:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\release-remediation.test.mjs:173:1
+✖ ordinary FT withdrawal fences cached history, orders revisions and preserves unrelated FT fallback (0.8323ms)
+  AssertionError [ERR_ASSERTION]: Chromium is required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:10:9)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/release-remediation.test.mjs:174:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

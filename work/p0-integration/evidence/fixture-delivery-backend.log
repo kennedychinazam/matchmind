@@ -1,0 +1,25 @@
+✔ all selected immutable predictions preserved exactly; inputs untouched (6.7322ms)
+✔ orphan required prediction cannot silently disappear (0.9553ms)
+✔ invalid actual calendar date rejected (0.5558ms)
+✔ inconsistent board probabilities rejected (0.7917ms)
+✔ partial vector rejected while all unknown remains unknown (0.8946ms)
+✔ null fulltime and AET status survive unchanged (0.4805ms)
+✔ duplicate source inventory rejected (0.8148ms)
+✔ raw blobs, nestedextras, credentials cannot enter projected response (0.7628ms)
+✔ incomplete score/source fields are not defaulted or silently dropped (0.6245ms)
+✔ board identity must agree with selected fixture facts (3.2536ms)
+✔ a fixture rescheduled after the board build is admitted with its board row untouched (0.563ms)
+✔ untrusted prototype map keys rejected (1.1835ms)
+✔ original forecast identity is retained separately from current display metadata (0.8392ms)
+✔ issued slip fixture inventory cannot silently disappear (1.278ms)
+✔ PostgreSQL RFC3339 offset timestamps preserve exact original text (0.6227ms)
+✔ timestamp syntax calendar ranges and explicit timezone are fail closed (1.6362ms)
+✔ publisher preserves all admitted competitions and refuses a missing immutable fixture instead of emitting a subset (1.0189ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.1709

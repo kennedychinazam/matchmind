@@ -1,0 +1,570 @@
+✖ source 320px: issued pick shows every supported panel (22.6632ms)
+✖ source 320px: no qualifying pick shows every supported panel (4.4044ms)
+✖ source 320px: issued-slip keeps available fixture analysis separate from selection (4.0282ms)
+✖ source 320px: issued pick without original inputs keeps separately published analysis (3.7796ms)
+✖ source 320px: missing inputs are honest, concise and clear previous fixture (3.977ms)
+✖ source 320px: completed DNB preserves original unconditional 1X2 (4.1911ms)
+✖ source 390px: issued pick shows every supported panel (4.6186ms)
+✖ source 390px: no qualifying pick shows every supported panel (2.9976ms)
+✖ source 390px: issued-slip keeps available fixture analysis separate from selection (3.5771ms)
+✖ source 390px: issued pick without original inputs keeps separately published analysis (3.7004ms)
+✖ source 390px: missing inputs are honest, concise and clear previous fixture (3.4794ms)
+✖ source 390px: completed DNB preserves original unconditional 1X2 (3.2468ms)
+✖ real-preview 320px: issued pick shows every supported panel (2.9238ms)
+✖ real-preview 320px: no qualifying pick shows every supported panel (3.0858ms)
+✖ real-preview 320px: issued-slip keeps available fixture analysis separate from selection (3.2591ms)
+✖ real-preview 320px: issued pick without original inputs keeps separately published analysis (3.1681ms)
+✖ real-preview 320px: missing inputs are honest, concise and clear previous fixture (3.1498ms)
+✖ real-preview 320px: completed DNB preserves original unconditional 1X2 (3.2628ms)
+✖ real-preview 390px: issued pick shows every supported panel (3.2813ms)
+✖ real-preview 390px: no qualifying pick shows every supported panel (3.0859ms)
+✖ real-preview 390px: issued-slip keeps available fixture analysis separate from selection (3.3917ms)
+✖ real-preview 390px: issued pick without original inputs keeps separately published analysis (3.4501ms)
+✖ real-preview 390px: missing inputs are honest, concise and clear previous fixture (3.0325ms)
+✖ real-preview 390px: completed DNB preserves original unconditional 1X2 (3.6248ms)
+✖ source 320px: actual FT Scores click keeps bounded football analysis before leagues load (3.6497ms)
+✖ source 320px: actual 2H Scores click keeps bounded football analysis before leagues load (3.0476ms)
+✖ source 390px: actual FT Scores click keeps bounded football analysis before leagues load (2.9898ms)
+✖ source 390px: actual 2H Scores click keeps bounded football analysis before leagues load (3.3255ms)
+✖ real-preview 320px: actual FT Scores click keeps bounded football analysis before leagues load (3.2699ms)
+✖ real-preview 320px: actual 2H Scores click keeps bounded football analysis before leagues load (3.7503ms)
+✖ real-preview 390px: actual FT Scores click keeps bounded football analysis before leagues load (3.1902ms)
+✖ real-preview 390px: actual 2H Scores click keeps bounded football analysis before leagues load (3.0445ms)
+✖ source: delayed Scores history cannot reopen detail after tab navigation (4.167ms)
+✖ source: Scores refuses cross-edition issued identity while retaining source analysis (4.0515ms)
+✖ real-preview: delayed Scores history cannot reopen detail after tab navigation (3.0492ms)
+✖ real-preview: Scores refuses cross-edition issued identity while retaining source analysis (3.6693ms)
+✖ source: delayed Scores history cannot reopen detail after account change (4.2165ms)
+✖ source: repeated Scores clicks only render the latest detail request (4.6593ms)
+✖ real-preview: delayed Scores history cannot reopen detail after account change (4.0977ms)
+✖ real-preview: repeated Scores clicks only render the latest detail request (3.2798ms)
+✖ source 320px: long genuine team identities fit without clipping names or probabilities (4.6456ms)
+✖ source 390px: long genuine team identities fit without clipping names or probabilities (4.8868ms)
+✖ real-preview 320px: long genuine team identities fit without clipping names or probabilities (3.6263ms)
+✖ real-preview 390px: long genuine team identities fit without clipping names or probabilities (5.042ms)
+✖ source: Scores provenance survives cleared-before-click (4.681ms)
+✖ source: Scores provenance survives replaced-before-click (3.2315ms)
+✖ source: Scores provenance survives changed-during-read (4.4107ms)
+✖ source: Scores provenance survives foreign-league-row (4.4982ms)
+✖ real-preview: Scores provenance survives cleared-before-click (4.0759ms)
+✖ real-preview: Scores provenance survives replaced-before-click (4.1158ms)
+✖ real-preview: Scores provenance survives changed-during-read (4.1755ms)
+✖ real-preview: Scores provenance survives foreign-league-row (3.6071ms)
+✖ source: same-edition Scores history preserves issued DNB after cache clear (3.6512ms)
+✖ source: same-edition Scores history preserves issued DNB after cache replace (3.4848ms)
+✖ real-preview: same-edition Scores history preserves issued DNB after cache clear (4.3961ms)
+✖ real-preview: same-edition Scores history preserves issued DNB after cache replace (4.1425ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 0
+ℹ fail 56
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.2482
+
+✖ failing tests:
+
+test at test\published-detail-restoration.test.mjs:40:35
+✖ source 320px: issued pick shows every supported panel (22.6632ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:41:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:40:35
+✖ source 320px: no qualifying pick shows every supported panel (4.4044ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:41:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:45:2
+✖ source 320px: issued-slip keeps available fixture analysis separate from selection (4.0282ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:45:125) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:46:2
+✖ source 320px: issued pick without original inputs keeps separately published analysis (3.7796ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:46:128) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:47:2
+✖ source 320px: missing inputs are honest, concise and clear previous fixture (3.977ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:47:118) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:48:2
+✖ source 320px: completed DNB preserves original unconditional 1X2 (4.1911ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:48:107) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:40:35
+✖ source 390px: issued pick shows every supported panel (4.6186ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:41:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:40:35
+✖ source 390px: no qualifying pick shows every supported panel (2.9976ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:41:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:45:2
+✖ source 390px: issued-slip keeps available fixture analysis separate from selection (3.5771ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:45:125) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:46:2
+✖ source 390px: issued pick without original inputs keeps separately published analysis (3.7004ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:46:128) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:47:2
+✖ source 390px: missing inputs are honest, concise and clear previous fixture (3.4794ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:47:118) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:48:2
+✖ source 390px: completed DNB preserves original unconditional 1X2 (3.2468ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:48:107) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:40:35
+✖ real-preview 320px: issued pick shows every supported panel (2.9238ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:41:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:40:35
+✖ real-preview 320px: no qualifying pick shows every supported panel (3.0858ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:41:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:45:2
+✖ real-preview 320px: issued-slip keeps available fixture analysis separate from selection (3.2591ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:45:125) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:46:2
+✖ real-preview 320px: issued pick without original inputs keeps separately published analysis (3.1681ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:46:128) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:47:2
+✖ real-preview 320px: missing inputs are honest, concise and clear previous fixture (3.1498ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:47:118) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:48:2
+✖ real-preview 320px: completed DNB preserves original unconditional 1X2 (3.2628ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:48:107) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:40:35
+✖ real-preview 390px: issued pick shows every supported panel (3.2813ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:41:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:40:35
+✖ real-preview 390px: no qualifying pick shows every supported panel (3.0859ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:41:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:45:2
+✖ real-preview 390px: issued-slip keeps available fixture analysis separate from selection (3.3917ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:45:125) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:46:2
+✖ real-preview 390px: issued pick without original inputs keeps separately published analysis (3.4501ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:46:128) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:47:2
+✖ real-preview 390px: missing inputs are honest, concise and clear previous fixture (3.0325ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:47:118) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:48:2
+✖ real-preview 390px: completed DNB preserves original unconditional 1X2 (3.6248ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:48:107) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:51:134
+✖ source 320px: actual FT Scores click keeps bounded football analysis before leagues load (3.6497ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:52:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:51:134
+✖ source 320px: actual 2H Scores click keeps bounded football analysis before leagues load (3.0476ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:52:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:51:134
+✖ source 390px: actual FT Scores click keeps bounded football analysis before leagues load (2.9898ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:52:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:51:134
+✖ source 390px: actual 2H Scores click keeps bounded football analysis before leagues load (3.3255ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:52:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:51:134
+✖ real-preview 320px: actual FT Scores click keeps bounded football analysis before leagues load (3.2699ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:52:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:51:134
+✖ real-preview 320px: actual 2H Scores click keeps bounded football analysis before leagues load (3.7503ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:52:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:51:134
+✖ real-preview 390px: actual FT Scores click keeps bounded football analysis before leagues load (3.1902ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:52:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:51:134
+✖ real-preview 390px: actual 2H Scores click keeps bounded football analysis before leagues load (3.0445ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:52:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:74:2
+✖ source: delayed Scores history cannot reopen detail after tab navigation (4.167ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:74:110) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:75:2
+✖ source: Scores refuses cross-edition issued identity while retaining source analysis (4.0515ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:75:122) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:74:2
+✖ real-preview: delayed Scores history cannot reopen detail after tab navigation (3.0492ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:74:110) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:75:2
+✖ real-preview: Scores refuses cross-edition issued identity while retaining source analysis (3.6693ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:75:122) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:79:2
+✖ source: delayed Scores history cannot reopen detail after account change (4.2165ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:79:110) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:80:2
+✖ source: repeated Scores clicks only render the latest detail request (4.6593ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:80:106) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:79:2
+✖ real-preview: delayed Scores history cannot reopen detail after account change (4.0977ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:79:110) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:80:2
+✖ real-preview: repeated Scores clicks only render the latest detail request (3.2798ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:80:106) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:83:101
+✖ source 320px: long genuine team identities fit without clipping names or probabilities (4.6456ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:84:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:83:101
+✖ source 390px: long genuine team identities fit without clipping names or probabilities (4.8868ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:84:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:83:101
+✖ real-preview 320px: long genuine team identities fit without clipping names or probabilities (3.6263ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:84:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:83:101
+✖ real-preview 390px: long genuine team identities fit without clipping names or probabilities (5.042ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:84:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:93:189
+✖ source: Scores provenance survives cleared-before-click (4.681ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:94:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:93:189
+✖ source: Scores provenance survives replaced-before-click (3.2315ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:94:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:93:189
+✖ source: Scores provenance survives changed-during-read (4.4107ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:94:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:93:189
+✖ source: Scores provenance survives foreign-league-row (4.4982ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:94:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:93:189
+✖ real-preview: Scores provenance survives cleared-before-click (4.0759ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:94:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:93:189
+✖ real-preview: Scores provenance survives replaced-before-click (4.1158ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:94:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:93:189
+✖ real-preview: Scores provenance survives changed-during-read (4.1755ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:94:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:93:189
+✖ real-preview: Scores provenance survives foreign-league-row (3.6071ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:94:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:113:112
+✖ source: same-edition Scores history preserves issued DNB after cache clear (3.6512ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:114:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:113:112
+✖ source: same-edition Scores history preserves issued DNB after cache replace (3.4848ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:114:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:113:112
+✖ real-preview: same-edition Scores history preserves issued DNB after cache clear (4.3961ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:114:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-detail-restoration.test.mjs:113:112
+✖ real-preview: same-edition Scores history preserves issued DNB after cache replace (4.1425ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:14:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-detail-restoration.test.mjs:114:19) {
+    log: [],
+    name: 'Error'
+  }

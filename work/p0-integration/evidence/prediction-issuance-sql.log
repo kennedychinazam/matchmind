@@ -1,0 +1,24 @@
+▶ prediction issuance production protocol
+  ✔ ordinary publisher inserts future fixture with server time; UTC session setting cannot forge issuance (1289.5812ms)
+  ✔ nonpublisher and anon have no new insert or private-helper privileges (2440.2778ms)
+  ✔ past or exact current kickoff, live status and beyond horizon cannot become new live issues (3041.6063ms)
+  ✔ unknown fixture, identity mismatch, null/malformed time and invalid builds fail closed (6055.7567ms)
+  ✔ new matching canonical identity still requires positive IDs and nonblank bounded teams (6325.6294ms)
+  ✔ private owner has only reviewed fixture locking/read authority and strict UTC parser (5398.8647ms)
+  ✔ all original columns are immutable through service_role, with existing authenticated column restrictions retained (13362.0329ms)
+  ✔ metadata remains narrowly permitted, server-stamped and first-withdrawal-only (3637.6557ms)
+  ✔ original/current earliest kickoff prevents rescheduling from reopening metadata (4392.2804ms)
+  ✔ reconstructed past finished rows stay -1, cannot promote or replace a live issue (3374.4581ms)
+  ✔ duplicate-ignore replay after kickoff preserves canonical original and client DELETE remains denied (2426.8417ms)
+  ✔ legacy null time and old values survive installation/no-op; changed metadata fails closed (3019.2991ms)
+  ✔ two concurrent publishers retain exactly one canonical immutable row (1803.2829ms)
+  ✔ real private guard fixture lock waits, then rejects issuance that crossed kickoff (6406.5841ms)
+✔ prediction issuance production protocol (73259.3802ms)
+ℹ tests 14
+ℹ suites 1
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73280.7676

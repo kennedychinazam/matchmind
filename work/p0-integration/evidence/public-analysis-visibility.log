@@ -1,0 +1,48 @@
+✖ an ordinary caller sees every published competition and fixture on the Analysis feed (4.4093ms)
+✖ opening a published fixture shows its original pick and stored probabilities, with no refit (0.9224ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24.5422
+
+✖ failing tests:
+
+test at test\public-analysis-visibility.test.mjs:64:1
+✖ an ordinary caller sees every published competition and fixture on the Analysis feed (4.4093ms)
+  AssertionError [ERR_ASSERTION]: local offline Chromium required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/public-analysis-visibility.test.mjs:20:10)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/public-analysis-visibility.test.mjs:65:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\public-analysis-visibility.test.mjs:112:1
+✖ opening a published fixture shows its original pick and stored probabilities, with no refit (0.9224ms)
+  AssertionError [ERR_ASSERTION]: local offline Chromium required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/public-analysis-visibility.test.mjs:20:10)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/public-analysis-visibility.test.mjs:113:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

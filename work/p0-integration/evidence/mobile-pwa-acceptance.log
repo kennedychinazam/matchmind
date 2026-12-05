@@ -1,0 +1,27 @@
+✖ emulated phones and tablets: layout, tap targets, worker control and offline shell (2.7586ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.6084
+
+✖ failing tests:
+
+test at test\mobile-pwa-acceptance.test.mjs:35:1
+✖ emulated phones and tablets: layout, tap targets, worker control and offline shell (2.7586ms)
+  AssertionError [ERR_ASSERTION]: local Chromium and a playwright driver are required
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/mobile-pwa-acceptance.test.mjs:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

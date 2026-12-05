@@ -1,0 +1,352 @@
+✖ large legacy data and a conflicting backup stay unchanged without a second copy or owner import (37.6925ms)
+✖ optional cache quota failure still persists personal changes and completes cloud sync (5.9846ms)
+✖ a failed personal write retains the latest changes and explicit retry restores sync (6.1226ms)
+✖ existing-owner recovery persists unsaved edits before an offline cloud read and survives reload (5.4896ms)
+✖ a recovery write that still fails retains Retry storage without consulting the cloud (7.1531ms)
+✖ an account switch during offline recovery keeps the durable edit in its original owner (5.4691ms)
+✖ first-device offline recovery durably preserves edits and hydration provenance across reload (4.5919ms)
+✖ invalid durable hydration provenance fails closed and preserves the original partition (4.2124ms)
+✖ blocked reads have distinct feedback and recover after storage becomes available (5.7532ms)
+✖ first login storage retry restores cloud preferences before creating and uploading a partition (5.8113ms)
+✖ storage retry retains genuine unsaved preferences and favourites from an existing partition (7.558ms)
+✖ recovery merge keeps a preference edited during the read and restores untouched cloud settings (4.5137ms)
+✖ cloud read failure during recovery leaves no provisional partition to suppress the next restore (6.7239ms)
+✖ first-device partition provenance survives a failed write during initial cloud hydration (4.8969ms)
+✖ a failed first cloud read retains preference provenance alongside genuinely saved edits (7.662ms)
+✖ corrupt owner JSON survives retry, clear and save without being uploaded or overwritten (12.6143ms)
+✖ clear only removes confirmed regenerable formats and preserves owner, legacy and custom input (4.5429ms)
+✖ a failed cache deletion cannot claim success or schedule a reload (4.0899ms)
+✖ diagnostics expose byte counts and error types without personal content or identifiers (3.8267ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 0
+ℹ fail 19
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.6628
+
+✖ failing tests:
+
+test at test\personal-storage-recovery.test.mjs:17:1
+✖ large legacy data and a conflicting backup stay unchanged without a second copy or owner import (37.6925ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:18:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:27:1
+✖ optional cache quota failure still persists personal changes and completes cloud sync (5.9846ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:28:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:35:1
+✖ a failed personal write retains the latest changes and explicit retry restores sync (6.1226ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:36:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:44:1
+✖ existing-owner recovery persists unsaved edits before an offline cloud read and survives reload (5.4896ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:45:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:54:1
+✖ a recovery write that still fails retains Retry storage without consulting the cloud (7.1531ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:55:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:62:1
+✖ an account switch during offline recovery keeps the durable edit in its original owner (5.4691ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:63:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:73:1
+✖ first-device offline recovery durably preserves edits and hydration provenance across reload (4.5919ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:74:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:87:1
+✖ invalid durable hydration provenance fails closed and preserves the original partition (4.2124ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:88:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:94:1
+✖ blocked reads have distinct feedback and recover after storage becomes available (5.7532ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:95:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:101:1
+✖ first login storage retry restores cloud preferences before creating and uploading a partition (5.8113ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:102:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:113:1
+✖ storage retry retains genuine unsaved preferences and favourites from an existing partition (7.558ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:114:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:123:1
+✖ recovery merge keeps a preference edited during the read and restores untouched cloud settings (4.5137ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:124:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:134:1
+✖ cloud read failure during recovery leaves no provisional partition to suppress the next restore (6.7239ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:135:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:144:1
+✖ first-device partition provenance survives a failed write during initial cloud hydration (4.8969ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:145:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:157:1
+✖ a failed first cloud read retains preference provenance alongside genuinely saved edits (7.662ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:158:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:167:1
+✖ corrupt owner JSON survives retry, clear and save without being uploaded or overwritten (12.6143ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:168:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:174:1
+✖ clear only removes confirmed regenerable formats and preserves owner, legacy and custom input (4.5429ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:175:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:182:1
+✖ a failed cache deletion cannot claim success or schedule a reload (4.0899ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:183:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\personal-storage-recovery.test.mjs:191:1
+✖ diagnostics expose byte counts and error types without personal content or identifiers (3.8267ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\personal-storage-recovery.test.mjs:192:16) {
+    log: [],
+    name: 'Error'
+  }

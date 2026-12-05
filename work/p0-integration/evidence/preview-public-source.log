@@ -1,0 +1,23 @@
+✔ capture uses five approved read-only projections and excludes unapproved fields (56.9279ms)
+✔ mixed edition identities fail before any staging publication (1.6124ms)
+✔ expired source is rejected instead of relabelled fresh (0.9533ms)
+✔ an unexpired but stale source is not relabelled as a fresh capture (2.0609ms)
+✔ conflicting fixture identities are refused (1.5216ms)
+✔ a source HTTP failure has no raw-table fallback (0.9206ms)
+✔ unreferenced out-of-window history is excluded without dropping the complete window (2.1994ms)
+✔ inclusive UTC window retains both boundary days and excludes only unreferenced dates outside them (3.0329ms)
+✔ all board and selected-slip references survive outside the window with original claims intact (4.8069ms)
+✔ previous-day selection retains its references only when the reviewed continuity option is enabled (3.7726ms)
+✔ missing board/current-slip/selected-previous-slip references fail rather than shorten an issued artifact (3.3451ms)
+✔ invalid calendar dates and conflicting excluded rows are not concealed by membership filtering (6.0341ms)
+✔ unreferenced historical reconstructions are excluded; retained unsupported predictions fail explicitly (5.1506ms)
+✔ required staging inventory is never truncated to fit the smaller reviewed bound (691.1859ms)
+✔ retained claims require an original nonfuture issuance time and a published pick (4.6595ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 812.3166

@@ -1,0 +1,32 @@
+TAP version 13
+ok 1 - dedupe: same provider fixture id counts once
+ok 2 - dedupe: resumed overlapping page inserts nothing
+ok 3 - checkpoint: cursor advances to page length
+ok 4 - checkpoint: stale-cursor replay is refused
+ok 5 - checkpoint: resume continues without loss or double write
+ok 6 - bounds: oversized batch rejected before any write
+ok 7 - bounds: backfill stops at the 3000 edition-card cap (fail-closed, overlay untouched)
+ok 8 - bounds: plan constants match measured capacity (3000 cards / 60000 fixtures / 452.56 MB)
+ok 9 - scope: no-predict comps excluded from backfill
+ok 10 - windows: club 2024-07-01 / NT 2022-01-01 enforced
+ok 11 - honesty: unsettled rows are never persisted as results
+ok 12 - honesty: imputed xG rejected
+ok 13 - integrity: settled prediction cannot be rewritten by backfill
+ok 14 - scope: 71 COMP_IDS entries (measured, not 73)
+ok 15 - scope: every COMP_ID has a provider league name
+ok 16 - correction: fixture without xG is admitted
+ok 17 - correction: admitted fixture without xG is tagged xg_missing
+ok 18 - correction: observed xG is not tagged xg_missing
+ok 19 - correction: fixture without half-time is admitted
+ok 20 - correction: admitted fixture without half-time is tagged ht_missing
+ok 21 - correction: half-time missing excludes only the HT/FT judgement
+ok 22 - correction: HT/FT is the only half-time-dependent judgement
+ok 23 - policy: Lean-capped competition is never queued for backfill
+ok 24 - policy: all seven Lean-capped competitions are absent from the backfill queue
+ok 25 - policy: policy caps do not appear in the data-defect count (0 capped, 8 defects)
+ok 26 - policy: a Lean cap with an adequate sample (32, n=212) is still not a data defect
+ok 27 - regression: original 15 assertions still pass unchanged
+
+1..27
+# pass 27
+# fail 0

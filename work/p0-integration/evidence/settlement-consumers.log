@@ -1,0 +1,25 @@
+﹣ R1 replay: an unresolved 90-minute score is not overridden by stale cached history (3.2101ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ R1b replay: gradeFromHistory does not grade a record entry from stale cached history (0.4826ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ an ordinary finished match is still graded from cached history, as it always was (0.5534ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ R2: the legacy direct-provider path keeps the marker and the real final score (0.5951ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ the shared result map withholds an unresolved fixture from every reader (0.587ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ the 48-hour late-void rule is untouched (0.4617ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ R4: a plausible but wrong fulltime pair is a declared residual, not a fixed case (1.8341ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ R7: newer confirmed fulltime recovers while old and undated replays cannot override (0.7085ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ R7: untimestamped legacy provider correction restores a confirmed 90-minute pair (6.4667ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ confirmed predecessor rejects older timestamped score in direct grading and history consumers (1.7061ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ confirmed predecessor rejects undated score in direct grading and history consumers (0.6136ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ observation decision explicitly distinguishes accepted/rejected and authoritative prior (1.8042ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ equal-time confirmed contradictions fail closed and require a newer correction (0.4866ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ rejected missing scores retain dated authority and repeated projections retain raw final (0.4895ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ a finished-status spelling cannot bypass a tracked fixture dated authority (0.7112ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ newer tracked FT corrections use unchanged FT fallback and keep consumers coherent (3.5309ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+﹣ release the shared browser and server (1.2995ms) # needs a local Chromium: set MM_TEST_CHROMIUM or install playwright-core
+ℹ tests 17
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 17
+ℹ todo 0
+ℹ duration_ms 88.5005

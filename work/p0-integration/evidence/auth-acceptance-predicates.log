@@ -1,0 +1,18 @@
+✔ a denial is only an authorization refusal or an empty array (1.9309ms)
+✔ NEGATIVE CONTROL: a 200 carrying a non-array body is not a denial (1.4182ms)
+✔ NEGATIVE CONTROL: a server error is not a denial (0.3133ms)
+✔ NEGATIVE CONTROL: an unrelated 4xx is not an authorization denial (0.2836ms)
+✔ NEGATIVE CONTROL: a missing or malformed response object is never a pass (0.361ms)
+✔ a tampered token must be refused explicitly, not merely filtered to nothing (0.221ms)
+✔ a genuine read is a non-empty array and nothing else (0.2281ms)
+✔ explain() names the classification, so a failure message is readable (0.7912ms)
+✔ NEGATIVE CONTROL: explain() never throws, whatever the body is (0.8509ms)
+✔ explain() redacts bearer credentials out of a token response (0.6971ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20.5363

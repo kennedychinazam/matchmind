@@ -1,0 +1,25 @@
+✔ queued proxy captures the original fixture before the first await and sends immutable body (4.8565ms)
+✔ credential switch before dispatch sends no request and cannot merge another owner quota (2.0144ms)
+✔ credential switch while reply is pending cannot overwrite the new owner quota (2.577ms)
+✔ retained allocation error updates current owner usage before reporting failure (2.6574ms)
+✔ discovery replaces stale-day counters and failed verification clears the scoped counter (4.1669ms)
+✔ malformed quota fields cannot inject NaN or text, and returned fixture identity is checked (2.7385ms)
+✔ caption distinguishes authoritative shared facts from private/legacy engine input (2.6778ms)
+✔ new account provider discovery cannot inherit another account counter when used is omitted (2.8766ms)
+✔ a successful response for another fixture cannot mutate quota before identity rejection (2.2329ms)
+✔ quota note suppresses another account and unknown usage instead of inventing zero (3.1802ms)
+✔ known inProgress cannot silently trigger a personal-key second generation (3.1681ms)
+✔ known allocationRetained cannot silently trigger a personal-key second generation (2.3208ms)
+✔ known quota refusal can still use explicitly enabled personal-key fallback (2.894ms)
+✔ proxy preserves known pending and retained flags without exposing raw server errors (4.9468ms)
+✔ deleting owner cannot start proxy work or a personal-key fallback (3.286ms)
+✔ deletion intent added while proxy is queued prevents later dispatch (2.5081ms)
+✔ another owner deletion intent cannot block current owner proxy (2.3627ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.8112

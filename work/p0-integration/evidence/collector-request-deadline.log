@@ -1,0 +1,21 @@
+✔ successful response preserves status, API quota headers and JSON without leaking timer or changing request (122.1882ms)
+✔ stalled headers are aborted once with a bounded sanitized failure, without retry (11.8919ms)
+✔ stalled response body is covered by the same request deadline (14.8159ms)
+✔ late transport completion after timeout cannot become a successful replay (30.5178ms)
+✔ parent abort before dispatch performs no transport work (3.5975ms)
+✔ parent abort during a body read propagates and does not wait for deadline (1.7799ms)
+✔ HTTP failure and empty-body success are returned once, never silently retried (2.1494ms)
+✔ invalid or expanded deadline configurations are rejected (0.8938ms)
+✔ exact deployed collector integration changes only version, SDK pin and the two transport hooks (3.2225ms)
+✔ actual collector preserves scheduler authorization before client/network construction (17.9794ms)
+✔ actual collector bounds its provider fetch and reports no success on stalled transport (16.963ms)
+✔ actual collector bounds its database client transport before provider work (13.7111ms)
+✔ before proof: actual deployed collector remains stalled without a transport deadline (45.3629ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 359.3626

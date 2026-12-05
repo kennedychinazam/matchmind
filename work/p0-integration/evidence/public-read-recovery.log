@@ -1,0 +1,39 @@
+✔ accepted cloud Scores never leave the active public badge at Sample data (6.2289ms)
+✔ failed empty-cache repaint remains unavailable instead of claiming an empty date (5.6339ms)
+✔ a timed-out screen releases deduplication and late success cannot replace its successful retry (13.5351ms)
+✔ public read deadline propagates to a real query abort hook and observes late rejection (14.233ms)
+✔ elapsed wall deadline rejects a result even when a throttled timer has not fired (12.4366ms)
+✔ late access acknowledgement after timeout cannot restore raw authority (17.2046ms)
+✔ history whole-operation deadline prevents partial archive adoption (18.8781ms)
+✔ the same Analysis budget spans edition restarts instead of resetting per pair (14.6181ms)
+✔ record deadline releases retry and an obsolete failure cannot clear a later account success (17.7058ms)
+✖ obsolete Analysis error leaves newer context data and status untouched (15.685ms)
+✔ failed record recovers in-place on one coalesced visible reconnect, not on hidden events (14.8318ms)
+✔ resource scopes and attempts reject stale commits without affecting independent resources (10.1218ms)
+✔ explicit CSV or sample selection keeps its own badge (15.722ms)
+✔ missing SDK recovery is an explicit Reload action without clearing stored data (14.0474ms)
+ℹ Error: Test "obsolete Analysis error leaves newer context data and status untouched" at test\public-read-recovery.test.mjs:63:1 generated asynchronous activity after the test ended. This activity created the error "Error: old account error" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 215.2615
+
+✖ failing tests:
+
+test at test\public-read-recovery.test.mjs:63:1
+✖ obsolete Analysis error leaves newer context data and status untouched (15.685ms)
+  ReferenceError: _presentationEverAccepted is not defined
+      at publicReadPaint (evalmachine.<anonymous>:45:15)
+      at publicReadBegin (evalmachine.<anonymous>:13:23)
+      at loadFixturePresentation (evalmachine.<anonymous>:3:16)
+      at evalmachine.<anonymous>:1:1
+      at Script.runInContext (node:vm:149:12)
+      at Object.runInContext (node:vm:301:6)
+      at Object.run (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/public-read-recovery.test.mjs:18:42)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/public-read-recovery.test.mjs:64:84)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)

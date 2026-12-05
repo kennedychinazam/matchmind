@@ -1,0 +1,120 @@
+✖ source: issued pick - grid uses issued xG, itemises the issued pick, never alters it (33.0658ms)
+✖ source: no pick - grid uses board xG and lists likeliest scores (4.8234ms)
+✖ source: missing xG - both panels say unavailable for this fixture (5.266ms)
+✖ real-preview: issued pick - grid uses issued xG, itemises the issued pick, never alters it (4.609ms)
+✖ real-preview: no pick - grid uses board xG and lists likeliest scores (5.0938ms)
+✖ real-preview: missing xG - both panels say unavailable for this fixture (6.7176ms)
+✖ source: goals markets equal 355's damped engine path from the published counts (8.8285ms)
+✖ source: under 30 results goals are 355's undamped line, and the table keeps 355's caveats (4.9181ms)
+✖ real-preview: goals markets equal 355's damped engine path from the published counts (5.4824ms)
+✖ real-preview: under 30 results goals are 355's undamped line, and the table keeps 355's caveats (4.4241ms)
+✖ envelope admits only the closed optional competitions key and remembers it for that edition (7.0426ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 0
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.4031
+
+✖ failing tests:
+
+test at test\published-engine-grid.test.mjs:30:2
+✖ source: issued pick - grid uses issued xG, itemises the issued pick, never alters it (33.0658ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:31:27) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:36:2
+✖ source: no pick - grid uses board xG and lists likeliest scores (4.8234ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:37:27) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:40:2
+✖ source: missing xG - both panels say unavailable for this fixture (5.266ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:41:27) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:30:2
+✖ real-preview: issued pick - grid uses issued xG, itemises the issued pick, never alters it (4.609ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:31:27) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:36:2
+✖ real-preview: no pick - grid uses board xG and lists likeliest scores (5.0938ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:37:27) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:40:2
+✖ real-preview: missing xG - both panels say unavailable for this fixture (6.7176ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:41:27) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:63:2
+✖ source: goals markets equal 355's damped engine path from the published counts (8.8285ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:64:31) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:68:2
+✖ source: under 30 results goals are 355's undamped line, and the table keeps 355's caveats (4.9181ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:69:31) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:63:2
+✖ real-preview: goals markets equal 355's damped engine path from the published counts (5.4824ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:64:31) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:68:2
+✖ real-preview: under 30 results goals are 355's undamped line, and the table keeps 355's caveats (4.4241ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:69:31) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\published-engine-grid.test.mjs:75:1
+✖ envelope admits only the closed optional competitions key and remembers it for that edition (7.0426ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\published-engine-grid.test.mjs:76:19) {
+    log: [],
+    name: 'Error'
+  }

@@ -1,0 +1,33 @@
+✔ original logo URLs retain numeric media paths and refuse executable or unrelated assets (5.14ms)
+✔ approved same-edition staging metadata makes only three fixed RPC reads and never a production raw GET (10.2228ms)
+✔ older staging shapes use only finite approved public RPC metadata and retain exact stage membership (4.1574ms)
+✔ legitimate null or empty logo values preserve every fixture without created crests or production reads (1.7052ms)
+✔ explicit source null logos are legitimate but absent source metadata is not fabricated (5.8077ms)
+✔ stage edition_id change across screens fails before catalog acceptance (1.4623ms)
+✔ stage as_of change across screens fails before catalog acceptance (1.2138ms)
+✔ stage expires_at change across screens fails before catalog acceptance (1.2557ms)
+✔ source edition_id change across screens fails before catalog acceptance (1.8789ms)
+✔ source as_of change across screens fails before catalog acceptance (1.9454ms)
+✔ source expires_at change across screens fails before catalog acceptance (1.8287ms)
+✔ source lid must exactly match the staging fixture identity (1.8092ms)
+✔ source home must exactly match the staging fixture identity (1.4639ms)
+✔ source away must exactly match the staging fixture identity (1.6086ms)
+✔ same-edition screen conflicts and duplicate identities are refused rather than overwritten (3.4782ms)
+✔ incomplete source membership and conflicting supplied logos fail without dropping stage fixtures (3.0882ms)
+✔ stage unapproved logo URL is refused without a raw fallback (0.8323ms)
+✔ source unapproved logo URL is refused without a raw fallback (1.1212ms)
+✔ stage HTTP refusal cannot trigger source-table fallback (1.4313ms)
+✔ source HTTP refusal cannot trigger source-table fallback (1.083ms)
+✔ malformed, expired, paged or empty editions cannot certify complete logo coverage (4.5634ms)
+✔ stage union, source count and response-byte bounds fail instead of truncating (149.0618ms)
+✔ paged public history can supplement every known stage member without following pages (2.398ms)
+✔ paged public history cannot hide missing stage membership (2.36ms)
+✔ paged staging membership remains incomplete even when the source could contain all cards (1.1986ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.3038

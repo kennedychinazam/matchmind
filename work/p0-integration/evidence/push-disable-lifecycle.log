@@ -1,0 +1,44 @@
+✔ SDK removal error preserves endpoint/preferences and reports incomplete (11.8844ms)
+✔ SDK removal throw preserves endpoint/preferences and reports incomplete (6.8517ms)
+✔ SDK removal missing preserves endpoint/preferences and reports incomplete (5.3631ms)
+✔ SDK removal malformed preserves endpoint/preferences and reports incomplete (5.68ms)
+✔ ready rejection cannot claim off (6.3688ms)
+✔ lookup rejection cannot claim off (5.4042ms)
+✔ browser unsubscribe false retains retry after server acknowledgement (6.0313ms)
+✔ browser unsubscribe throw retains retry after server acknowledgement (7.042ms)
+✔ zero-row acknowledgement is not described as confirmed server erasure (8.265ms)
+✔ absence without matching removal acknowledgement retains settings and an honest retry notice (6.296ms)
+✔ last notification type failure does not discard its pending toggle (6.3166ms)
+✔ last notification type success commits preferences only after acknowledged removal and unsubscribe (8.5797ms)
+✔ owner switch during ready cannot update current UI/preferences (6.5785ms)
+✔ epoch switch during ready cannot update current UI/preferences (5.8295ms)
+✔ client switch during ready cannot update current UI/preferences (7.0225ms)
+✔ owner switch during lookup cannot update current UI/preferences (6.6788ms)
+✔ epoch switch during lookup cannot update current UI/preferences (8.1445ms)
+✔ client switch during lookup cannot update current UI/preferences (4.5848ms)
+✔ owner switch during delete cannot update current UI/preferences (6.213ms)
+✔ epoch switch during delete cannot update current UI/preferences (6.2536ms)
+✔ client switch during delete cannot update current UI/preferences (6.0557ms)
+✔ owner switch during unsubscribe cannot update current UI/preferences (7.4035ms)
+✔ epoch switch during unsubscribe cannot update current UI/preferences (6.0718ms)
+✔ client switch during unsubscribe cannot update current UI/preferences (6.518ms)
+✔ acknowledgement cannot transfer to a new owner or same-owner epoch (11.8323ms)
+✔ newer disable operation owns UI and acknowledgement even when older response arrives last (5.8901ms)
+✔ retry does not reuse a prior endpoint acknowledgement for a different endpoint (6.2067ms)
+✔ retry control still retries removal when permission changed after a failed attempt (5.8292ms)
+✔ new registration refresh cannot consume a previous pending acknowledgement (7.9063ms)
+✔ new enable intent invalidates previous pending acknowledgement (6.9425ms)
+✔ a later type change invalidates the previous disable acknowledgement (5.2413ms)
+✔ remembered endpoint can retry failed server removal after browser disappears (5.0623ms)
+✔ remembered endpoint failed retry keeps preferences and visible retry (5.7738ms)
+✔ remembered endpoint retry rechecks browser absence after server await (8.9975ms)
+✔ remembered endpoint retry cannot complete after owner switch (6.4839ms)
+✔ pending account deletion cannot start a new push-disable operation (5.933ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.0491

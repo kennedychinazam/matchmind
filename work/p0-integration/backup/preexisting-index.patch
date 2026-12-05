@@ -1,0 +1,419 @@
+diff --git a/index.html b/index.html
+index 821c3a9..65b2e08 100644
+--- a/index.html
++++ b/index.html
+@@ -3542,6 +3542,7 @@ function fixturePresentationRow(r,board){
+    clearing it. Zero means nothing has ever been accepted. */
+ let _presentationUntil = 0;
+ let _presentationAsOf = 0;   // as_of of the accepted edition; the header chip states its age once it is old
++let _presentationLeanSnapshot = null; // cache present when a display edition was accepted
+ /* ANALYSIS-STATUS AMENDMENT - WHETHER THE LOCAL FORECAST ARCHIVE WAS ACTUALLY READ.
+    `loadArchive` swallowed its own failure and left `afState.archive` exactly as it found it, so a
+    refused or broken read was indistinguishable on screen from a month in which nothing had been
+@@ -3573,6 +3574,7 @@ async function loadFixturePresentation(){
+   _leaguesLoadedAt=Date.now();_loadIssues=[];_loadShort=0;_presentationUntil=Date.parse(p.expires_at)||0;_presentationAsOf=Date.parse(p.as_of)||0;
+   _archiveRead='loaded';   /* the archive above IS the accepted edition, so a missing row is a read result */
+   publicReadFinish('analysis',attempt,cards.size?'loaded':'empty',{asOf:_presentationAsOf,until:_presentationUntil});
++   _presentationLeanSnapshot=_leans;
+   renderFixtures();renderFavs();renderTips();refreshDataChip();
+   loadLeans();   // build 362 - the frozen Leans of this edition, not awaited
+   publicReadPaint('analysis');
+@@ -3737,12 +3739,8 @@ function publishedLocalAnalysis(ctx,code){
+  }
+  return paras.join('\n\n');
+ }
+-function publishedLocalVerdict(ctx,code){
+- const {home,away,pred}=ctx;
+- const arr=[[pred.pW,home+' win'],[pred.pD,'draw'],[pred.pL,away+' win']].sort((a,b)=>b[0]-a[0]);
+- const conf=arr[0][0]>0.55?'strong':arr[0][0]>0.42?'moderate':'slight';
+- const csc=code==='1D'?'1':code==='2D'?'2':code,cs=csc&&pred.topByPick&&(pred.topByPick[csc]||[])[0];
+- return `Verdict: ${arr[0][1]} (${pct(arr[0][0])}), a ${conf} lean.`+(cs?` If ${pickPhrase(code,home,away)} lands, the likeliest finish is ${cs.score}.`:'')+` Remember: probabilities, not guarantees.`;
++function publishedLocalVerdict(state){
++  return state.summary;
+ }
+ let _matchContextPending=null;   // the latest detail's context render, so a caller can wait for it
+ async function renderMatchContext(L,f,s){
+@@ -3800,7 +3798,7 @@ async function renderMatchContext(L,f,s){
+   const formOnly={home,away,formH,formA,h2h};
+   $('analysisText').classList.remove('published-writeup');
+   $('analysisText').textContent=publishedLocalAnalysis(formOnly,null);
+-  $('verdictBox').textContent='No published model probabilities for this fixture, so no verdict is given.';
++  $('verdictBox').textContent=(s.vector?'Goals model unavailable. ':'No published model probabilities. ')+publishedLocalVerdict(s.presentation);
+   return;
+  }
+  const pred={pW:s.vector.pW,pD:s.vector.pD,pL:s.vector.pL,lambdaH:s.xh,lambdaA:s.xa,over:grid.over,btts:grid.btts,topByPick:grid.topByPick,topScores:grid.topScores};
+@@ -3808,7 +3806,7 @@ async function renderMatchContext(L,f,s){
+  $('analysisHeading').textContent='Professional AI Write-up';
+  $('analysisText').classList.remove('published-writeup');
+  $('analysisText').textContent=publishedLocalAnalysis(ctx,s.code);
+- $('verdictBox').textContent=publishedLocalVerdict(ctx,s.code);
++ $('verdictBox').textContent=publishedLocalVerdict(s.presentation);
+  const credential=credentialContext(),session=supa?await proxySession():null;
+  if(gen!==_analysisGeneration||!session)return;
+  const prov=aiProviderById(aiProvider);
+@@ -3818,7 +3816,7 @@ async function renderMatchContext(L,f,s){
+   const r=await runAIWriter(aiProvider,enginePayloadStr(ctx),credential);
+   if(gen!==_analysisGeneration)return;
+   $('analysisText').textContent=deLatex(r.text);
+-  $('verdictBox').textContent=`✨ Written by ${r.label} from ${aiWriterBasis(r)}.`+quotaNote(r.via);
++  $('verdictBox').textContent=`✨ Written by ${r.label} from ${aiWriterBasis(r)}.`+quotaNote(r.via)+' · '+publishedLocalVerdict(s.presentation);
+  }catch(e){
+   if(gen!==_analysisGeneration)return;
+   $('verdictBox').textContent+=`  (${e.message} Showing the built-in analysis. The predictions above are unaffected.)`;
+@@ -3835,20 +3833,23 @@ function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
+  const panel=(id,box,content,note)=>{$(id).classList.remove('hidden');$(box).innerHTML=content||empty(note);};
+  $('results').classList.add('published-detail');
+  $('analysisText').classList.add('published');
+- { const _ln=leanFor(f);   /* owner 2026-11-21: the tier and its 1X2 bar live in the match analysis, not the list */
+-   $('outcomeRows').innerHTML=(v?'<div style="margin:2px 0 10px">'+(_ln?leanDetailChip(f,_ln):fixturePrediction&&fixturePrediction.pick?'':TOSSUP_CHIP)+fixtureBarHtml({pW:v.pW,pD:v.pD,pL:v.pL})+'</div>':'')+(v?probRow(esc(fixturePrediction?fixturePrediction.home:f.home),v.pW)+probRow('Draw',v.pD)+probRow(esc(fixturePrediction?fixturePrediction.away:f.away),v.pL):empty('Result probabilities not published.')); }
++  const _hps = presentationState(L, f); const why=kind==='prediction'?_hps.reason:'';
++  const detailIssued=!!(fixturePrediction&&fixturePrediction.pick),detailRebuilt=!!(fixturePrediction&&fixturePrediction.build===RECONSTRUCTED);
++  const _mps = _hps.issued===detailIssued&&_hps.rebuilt===detailRebuilt&&_hps.hasVector===!!v?_hps:presentationState(L, f, fixturePrediction,v); const _ln = _mps.lean;
++  { const status=_mps.withheld?presentationStatusChip(_mps,true):_mps.exceptional||_mps.expired?'':_ln?leanDetailChip(f,_ln,_mps.cached):fixturePrediction&&fixturePrediction.pick?'':presentationStatusChip(_mps,true);
++    $('outcomeRows').innerHTML=(v||status?'<div style="margin:2px 0 10px">'+status+(v?fixtureBarHtml({pW:v.pW,pD:v.pD,pL:v.pL}):'')+'</div>':'')+(v?probRow(esc(fixturePrediction?fixturePrediction.home:f.home),v.pW)+probRow('Draw',v.pD)+probRow(esc(fixturePrediction?fixturePrediction.away:f.away),v.pL):empty('Result probabilities not published.')); }
+  $('acc-result').classList.remove('hidden');
+  $('resultSide').textContent='';$('formNote').classList.add('hidden');
+  const xh=fixturePrediction&&typeof fixturePrediction.xg_home==='number'?fixturePrediction.xg_home:a.xg_home,xa=fixturePrediction&&typeof fixturePrediction.xg_away==='number'?fixturePrediction.xg_away:a.xg_away;
+  $('xgInfo').textContent=typeof xh==='number'&&typeof xa==='number'?'Expected goals · '+xh.toFixed(2)+' – '+xa.toFixed(2):'';
+  $('xgInfo').classList.toggle('hidden',!$('xgInfo').textContent);
+- if(v)$('outcomeRows').insertAdjacentHTML('beforeend',empty(!same?'Fixture analysis · separate from this pick.':original?'Original published 1X2 probabilities.':p?'Informational 1X2 · published separately.':'Informational model analysis · no issued pick.'));
++ if(v)$('outcomeRows').insertAdjacentHTML('beforeend',empty(!same?'Fixture analysis · separate from this pick.':original?'Original published 1X2 probabilities.':p?'Informational 1X2 · published separately.':'Model probabilities.'));
+  /* Build 355 parity: Goals, Combos and Correct Score are the unchanged engine grid (footballEngine.marketsFor, the
+     same call 355's analyze() reaches) on the published model expected goals; goals use the competition's
+     published base-rate counts (publishedRates). Without those counts the goals panel says unavailable rather
+     than show an undamped number 355 would not. Model information only: it never replaces an issued pick. */
+  const pubComp=publishedCompetition(f._displayCard?f._displayCard.lid:L.id),grid=publishedGrid(xh,xa,L,pubComp);
+- const S={xh,xa,vector:v,code:fixturePrediction&&fixturePrediction.pick||null};
++ const S={xh,xa,vector:v,code:fixturePrediction&&fixturePrediction.pick||null,presentation:_mps};
+  const goalsCard=rows(a.goals)||publishedGoals(grid);S.goalsFromCard=!!goalsCard;
+  panel('acc-goals','goalsRows',goalsCard,'Loading goals markets…');
+  panel('acc-combo','comboRows',rows(a.combos)||publishedCombos(grid,f.home,f.away),'Combo probabilities unavailable for this fixture.');
+@@ -3868,14 +3869,16 @@ function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
+  S.writeup=!!(a.writeup&&a.writeup.text);
+  $('analysisText').textContent=a.writeup&&a.writeup.text||'Loading the written analysis…';
+  $('analysisText').classList.toggle('published-writeup',!!(a.writeup&&a.writeup.text));
+- $('verdictBox').textContent='';$('verdictBox').removeAttribute('title');$('verdictBox').removeAttribute('aria-label');
+- if(a.writeup&&a.writeup.source_at){$('verdictBox').textContent='Published '+a.writeup.source_at.slice(0,10);$('verdictBox').title='Source: '+a.writeup.source;$('verdictBox').setAttribute('aria-label','Published '+a.writeup.source_at+' · Source '+a.writeup.source);}
++ $('verdictBox').textContent=publishedLocalVerdict(_mps);$('verdictBox').removeAttribute('title');$('verdictBox').removeAttribute('aria-label');
++ if(a.writeup&&a.writeup.source_at){$('verdictBox').textContent='Published '+a.writeup.source_at.slice(0,10)+' · '+publishedLocalVerdict(_mps);$('verdictBox').title='Source: '+a.writeup.source;$('verdictBox').setAttribute('aria-label','Published '+a.writeup.source_at+' · Source '+a.writeup.source+' · '+publishedLocalVerdict(_mps));}
+  _matchContextPending=f&&Number.isSafeInteger(f.fxid)&&f.fxid>0?renderMatchContext(L,f,S):null;
+  renderMatchOdds(f);
+- { const why=kind==='prediction'&&!f._pickUnavailable?noPickReason(L,f):'';
+-   if(why){ if(!(p&&p.pick)){$('heroPick').textContent='No pick';$('heroConf').textContent='';}
+-     $('heroStrong').textContent=(p&&p.withheld_at?'Pick withdrawn. ':'')+why; }
+-   else $('heroStrong').textContent=p&&p.withheld_at?'Pick withdrawn':''; }
++   { const heroReason=_mps===_hps?why:kind==='prediction'?_mps.reason:'';
++    if(kind==='prediction'&&!_mps.issued&&!_mps.exceptional&&!_mps.expired){
++      if(_mps.lean){$('heroPick').textContent=(_mps.cached?'Cached Lean: ':'Lean: ')+leanSelection(_mps.lean.c,f.home,f.away);$('heroConf').textContent=Math.round(_mps.lean.q*100)+'% Lean probability';}
++      else{$('heroPick').textContent=_mps.withheld?'Withheld':_mps.provenanceUnavailable?'Published pick unavailable':_mps.archiveStatus?PICK_STATUS[_mps.code].label:_mps.specific?'No pick':_mps.availability==='checking'?'Checking…':_mps.availability!=='loaded'?'Published pick unavailable':_mps.informational?'Informational':'No pick';$('heroConf').textContent='';}
++    }
++    $('heroStrong').textContent=heroReason; }
+  $('heroStrong').classList.toggle('hidden',!$('heroStrong').textContent);
+  // A DNB confidence conditions out draws; retain the original unconditional 1X2 values below.
+  const dnb=p&&['1D','2D'].includes(p.pick);
+@@ -3930,7 +3933,7 @@ function showPublishedFixture(L,f){
+  setHeroMeta({comp:L.name,country:L.country,date:f.date,time:f.time,fxid:f.fxid,home:f.home,away:f.away,status:f.status});
+  const expired=forecastDisplayExpired(f);
+  const v=probabilityVector(f.pW,f.pD,f.pL),issued=!!(p&&p.pick&&p.pick_prob!=null),available=issued&&!f.gated&&!expired&&!fixtureExceptionalStatus(f);
+- $('heroPick').textContent=issued?pickLabel(p.pick,p.home,p.away):f._pickUnavailable?'Published pick unavailable':'No qualifying pick';
++ $('heroPick').textContent=issued?pickLabel(p.pick,p.home,p.away):f._pickUnavailable?'Published pick unavailable':'No pick';
+  $('heroConf').textContent=issued?pct(p.pick_prob)+' published probability':'';
+  setHeroDnb(available?f.pick:null,v);
+  renderPublishedAnalysis(L,f,issued?p:null);
+@@ -5490,7 +5493,7 @@ const GATE_WHY = {
+   outofscope: () => `${APP_NAME} does not predict this competition. Predictions cover the top three divisions in England, Spain, Italy, Germany, France, the Netherlands and Portugal, the top two elsewhere, and the cups. Scores and results here still update.`,   // build 327
+   unmeasured: () => `This competition's publishing bar has not loaded from the shared record, so nothing is published here yet. Every device reads the same bar, and none guesses one.`,
+   /* The published record stamped this one, so the reason is read rather than recomputed. */
+-  withheld: () => `The published forecast record stamps this pick as withheld before kick-off, so it was never offered here. It is not re-judged after the whistle.`,
++  withheld: () => `Previously issued. No longer backed.`,
+   /* BUILD 343 (WO-37) - the only reason that names a team, so it takes the prediction as a fourth argument;
+      the other reasons ignore it. Ken's wording, from the WO-36 review. */
+   newteam: (p, bar, met, P) => {
+@@ -6055,7 +6058,7 @@ function setHeroDnb(code, shown){
+    that cannot be separated are never shown as though they had been. */
+ const PICK_STATUS = {
+   withheld: { label:'Withheld',
+-    why:'Withheld before kick-off: the published forecast record stamps this pick as withheld, so it was never offered. It is not graded.' },
++    why:'Withheld. Previously issued. No longer backed.' },
+   nopick: { label:'No pick issued',
+     why:'The published forecast record for this match issued no pick, so there is nothing to grade. Nothing is filled in after the whistle.' },
+   boardgate: { label:'Board: no pick',
+@@ -6066,7 +6069,7 @@ const PICK_STATUS = {
+   norow: { label:'No published prediction',
+     why:'No published forecast record exists for this match. The data does not say why, and the possible reasons cannot be told apart, so none is named.' },
+   norecord: { label:'Not archived',
+-    why:'This competition is fitted on this device and its archive holds no forecast for this match. The archive cannot establish why, so no reason is claimed.' },
++    why:'This competition is fitted on this device. The archive holds no forecast for this match. The archive cannot establish why.' },
+   nostub: { label:'Unavailable',
+     why:'This row came from the results feed and carries no published forecast record, so nothing about a pick is known for it.' },
+   /* F5, independent review: `nostub` was returned from TWO branches and its sentence named the
+@@ -6079,7 +6082,7 @@ const PICK_STATUS = {
+   unread: { label:'Unavailable',
+     why:'The published forecast record has not been read on this device yet, so this match has no established status.' },
+   failed: { label:'Unavailable',
+-    why:'The published forecast record for this match could not be read, so its status is unknown.' },
++    why:'Published forecast record could not be read. Its status is unknown.' },
+   rebuilt: { label:'rebuilt',
+     why:'Rebuilt from a later model after the match, not a forecast issued before kick-off. It is not graded and is not counted in the accuracy record.' }
+ };
+@@ -6132,6 +6135,63 @@ function pickStatusWhy(code, f){
+   return 'The publisher\u2019s board' + (when ? ' of ' + when : '')
+        + ' carries this match with no pick. That board is one snapshot, rebuilt every run, so this is what it recorded then — not a settled fact, and not a ruling out of a withhold.';
+ }
++/* MM11-STAGE1 presentationState helper: one read-only state read for the list, hero, market panel and narrative. Wraps pickStatusCode/pickStatusWhy/leanFor/gateNow/noPickReason; changes no issuance, thresholds, grading, SQL or archived data. */
++function presentationFacts(L, f, prediction){
++  const code=pickStatusCode(L,f), why=pickStatusWhy(code,f);
++  const issued=prediction===undefined?!!(f&&f.pick):!!(prediction&&prediction.pick);
++  let gate=null, rawLean=null, status='failed', readError=false;
++  try{gate=gateNow(L,f);}catch(_){readError=true;}
++  try{status=leanStatus();rawLean=leanFor(f);}catch(_){readError=true;}
++  const withheld=code==='withheld';
++  const exceptional=fixtureExceptionalStatus(f), expired=forecastDisplayExpired(f);
++  const rebuilt=prediction===undefined?!!(f&&f.pick&&pickIsRebuilt(f)):!!(prediction&&prediction.build===RECONSTRUCTED);
++  const provenanceUnavailable=!issued&&['failed','nostub','noauthority','unread'].includes(code);
++  const checking=status==='pending'||status==='loading'||!!(f&&f._presentation&&_leans===_presentationLeanSnapshot);
++  const unavailable=readError||!supa||status==='failed'||!!(f&&f._pickUnavailable)||!!(f&&f.pick&&!issued);
++  const availability=unavailable?'unavailable':checking?'checking':status==='loaded'?'loaded':'unavailable';
++  const boardOnly=code==='boardgate'&&!issued&&!!(f&&f.pick);
++  const specific=code==='outofscope'||!!(gate&&!['low','nobase','withheld'].includes(gate));
++  const restriction=code==='outofscope'?PICK_STATUS.outofscope.label:GATE_TEXT[gate]||'Restricted';
++  const lean=issued||withheld||exceptional||expired||rebuilt||provenanceUnavailable||code==='outofscope'||['outofscope','newteam','unpriced'].includes(gate)?null:rawLean;
++  const cached=!!lean&&availability!=='loaded';
++  const smap=scoreMap(),u=f&&f.fxid!=null?smap[f.fxid]:null;
++  const settled=!!(f&&(fixtureResult(L,f,smap)||(u&&unsettled90(u))));
++  const archiveStatus=settled&&!issued&&!lean&&['nopick','norow','norecord','boardgate','outofscope'].includes(code);
++  const kind=withheld?'withheld':issued?'strong':lean?'lean':'none';
++  return {kind,code,why,lean,gate,issued,withheld,exceptional,expired,rebuilt,availability,specific,restriction,boardOnly,cached,provenanceUnavailable,archiveStatus,settled};
++}
++function presentationState(L, f, prediction, vector){
++  const state=presentationFacts(L,f,prediction);
++  // Only the presence of a vector affects the status. The renderer retains its original values.
++  state.hasVector=vector!==undefined?!!vector:!state.issued&&!state.lean&&!state.withheld&&!state.exceptional&&!state.expired&&!state.rebuilt&&!state.provenanceUnavailable&&!state.archiveStatus&&!state.specific&&!!fixtureVector(L,f);
++  state.reason=presentationReason(L,f,state);
++  state.informational=!state.issued&&!state.lean&&!state.withheld&&!state.specific&&state.availability==='loaded'
++    &&!state.exceptional&&!state.expired&&!state.rebuilt&&!state.provenanceUnavailable&&!state.archiveStatus&&state.hasVector;
++  state.summary=state.withheld?'Previously issued. No longer backed.'
++    :state.exceptional?fixtureExceptionalLabel(f)
++    :state.expired?'Pick expired. Original forecast retained.'
++    :state.rebuilt?'Rebuilt after the match. Not an issued forecast.'
++    :state.issued?'Published pick. Probabilities are not guarantees.'
++    :state.provenanceUnavailable?'Published prediction unavailable.'
++    :state.lean?(state.cached?'Cached Lean. '+state.reason:'Lean. Not an issued Strong pick.')
++    :state.boardOnly?'Board prediction. Published pick not verified.'
++    :state.archiveStatus?PICK_STATUS[state.code].label+'.'
++    :state.specific?state.restriction
++    :state.availability!=='loaded'?state.reason
++    :state.informational?'No published pick. Probabilities are informational only.'
++    :state.code==='boardgate'?PICK_STATUS.boardgate.label:'No published pick.';
++  return state;
++}
++/* Status-only chip. Preserve the compact list label for established decisions. */
++function presentationStatusChip(state,detail=false){
++  const status=(label,why)=>detail?'<span class="predchip muted-chip" title="'+escapeHtml(why)+'">'+escapeHtml(label)+'</span>':forecastStatusChip(label,why);
++  if(state.withheld)return detail?status('Withheld',state.reason):NO_PICK_CHIP;
++  if(state.provenanceUnavailable)return status(PICK_STATUS[state.code].label,state.why);
++  if(state.archiveStatus)return detail||state.code==='norecord'?status(PICK_STATUS[state.code].label,state.reason):NO_PICK_CHIP;
++  if(state.specific)return detail?'<span class="predchip muted-chip">'+escapeHtml(state.restriction)+'</span>':NO_PICK_CHIP;
++  if(state.availability!=='loaded')return status(state.availability==='checking'?'Checking…':'Unavailable',state.reason);
++  return detail&&state.informational?TOSSUP_CHIP:NO_PICK_CHIP;
++}
+ function pickStatusChip(L, f){
+   const code = pickStatusCode(L, f), s = PICK_STATUS[code] || PICK_STATUS.failed;
+   const why = pickStatusWhy(code, f);
+@@ -6213,34 +6273,45 @@ const NO_PICK_CHIP = '<span class="predchip muted-chip nopick">No pick</span>';
+    before it was shortened, so the reason shown is the one the old chip named. '' when a pick or a
+    Lean exists. */
+ function noPickReason(L, f){
+-  if(!f) return '';
++  if(!f)return '';
++  try{return presentationReason(L,f,presentationFacts(L,f));}
++  catch(_){return 'Prediction availability could not be verified.';}
++}
++/* Shared reason derivation; the detail renderer may supply independently grounded facts. */
++function presentationReason(L,f,s){
++  if(!f)return '';
+   try{
+-    const smap = scoreMap(), u = f.fxid!=null ? smap[f.fxid] : null;
+-    const exceptional = fixtureExceptionalStatus(f);
+-    if(exceptional) return '';
+-    if(leanFor(f)) return '';
+-    const p = f._displayCard && f._displayCard.prediction;
+-    if(p && p.withheld_at) return p.pick ? 'This published pick is no longer backed. The original forecast is retained.' : PICK_STATUS.withheld.why;
+-    const res = fixtureResult(L, f, smap);
+-    if(res || (u && unsettled90(u))){
+-      if(f.pick && pickIsRebuilt(f)) return PICK_STATUS.rebuilt.why;
+-      if(f.pick) return '';
+-      const c = pickStatusCode(L, f); return pickStatusWhy(c, f);
++    if(s.withheld)return PICK_STATUS.withheld.why;
++    if(s.exceptional)return '';
++    if(s.rebuilt)return PICK_STATUS.rebuilt.why;
++    if(s.expired)return '';
++    if(s.provenanceUnavailable)return pickStatusWhy(s.code,f);
++    if(s.issued){
++      if(!s.gate||s.settled)return '';
++      if(!s.specific)return GATE_TEXT[s.gate]||'';
+     }
+-    if(forecastDisplayExpired(f)) return '';
+-    const _g = gateNow(L, f);
+-    if(f.pick && !_g) return '';
+-    if(!_g || _g === 'low' || _g === 'nobase'){
+-      if(fixtureVector(L, f)) return 'Too close to call. No call clears the Lean floor of 65%. The bar shows the engine\u2019s home, draw and away probabilities.';
++    if(s.lean)return s.cached?(s.availability==='checking'?'Checking prediction availability…':'Prediction availability could not be verified.') : '';
++    const g=s.gate;
++    if(s.boardOnly)return 'Board prediction. Published pick not verified.';
++    if(s.archiveStatus)return pickStatusWhy(s.code,f);
++    if(s.specific){
++      if(s.code==='outofscope'||s.code==='boardgate')return s.why;
++      const w=GATE_WHY[g];
++      let t='';try{if(w)t=w(f.prob,strongBarFor(L),gateMetFor(L),null);}catch(_){}
++      return s.restriction+(t?'. '+t:'.');
+     }
+-    if(!f.pick && f._presentation){ const c = pickStatusCode(L, f); return pickStatusWhy(c, f); }
+-    if(_g){
+-      const w = GATE_WHY[_g] || GATE_WHY.low;
+-      let t = ''; try{ t = w(f.prob, strongBarFor(L), gateMetFor(L), null); }catch(_){ t = ''; }
+-      return (GATE_TEXT[_g] || GATE_TEXT.low) + (t ? '. ' + t : '.');
++    if(s.availability==='checking')return 'Checking prediction availability…';
++    if(s.availability!=='loaded')return 'Prediction availability could not be verified.';
++    if(s.settled)return s.issued?'':s.why;
++    if(s.hasVector===undefined?fixtureVector(L,f):s.hasVector)return 'No published pick. Probabilities are informational only.';
++    if(!s.issued&&f._presentation)return s.why;
++    if(g){
++      const w=GATE_WHY[g]||GATE_WHY.low;
++      let t='';try{t=w(f.prob,strongBarFor(L),gateMetFor(L),null);}catch(_){}
++      return (GATE_TEXT[g]||GATE_TEXT.low)+(t?'. '+t:'.');
+     }
+-    const c = pickStatusCode(L, f); return pickStatusWhy(c, f);
+-  }catch(_){ return PICK_STATUS.norow.why; }
++    return s.issued?'':s.why;
++  }catch(_){return 'Prediction availability could not be verified.';}
+ }
+ function fxCells(L,f,smap){
+   smap=smap||scoreMap();
+@@ -6253,7 +6324,7 @@ function fxCells(L,f,smap){
+       /* No grade, because there is nothing to grade on. A fixture with no pick still says what is
+          known about its pick rather than leaving a blank where a chip goes. */
+       return {timeCell:`<span class="fxtime ft">${u.raw_gh}–${u.raw_ga}<br><span class="ftl">AET · 90' n/a</span></span>`,
+-              chip: f && f.pick ? '' : NO_PICK_CHIP, finished:true}; }
++              chip: f && f.pick ? '' : presentationStatusChip(presentationState(L,f)), finished:true}; }
+   const res=exceptional?null:fixtureResult(L,f,smap);
+   if(res){
+     const timeCell=`<span class="fxtime ft">${res.gh}–${res.ga}<br><span class="ftl">${res.fgh!=null?aetText(res):'FT'}</span></span>`;
+@@ -6292,8 +6363,7 @@ function fxCells(L,f,smap){
+        least four, and which of them applies is not recoverable from the data. So the single
+        message is replaced by a status read from provenance, which says what the record proves and
+        stops there. See PICK_STATUS above. */
+-    else if(leanFor(f)) chip = leanGradedChip(f, leanFor(f), res);   // build 362 - the frozen Lean, graded
+-    else chip = NO_PICK_CHIP;   // build 366 - the match page says why
++     else { const ps=presentationState(L,f); chip=ps.lean?leanGradedChip(f,ps.lean,res,ps.cached):presentationStatusChip(ps); }
+     return {timeCell, chip, finished:true};
+   }
+   /* BUILD 118 — a withheld pick still shows the fixture. Ken's call: "show the fixture, no pick".
+@@ -6317,19 +6387,18 @@ function fxCells(L,f,smap){
+   const _void = forecastDisplayExpired(f);
+   /* BUILD 362 - an unplayed fixture the Strong bar declined shows its frozen Lean, or "Too close to
+      call" when the engine priced it and no call clears the Lean floor. Other reasons keep their text. */
+-  const _ln = leanFor(f);
+-  const _tier = !exceptional && !_void && (!f.pick || _g) && (_ln || ((!_g || _g === 'low' || _g === 'nobase') && fixtureVector(L, f)))
+-              ? (_ln ? leanChip(f, _ln) : NO_PICK_CHIP) : '';
+-  /* BUILD 366 - owner: every match without an issued Strong pick or a Lean reads "No pick" in the list.
+-     The reason (withheld, the board's gate, too close to call, no published record) is on the match
+-     page, from `noPickReason`, and the list chip carries no pop-up. */
+-  const chip = exceptional ? exceptionalStatusChip(f)
+-             : _tier  ? _tier
+-             : !f.pick&&f._presentation ? NO_PICK_CHIP
+-             : _g     ? NO_PICK_CHIP
+-             : _void  ? expiredForecastChip()
+-             : f.pick ? `<span class="predchip">${chipCode(f.pick)} · ${probabilityPercent(f.prob,0)}</span>`
+-             : f._presentation||exceptional ? NO_PICK_CHIP : '';
++   const _ps = presentationState(L, f); const _ln = _ps.lean;
++   const _tier = !exceptional && !_void && (!f.pick || _g) && (_ln || ((!_g || _g === 'low' || _g === 'nobase') && fixtureVector(L, f)))
++               ? (_ln ? leanChip(f, _ln, _ps.cached) : presentationStatusChip(_ps)) : '';
++   const chip = exceptional ? exceptionalStatusChip(f)
++              : _ps.provenanceUnavailable ? presentationStatusChip(_ps)
++              : _ps.withheld ? (_void?expiredForecastChip():presentationStatusChip(_ps))
++              : _tier  ? _tier
++              : !f.pick&&f._presentation ? presentationStatusChip(_ps)
++              : _g     ? NO_PICK_CHIP
++              : _void  ? expiredForecastChip()
++              : f.pick ? `<span class="predchip">${chipCode(f.pick)} · ${probabilityPercent(f.prob,0)}</span>`
++              : f._presentation||exceptional ? presentationStatusChip(_ps) : '';
+   return {timeCell:`<span class="fxtime">${exceptional?fixtureExceptionalTime(f):localHM(f.date, f.time)}</span>`, chip, finished:false};
+ }
+ let _toastT=null;
+@@ -13218,17 +13287,33 @@ function leansEnvelope(v){
+   return v;
+ }
+ const LEAN_CODES = {'1':1,'X':1,'2':1,'1X':1,'X2':1,'1D':1,'2D':1,'O25':1,'U25':1,'U35':1,'BTS':1,'NBT':1};
++/* MM11-STAGE5A lean request lifecycle: dedup concurrent reads, drop stale responses, failed reads keep prior data and allow retry. No display or issuance change. */
++let _leanRequest = null;
++let _leanSeq = 0;
++function leanStatus(){ return _leans.state; }
+ async function loadLeans(){
+   if(!supa) return;
+-  try{
+-    const r = await supa.rpc('matchmind_leans_v1', {});
+-    if(r.error) throw Error('Leans unavailable');
+-    const v = leansEnvelope(r.data);
+-    const m = new Map(); for(const x of v.leans) m.set(x.f, x);
+-    _leans = { state: 'loaded', byFx: m, record: v.record, edition: v.edition_id };
+-  }catch(e){ _leans = { state: 'failed', byFx: _leans.byFx, record: _leans.record, edition: _leans.edition }; }
+-  try{ renderLeanRecord(); }catch(_){}
+-  try{ if(!navigationRetains('predict')) renderFixtures(); }catch(_){}
++  if(_leanRequest) return _leanRequest;
++  const seq = ++_leanSeq;
++  _leans = { state: 'loading', byFx: _leans.byFx, record: _leans.record, edition: _leans.edition };
++  _leanRequest = Promise.resolve().then(async () => {
++    try{
++      const r = await supa.rpc('matchmind_leans_v1', {});
++      if(seq !== _leanSeq) return _leans;
++      if(r.error) throw Error('Leans unavailable');
++      const v = leansEnvelope(r.data);
++      const m = new Map(); for(const x of v.leans) m.set(x.f, x);
++      _leans = { state: 'loaded', byFx: m, record: v.record, edition: v.edition_id };
++    }catch(e){
++      if(seq !== _leanSeq) return _leans;
++      _leans = { state: 'failed', byFx: _leans.byFx, record: _leans.record, edition: _leans.edition };
++    }
++    if(seq === _leanSeq) _leanRequest = null;
++    try{ renderLeanRecord(); }catch(_){}
++    try{ if(!navigationRetains('predict')) renderFixtures(); }catch(_){}
++    return _leans;
++  });
++  return _leanRequest;
+ }
+ function leanFor(f){ return (f && f.fxid != null && _leans.byFx.get(Number(f.fxid))) || null; }
+ function leanSelection(code, home, away){
+@@ -13240,23 +13325,23 @@ function leanSelection(code, home, away){
+ /* BUILD 366 - owner: the list chip is short. The selection in the compact pick code, the percentage, and
+    the word "Lean" on a second line inside the chip, all blue. Team names never give way to the chip. */
+ function leanCode(c){ return String(chipCode(c)).replace(/ /g, ''); }
+-function leanChip(f, ln){
++function leanChip(f, ln, cached=false){
+   return '<span class="predchip lean">' + escapeHtml(leanCode(ln.c) + ' · ' + Math.round(ln.q * 100) + '%')
+-       + '<span class="tier">Lean</span></span>';
++       + '<span class="tier">'+(cached?'Cached Lean':'Lean')+'</span></span>';
+ }
+ /* The match page keeps the long form, with the team named. */
+-function leanDetailChip(f, ln){
+-  const sel = leanSelection(ln.c, f.home, f.away), txt = 'Lean: ' + sel + ' · ' + Math.round(ln.q * 100) + '%';
+-  return `<span class="predchip lean lean-long" title="${escapeHtml(txt + '. A Lean is below the Strong bar and is not part of the official record.')}">${escapeHtml(txt)}</span>`;
++function leanDetailChip(f, ln, cached=false){
++  const sel = leanSelection(ln.c, f.home, f.away), txt = (cached?'Cached Lean: ':'Lean: ') + sel + ' · ' + Math.round(ln.q * 100) + '%';
++  return `<span class="predchip lean lean-long" title="${escapeHtml(txt + '. Below the Strong bar. Not part of the official record.')}">${escapeHtml(txt)}</span>`;
+ }
+-function leanGradedChip(f, ln, res){
++function leanGradedChip(f, ln, res, cached=false){
+   const g = gradePick(ln.c, actualCode(res.gh, res.ga), res.gh, res.ga);
+-  if(g === 'void') return '<span class="predchip lean">Void<span class="tier">Lean</span></span>';
++  if(g === 'void') return '<span class="predchip lean">Void<span class="tier">'+(cached?'Cached Lean':'Lean')+'</span></span>';
+   const mark = g === 'hit' ? ' ✓' : g === 'miss' ? ' ✗' : '';
+   const cls = g === 'hit' ? 'lean hit' : 'lean';
+-  return `<span class="predchip ${cls}">${escapeHtml(leanCode(ln.c))}${mark}<span class="tier">Lean</span></span>`;
++  return `<span class="predchip ${cls}">${escapeHtml(leanCode(ln.c))}${mark}<span class="tier">${cached?"Cached Lean":"Lean"}</span></span>`;
+ }
+-const TOSSUP_CHIP = '<span class="predchip tossup" title="No call clears the Lean floor of 65%. The bar shows the engine\'s home, draw and away probabilities.">Too close to call</span>';
++const TOSSUP_CHIP = '<span class="predchip tossup" title="No published pick. Probabilities are informational only.">Informational</span>';
+ /* The 1X2 vector a row can show: the issued pick's, else the board's, else this device's own engine. */
+ function fixtureVector(L, f){
+   if(!f) return null;

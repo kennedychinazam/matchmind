@@ -1,0 +1,130 @@
+✖ opening More starts a pending read, renders the real Records aggregate, and preserves its payload (21.7172ms)
+✖ public fixture boot also loads Records; an unrelated Tips render failure cannot leave Accuracy pending (3.7527ms)
+✖ More settles empty Records reads honestly and retries failures on reopen (4.7023ms)
+✖ More settles failed Records reads honestly and retries failures on reopen (3.8779ms)
+✖ an initially unavailable client does not prevent a later successful Records read (3.7628ms)
+✖ published Analysis is concise, aligned and unchanged at 320px (4.3711ms)
+✖ published Analysis is concise, aligned and unchanged at 390px (4.8287ms)
+✖ Scores distinguishes a 45-hour source update from a 35-minute edition and retains both ages after refresh failure (3.4789ms)
+✖ a missing source timestamp is unknown, never made fresh by a successful read (4.8099ms)
+✖ version labels identify app versus legal text, and time-zone copy cannot become a stale clock (4.7775ms)
+✖ missing predictions are explained without inventing a pick; a 64% listing is not promised as a slip leg (3.8598ms)
+✖ public client cannot become publisher and exposes no active provider-key controls (4.4367ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 0
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.9359
+
+✖ failing tests:
+
+test at test\director-mobile-display.test.mjs:49:1
+✖ opening More starts a pending read, renders the real Records aggregate, and preserves its payload (21.7172ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:50:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:60:1
+✖ public fixture boot also loads Records; an unrelated Tips render failure cannot leave Accuracy pending (3.7527ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:61:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:67:38
+✖ More settles empty Records reads honestly and retries failures on reopen (4.7023ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:68:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:67:38
+✖ More settles failed Records reads honestly and retries failures on reopen (3.8779ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:68:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:81:1
+✖ an initially unavailable client does not prevent a later successful Records read (3.7628ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:82:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:92:30
+✖ published Analysis is concise, aligned and unchanged at 320px (4.3711ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:93:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:92:30
+✖ published Analysis is concise, aligned and unchanged at 390px (4.8287ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:93:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:108:1
+✖ Scores distinguishes a 45-hour source update from a 35-minute edition and retains both ages after refresh failure (3.4789ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:109:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:120:1
+✖ a missing source timestamp is unknown, never made fresh by a successful read (4.8099ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:121:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:129:1
+✖ version labels identify app versus legal text, and time-zone copy cannot become a stale clock (4.7775ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:130:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:141:1
+✖ missing predictions are explained without inventing a pick; a 64% listing is not promised as a slip leg (3.8598ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:142:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\director-mobile-display.test.mjs:165:1
+✖ public client cannot become publisher and exposes no active provider-key controls (4.4367ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\director-mobile-display.test.mjs:166:16) {
+    log: [],
+    name: 'Error'
+  }

@@ -1,0 +1,200 @@
+✖ cold start adds no sentinel entry; Back leaves MatchMind normally (46.0768ms)
+✖ detail-to-detail Back and Forward preserve identities and accordion state (11.1874ms)
+✖ hidden feed refresh cannot mutate the saved list or its row listeners (8.7766ms)
+✖ a late archive date response cannot overwrite the restored Analysis list (9.4198ms)
+✖ history does not restore an expired edition snapshot or suppress source revalidation (12.9ms)
+✖ history does not restore a previous account view (6.1833ms)
+✖ reloading a detail rebases the current tab without a trapped Back loop (6.6213ms)
+✖ scores restores date/filter/order/scroll and forward detail at 320px (4.8539ms)
+✖ predict restores date/filter/order/scroll and forward detail at 320px (4.748ms)
+✖ tips restores date/filter/order/scroll and forward detail at 320px (5.1199ms)
+✖ favs restores date/filter/order/scroll and forward detail at 320px (3.7987ms)
+✖ scores restores date/filter/order/scroll and forward detail at 390px (4.9899ms)
+✖ predict restores date/filter/order/scroll and forward detail at 390px (3.6978ms)
+✖ tips restores date/filter/order/scroll and forward detail at 390px (3.4848ms)
+✖ favs restores date/filter/order/scroll and forward detail at 390px (3.7741ms)
+✖ scores restores date/filter/order/scroll and forward detail at 1280px (3.6167ms)
+✖ predict restores date/filter/order/scroll and forward detail at 1280px (20.1389ms)
+✖ tips restores date/filter/order/scroll and forward detail at 1280px (8.9787ms)
+✖ favs restores date/filter/order/scroll and forward detail at 1280px (10.6809ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 0
+ℹ fail 19
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.8465
+
+✖ failing tests:
+
+test at test\navigation-history.test.mjs:37:1
+✖ cold start adds no sentinel entry; Back leaves MatchMind normally (46.0768ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:38:34) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:41:1
+✖ detail-to-detail Back and Forward preserve identities and accordion state (11.1874ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:42:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:53:1
+✖ hidden feed refresh cannot mutate the saved list or its row listeners (8.7766ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:54:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:64:1
+✖ a late archive date response cannot overwrite the restored Analysis list (9.4198ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:65:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:74:1
+✖ history does not restore an expired edition snapshot or suppress source revalidation (12.9ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:75:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:80:1
+✖ history does not restore a previous account view (6.1833ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:81:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:86:1
+✖ reloading a detail rebases the current tab without a trapped Back loop (6.6213ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:87:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ scores restores date/filter/order/scroll and forward detail at 320px (4.8539ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ predict restores date/filter/order/scroll and forward detail at 320px (4.748ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ tips restores date/filter/order/scroll and forward detail at 320px (5.1199ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ favs restores date/filter/order/scroll and forward detail at 320px (3.7987ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ scores restores date/filter/order/scroll and forward detail at 390px (4.9899ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ predict restores date/filter/order/scroll and forward detail at 390px (3.6978ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ tips restores date/filter/order/scroll and forward detail at 390px (3.4848ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ favs restores date/filter/order/scroll and forward detail at 390px (3.7741ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ scores restores date/filter/order/scroll and forward detail at 1280px (3.6167ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ predict restores date/filter/order/scroll and forward detail at 1280px (20.1389ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ tips restores date/filter/order/scroll and forward detail at 1280px (8.9787ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\navigation-history.test.mjs:92:87
+✖ favs restores date/filter/order/scroll and forward detail at 1280px (10.6809ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:17:42)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\navigation-history.test.mjs:93:20) {
+    log: [],
+    name: 'Error'
+  }

@@ -1,0 +1,101 @@
+✖ before midnight in Lagos: today's issue, labelled with its date, no switch (37.9763ms)
+✖ just after midnight in Lagos with no new issue: the latest issue stays, under its own date (5.9144ms)
+✖ once the next issue exists it is the default, and the two issues switch without mixing (6.5402ms)
+✖ browser Back from a match restores the selected issue and market (5.6839ms)
+✖ no issue for today or yesterday: a short accurate empty state (5.4827ms)
+✔ the mirror reads the previous day's issue only when switched on, and never truncates it (81.4055ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.4227
+
+✖ failing tests:
+
+test at test\tips-issue-continuity.test.mjs:58:1
+✖ before midnight in Lagos: today's issue, labelled with its date, no switch (37.9763ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:23:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:59:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-issue-continuity.test.mjs:66:1
+✖ just after midnight in Lagos with no new issue: the latest issue stays, under its own date (5.9144ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:23:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:67:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-issue-continuity.test.mjs:77:1
+✖ once the next issue exists it is the default, and the two issues switch without mixing (6.5402ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:23:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:78:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-issue-continuity.test.mjs:97:1
+✖ browser Back from a match restores the selected issue and market (5.6839ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:23:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:98:19) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-issue-continuity.test.mjs:108:1
+✖ no issue for today or yesterday: a short accurate empty state (5.4827ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:23:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-issue-continuity.test.mjs:109:19) {
+    log: [],
+    name: 'Error'
+  }

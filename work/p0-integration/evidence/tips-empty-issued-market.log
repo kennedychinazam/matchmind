@@ -1,0 +1,443 @@
+✖ source 320px: winner-only issue keeps empty Goals/BTTS markets under its original issue (46.1844ms)
+✖ source 320px: issue switching preserves the selected empty market and original winner (5.8268ms)
+✖ source 320px: absent stays distinct from an empty issued market (6.8981ms)
+✖ source 320px: failed-today stays distinct from an empty issued market (6.9602ms)
+✖ source 320px: failed-previous stays distinct from an empty issued market (10.1945ms)
+✖ source 320px: explicitly empty admitted bundle remains an issued date (19.2624ms)
+✖ source 390px: winner-only issue keeps empty Goals/BTTS markets under its original issue (49.3448ms)
+✖ source 390px: issue switching preserves the selected empty market and original winner (4.9068ms)
+✖ source 390px: absent stays distinct from an empty issued market (5.1183ms)
+✖ source 390px: failed-today stays distinct from an empty issued market (5.1942ms)
+✖ source 390px: failed-previous stays distinct from an empty issued market (9.5742ms)
+✖ source 390px: explicitly empty admitted bundle remains an issued date (8.8099ms)
+✖ real-preview 320px: winner-only issue keeps empty Goals/BTTS markets under its original issue (4.5929ms)
+✖ real-preview 320px: issue switching preserves the selected empty market and original winner (5.2388ms)
+✖ real-preview 320px: absent stays distinct from an empty issued market (6.6776ms)
+✖ real-preview 320px: failed-today stays distinct from an empty issued market (5.0549ms)
+✖ real-preview 320px: failed-previous stays distinct from an empty issued market (4.8249ms)
+✖ real-preview 320px: explicitly empty admitted bundle remains an issued date (6.4161ms)
+✖ real-preview 390px: winner-only issue keeps empty Goals/BTTS markets under its original issue (8.2379ms)
+✖ real-preview 390px: issue switching preserves the selected empty market and original winner (7.3109ms)
+✖ real-preview 390px: absent stays distinct from an empty issued market (7.0382ms)
+✖ real-preview 390px: failed-today stays distinct from an empty issued market (9.981ms)
+✖ real-preview 390px: failed-previous stays distinct from an empty issued market (5.7669ms)
+✖ real-preview 390px: explicitly empty admitted bundle remains an issued date (5.8102ms)
+✔ existing closed contract admits an explicitly empty Tips bundle without changing issuance rules (4.7324ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 1
+ℹ fail 24
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285.484
+
+✖ failing tests:
+
+test at test\tips-empty-issued-market.test.mjs:39:2
+✖ source 320px: winner-only issue keeps empty Goals/BTTS markets under its original issue (46.1844ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:40:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:50:2
+✖ source 320px: issue switching preserves the selected empty market and original winner (5.8268ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:51:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ source 320px: absent stays distinct from an empty issued market (6.8981ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ source 320px: failed-today stays distinct from an empty issued market (6.9602ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ source 320px: failed-previous stays distinct from an empty issued market (10.1945ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:64:2
+✖ source 320px: explicitly empty admitted bundle remains an issued date (19.2624ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:65:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:39:2
+✖ source 390px: winner-only issue keeps empty Goals/BTTS markets under its original issue (49.3448ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:40:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:50:2
+✖ source 390px: issue switching preserves the selected empty market and original winner (4.9068ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:51:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ source 390px: absent stays distinct from an empty issued market (5.1183ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ source 390px: failed-today stays distinct from an empty issued market (5.1942ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ source 390px: failed-previous stays distinct from an empty issued market (9.5742ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:64:2
+✖ source 390px: explicitly empty admitted bundle remains an issued date (8.8099ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:65:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:39:2
+✖ real-preview 320px: winner-only issue keeps empty Goals/BTTS markets under its original issue (4.5929ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:40:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:50:2
+✖ real-preview 320px: issue switching preserves the selected empty market and original winner (5.2388ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:51:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ real-preview 320px: absent stays distinct from an empty issued market (6.6776ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ real-preview 320px: failed-today stays distinct from an empty issued market (5.0549ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ real-preview 320px: failed-previous stays distinct from an empty issued market (4.8249ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:64:2
+✖ real-preview 320px: explicitly empty admitted bundle remains an issued date (6.4161ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:65:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:39:2
+✖ real-preview 390px: winner-only issue keeps empty Goals/BTTS markets under its original issue (8.2379ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:40:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:50:2
+✖ real-preview 390px: issue switching preserves the selected empty market and original winner (7.3109ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:51:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ real-preview 390px: absent stays distinct from an empty issued market (7.0382ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ real-preview 390px: failed-today stays distinct from an empty issued market (9.981ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:57:68
+✖ real-preview 390px: failed-previous stays distinct from an empty issued market (5.7669ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:58:20) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\tips-empty-issued-market.test.mjs:64:2
+✖ real-preview 390px: explicitly empty admitted bundle remains an issued date (5.8102ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:12:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\tips-empty-issued-market.test.mjs:65:20) {
+    log: [],
+    name: 'Error'
+  }

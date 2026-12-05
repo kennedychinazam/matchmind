@@ -1,0 +1,514 @@
+✖ committed generations have exact readback and retain one previous version (28.2022ms)
+✖ cache creation and expiry share one timestamp even when the clock advances between calls (5.1971ms)
+✖ migration verifies a large legacy cache without duplicating localStorage or deleting old-tab data (5.7128ms)
+✖ a failed promotion leaves the old active generation intact (4.5585ms)
+✖ migration failure cannot remove its original localStorage bytes (4.5155ms)
+✖ custom imports, basketball, scorers, personal fields and credentials are not auto-migrated (5.6588ms)
+✖ corrupt active data restores the verified previous generation (5.0608ms)
+✖ expired regenerable data is rejected without deleting the previous generation (4.5755ms)
+✖ oversized writes and slot-cap pressure retain all existing data (4.9544ms)
+✖ a concurrent tab cannot publish a candidate replaced before readback (5.6597ms)
+✖ a late restore cannot override account (4.9231ms)
+✖ a late restore cannot override newer source (4.855ms)
+✖ a late restore cannot override manual source (6.597ms)
+✖ provider cache cannot restore after authorization is lost (4.4538ms)
+✖ cache clear preserves any generation containing custom input and all personal/legacy keys (4.2447ms)
+✖ explicit sample reset cannot restore a previous custom IDB import on reload (3.9211ms)
+✖ production and preview paths use distinct IndexedDB names (4.0601ms)
+✖ denied IndexedDB never pauses a successful personal save or cloud synchronization (4.8945ms)
+✖ blocked IndexedDB opening fails without changing personal readiness (5.6731ms)
+✖ version IndexedDB opening fails without changing personal readiness (6.6691ms)
+✖ personal and credential fields cannot enter the new cache writer (6.3737ms)
+✖ a corrupt generation is retained rather than overwritten by the next optional cache save (4.8763ms)
+✖ the total byte bound refuses growth without evicting another owner or custom generation (9.5714ms)
+✖ legacy migration cannot replace a generation committed by another tab (5.5545ms)
+✖ new custom basketball and scorer input survives an IDB-only reload (4.9337ms)
+✖ owned custom input can restore without reactivating cached provider football (4.5603ms)
+✖ scorer saving waits for the cache commit before claiming success (4.8502ms)
+✖ a failed scorer cache write cannot claim the input was saved (6.4201ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 0
+ℹ fail 28
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 195.9775
+
+✖ failing tests:
+
+test at test\recent-cache.test.mjs:18:1
+✖ committed generations have exact readback and retain one previous version (28.2022ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:19:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:25:1
+✖ cache creation and expiry share one timestamp even when the clock advances between calls (5.1971ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:26:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:34:1
+✖ migration verifies a large legacy cache without duplicating localStorage or deleting old-tab data (5.7128ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:35:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:43:1
+✖ a failed promotion leaves the old active generation intact (4.5585ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:44:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:51:1
+✖ migration failure cannot remove its original localStorage bytes (4.5155ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:52:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:58:1
+✖ custom imports, basketball, scorers, personal fields and credentials are not auto-migrated (5.6588ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:59:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:67:1
+✖ corrupt active data restores the verified previous generation (5.0608ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:68:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:74:1
+✖ expired regenerable data is rejected without deleting the previous generation (4.5755ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:75:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:81:1
+✖ oversized writes and slot-cap pressure retain all existing data (4.9544ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:82:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:91:1
+✖ a concurrent tab cannot publish a candidate replaced before readback (5.6597ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:92:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:101:64
+✖ a late restore cannot override account (4.9231ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:102:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:101:64
+✖ a late restore cannot override newer source (4.855ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:102:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:101:64
+✖ a late restore cannot override manual source (6.597ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:102:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:109:1
+✖ provider cache cannot restore after authorization is lost (4.4538ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:110:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:117:1
+✖ cache clear preserves any generation containing custom input and all personal/legacy keys (4.2447ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:118:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:124:1
+✖ explicit sample reset cannot restore a previous custom IDB import on reload (3.9211ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:125:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:128:1
+✖ production and preview paths use distinct IndexedDB names (4.0601ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:129:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:131:1
+✖ denied IndexedDB never pauses a successful personal save or cloud synchronization (4.8945ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:132:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:139:41
+✖ blocked IndexedDB opening fails without changing personal readiness (5.6731ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:140:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:139:41
+✖ version IndexedDB opening fails without changing personal readiness (6.6691ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:140:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:145:1
+✖ personal and credential fields cannot enter the new cache writer (6.3737ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:146:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:151:1
+✖ a corrupt generation is retained rather than overwritten by the next optional cache save (4.8763ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:152:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:159:1
+✖ the total byte bound refuses growth without evicting another owner or custom generation (9.5714ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:160:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:168:1
+✖ legacy migration cannot replace a generation committed by another tab (5.5545ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:169:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:175:1
+✖ new custom basketball and scorer input survives an IDB-only reload (4.9337ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:176:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:185:1
+✖ owned custom input can restore without reactivating cached provider football (4.5603ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:186:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:192:1
+✖ scorer saving waits for the cache commit before claiming success (4.8502ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:193:16) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\recent-cache.test.mjs:201:1
+✖ a failed scorer cache write cannot claim the input was saved (6.4201ms)
+  browserType.launch: Executable doesn't exist at C:\Users\ZBOOK\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+  ╔════════════════════════════════════════════════════════════╗
+  ║ Looks like Playwright was just installed or updated.       ║
+  ║ Please run the following command to download new browsers: ║
+  ║                                                            ║
+  ║     npx playwright install                                 ║
+  ║                                                            ║
+  ║ <3 Playwright Team                                         ║
+  ╚════════════════════════════════════════════════════════════╝
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:7:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\recent-cache.test.mjs:202:16) {
+    log: [],
+    name: 'Error'
+  }

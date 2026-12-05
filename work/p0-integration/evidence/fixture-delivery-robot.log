@@ -1,0 +1,14 @@
+✔ robot never issues raw REST requests; counts go through the authenticated client (3.1226ms)
+✔ anonymous publisher counts return unavailable without a table read (7.4705ms)
+✔ ordinary authenticated account cannot use publisher count diagnostics (4.25ms)
+✔ wrong-session owner is rejected before count reads (6.574ms)
+✔ authorized publisher receives fixed count metrics and no table rows (7.4087ms)
+✔ identity switching during diagnostics discards obsolete counts (4.1899ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.3582

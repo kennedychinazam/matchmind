@@ -1,0 +1,51 @@
+✔ builder refuses non-production and staging inputs and changes only the delivery functions (30.2038ms)
+✖ compat variant reads the Build 355 tables directly and never calls the bounded RPCs (1.4633ms)
+✖ development index.html keeps its bounded boundary: absent RPC yields no raw table reads (0.491ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.8604
+
+✖ failing tests:
+
+test at test\production-compat.test.mjs:41:1
+✖ compat variant reads the Build 355 tables directly and never calls the bounded RPCs (1.4633ms)
+  AssertionError [ERR_ASSERTION]: local offline Chromium required
+      at boot (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/production-compat.test.mjs:13:59)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/production-compat.test.mjs:42:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\production-compat.test.mjs:54:1
+✖ development index.html keeps its bounded boundary: absent RPC yields no raw table reads (0.491ms)
+  AssertionError [ERR_ASSERTION]: local offline Chromium required
+      at boot (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/production-compat.test.mjs:13:59)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/production-compat.test.mjs:55:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

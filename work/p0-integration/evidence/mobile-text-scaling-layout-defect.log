@@ -1,0 +1,48 @@
+✖ DEFECT: the Settings About metadata must not wrap at S23 Ultra metrics (5.0675ms)
+✖ DEFECT: text scaling must not push the page sideways above the 360px breakpoint (1.0104ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24.1875
+
+✖ failing tests:
+
+test at test\mobile-text-scaling-layout-defect.test.mjs:96:1
+✖ DEFECT: the Settings About metadata must not wrap at S23 Ultra metrics (5.0675ms)
+  AssertionError [ERR_ASSERTION]: local Chromium and a playwright driver are required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/mobile-text-scaling-layout-defect.test.mjs:47:10)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/mobile-text-scaling-layout-defect.test.mjs:98:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\mobile-text-scaling-layout-defect.test.mjs:127:1
+✖ DEFECT: text scaling must not push the page sideways above the 360px breakpoint (1.0104ms)
+  AssertionError [ERR_ASSERTION]: local Chromium and a playwright driver are required
+      at open (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/mobile-text-scaling-layout-defect.test.mjs:47:10)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/mobile-text-scaling-layout-defect.test.mjs:135:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

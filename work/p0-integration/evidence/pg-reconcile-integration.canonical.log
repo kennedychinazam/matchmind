@@ -1,0 +1,28 @@
+
+TAP version 13
+ok 1 - RECONCILE-up.sql integrated the gate into materialize()
+ok 2 - reconcile functions are executable by the materializer, not PUBLIC
+ok 3 - materialize() publishes the incident board without raising
+ok 4 - materialize wrote exactly one edition
+ok 5 - edition board holds 721 rows and n=721
+ok 6 - the two stale fxids are absent from the edition board
+ok 7 - the published edition passes payload_valid()
+ok 8 - issued tables and the stored board are unchanged
+ok 9 - classifier summary is 721 OK / 2 quarantine / 0 issued-review
+ok 10 - diagnostics name both stale fxids with zero issued references
+ok 11 - reconciling the pruned board again quarantines nothing
+ok 12 - issued identity mismatch is ISSUED-NEEDS-REVIEW: kept and blocked
+ok 13 - issued conflict diagnostic names refs and the review action
+ok 14 - the kept issued presentation still fails payload_valid()
+ok 15 - materialize() rejects the issued conflict and writes no edition
+ok 16 - conflict run left the issued tables unchanged
+ok 17 - absent issued inventory fails closed (raises)
+ok 18 - materialize() fails closed when the retired inventory is unreadable
+ok 19 - RECONCILE-down.sql drops the reconciliation functions
+ok 20 - down restores the exact prior materialize() definition
+ok 21 - down removes the narrow predictions_retired read
+ok 22 - the restored prior materialize() still parses and publishes the pruned board
+1..22
+# pass 22
+# fail 0
+# duration_ms 31522

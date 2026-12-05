@@ -1,0 +1,46 @@
+✖ Scores-only filter explains empty Analysis and restores immutable published predictions (chromium, 390px) (4.4404ms)
+✖ Scores-only filter explains empty Analysis and restores immutable published predictions (chromium, 1280px) (0.7649ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24.1774
+
+✖ failing tests:
+
+test at test\scores-predict-filter-recovery.test.mjs:16:2
+✖ Scores-only filter explains empty Analysis and restores immutable published predictions (chromium, 390px) (4.4404ms)
+  AssertionError [ERR_ASSERTION]: Chromium executable required
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/scores-predict-filter-recovery.test.mjs:18:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\scores-predict-filter-recovery.test.mjs:16:2
+✖ Scores-only filter explains empty Analysis and restores immutable published predictions (chromium, 1280px) (0.7649ms)
+  AssertionError [ERR_ASSERTION]: Chromium executable required
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/test/scores-predict-filter-recovery.test.mjs:18:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

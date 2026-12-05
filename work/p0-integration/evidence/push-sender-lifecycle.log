@@ -1,0 +1,25 @@
+✔ before proof: original sender sends captured subscription without deletion eligibility check (196.6217ms)
+✔ matched sender refuses pending or absent registration before external delivery (12.1383ms)
+✔ unknown eligibility response fails closed without leaking SDK details (13.523ms)
+✔ missing user_id cannot send (7.3558ms)
+✔ missing updated_at cannot send (7.4969ms)
+✔ missing endpoint cannot send (7.6899ms)
+✔ valid registration sends once with original delivery TTL and bounded identity RPC (10.3495ms)
+✔ ledger uses atomic owner/generation SQL routine instead of blind endpoint upsert (10.0873ms)
+✔ changed registration cannot receive an old captured receipt (7.6499ms)
+✔ 404 removal binds exact endpoint owner and generation (11.0657ms)
+✔ 410 removal binds exact endpoint owner and generation (8.0087ms)
+✔ uncertain delivery does not delete a registration or expose raw transport details (7.3325ms)
+✔ scheduler authentication gate remains intact before SDK work (20.4228ms)
+✔ all three production send paths pass the bound subscription to receipt recording (0.6553ms)
+✔ explicit Date timestamp validation preserves original sender kickoff rules (14.7032ms)
+(node:22216) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 358.8583

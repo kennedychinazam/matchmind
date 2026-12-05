@@ -1,0 +1,41 @@
+✔ production reads use GET, explicit columns, fixed origin and complete bounded pagination (9.019ms)
+✔ mapping drops provider/private extras and preserves original probability and timestamps exactly (2.1426ms)
+✔ writer refuses a missing protected token before any request and only publishes to staging (2.7233ms)
+✔ destination readback verifies every original field and complete projection (7.2968ms)
+✔ destination readback rejects a changed original probability (2.1352ms)
+▶ synthetic SQL mirror
+  ✔ backup is verified by typed restore; writer is narrow, token-gated and configuration stays private (2219.3979ms)
+  ✔ server rejects checksum, coverage, synthetic and unpublished changes without replacing the good edition (5399.0818ms)
+  ✔ bounded public membership publishes against the unchanged historical-reference SQL guard (1860.7167ms)
+✔ synthetic SQL mirror (19093.7055ms)
+✖ real mode is guest-only, staging-only, readable and isolated from production storage at 320px (99.5389ms)
+✖ real mode is guest-only, staging-only, readable and isolated from production storage at 390px (6.5954ms)
+✔ real service worker preserves other applications caches and synthetic builder stays independent (31.1011ms)
+ℹ tests 11
+ℹ suites 1
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19276.03
+
+✖ failing tests:
+
+test at test\real-preview-mirror.test.mjs:151:30
+✖ real mode is guest-only, staging-only, readable and isolated from production storage at 320px (99.5389ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\real-preview-mirror.test.mjs:132:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\real-preview-mirror.test.mjs:152:28) {
+    log: [],
+    name: 'Error'
+  }
+
+test at test\real-preview-mirror.test.mjs:151:30
+✖ real mode is guest-only, staging-only, readable and isolated from production storage at 390px (6.5954ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /usr/bin/chromium
+      at open (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\real-preview-mirror.test.mjs:132:31)
+      at TestContext.<anonymous> (C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\test\real-preview-mirror.test.mjs:152:28) {
+    log: [],
+    name: 'Error'
+  }
