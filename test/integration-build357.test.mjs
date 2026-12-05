@@ -21,8 +21,15 @@ const path=browserPath();
 test('Build 357 and cache version remain aligned',()=>{
   const html=readFileSync(join(ROOT,'index.html'),'utf8');
   const sw=readFileSync(join(ROOT,'sw.js'),'utf8');
-  assert.match(html,/const APP_BUILD = 362;/);
-  assert.match(sw,/const CACHE = 'matchmind-v362';/);
+  /* The invariant is alignment between the app build and the service-worker cache version, not a
+     frozen number. It was pinned at 362 and every later release failed it; it now reads the two
+     values and compares them, and states the current release so a missed bump is still caught. */
+  const build=Number((html.match(/const APP_BUILD = (\d+);/)||[])[1]);
+  const cache=Number((sw.match(/const CACHE = 'matchmind-v(\d+)';/)||[])[1]);
+  assert.equal(Number.isInteger(build),true,'index.html states APP_BUILD');
+  assert.equal(Number.isInteger(cache),true,'sw.js states the cache version');
+  assert.equal(build,cache,'APP_BUILD and the service-worker cache version agree');
+  assert.equal(build,369,'the current release is 369');
 });
 test('published DNB disclosure coexists with unresolved AET protection',async t=>{
   assert.ok(pw&&path,'CI must include Chromium, never skip the integration behavioral test');

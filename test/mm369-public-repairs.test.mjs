@@ -47,7 +47,7 @@ test('MM09 cold load states Loading and retries once before saying Unavailable',
   vm.runInContext(fn('publicReadPaint') + '\n' + fn('publicDataChip'), c);
   const attempt = c.publicReadBegin('analysis');
   c.publicReadFinish('analysis', attempt, 'failed');   // the cold load failed, as the catch saw
-  c._coldLoadState().retries = 1;                 // the catch has owed its one retry
+  c._coldLoadState().retries = 1; c._coldLoadState().pending = true;   // the catch has scheduled its one retry
   c.publicReadPaint('analysis');
   const meta = nodes.get('fixturesMeta').textContent;
   assert.match(meta, /Loading/, 'a cold screen owing a retry keeps reading as a load');
@@ -55,6 +55,11 @@ test('MM09 cold load states Loading and retries once before saying Unavailable',
   c.publicDataChip(); const owedChip = nodes.get('dataChip').textContent;
   assert.match(owedChip, /Loading/, 'the chip reads Loading, not Unavailable, while the retry is owed');
 
+  /* A scheduled retry that fails must stop reading as a load: pending clears when the timer fires. */
+  c._coldLoadState().pending = false;
+  c.publicReadPaint('analysis');
+  assert.doesNotMatch(nodes.get('fixturesMeta').textContent, /Loading/, 'an exhausted retry says Unavailable');
+  c._coldLoadState().pending = true;
   c._coldLoadState().accepted = true;             // a later accept settles it
   c.publicReadPaint('analysis');
   assert.doesNotMatch(nodes.get('fixturesMeta').textContent, /Loading/);

@@ -130,8 +130,11 @@ test('the SDK loading but failing to give a client reports only the public avail
   const {port} = await host();
   {
     const {ctx, page} = await open({port, stubSdk:true});
+    /* Build 369 keeps the Loading chip while one bounded cold-load retry is owed, and the read
+       deadline is 12 s, so the settled state is what this asserts, not the first frame. */
+    await page.waitForFunction(()=>{const el=document.getElementById('scoresMeta');return !!el&&!/Loading/.test(el.textContent||'');},null,{timeout:25000});
     const meta = await page.evaluate(()=>document.getElementById('scoresMeta').textContent);
-    assert.equal(meta, 'Matches temporarily unavailable. Please try again.');
+    assert.equal(meta, 'Matches temporarily unavailable.');
     assert.doesNotMatch(meta, /data source|network|provider|key/i, 'private diagnostics must not reach the public error');
     await ctx.close();
   }
