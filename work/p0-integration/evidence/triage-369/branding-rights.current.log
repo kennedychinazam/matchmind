@@ -1,0 +1,32 @@
+# branding-rights current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=1 timedout=false durationMs=8243
+✖ cached club and competition images never enter rendered surfaces; raw model inputs survive (3297.7311ms)
+✔ neutral initials are text; share canvas draws no club or competition images (3581.2552ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6897.6763
+
+✖ failing tests:
+
+test at test\branding-rights.test.mjs:28:1
+✖ cached club and competition images never enter rendered surfaces; raw model inputs survive (3297.7311ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/branding-rights.test.mjs:64:10)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:502:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

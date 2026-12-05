@@ -1,0 +1,70 @@
+# staging-preview baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=1 timedout=false durationMs=1319
+
+--- stderr ---
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Program Files\nodejs\node.exe /C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/staging/build-preview.mjs C:\Users\ZBOOK\AppData\Local\Temp\mm-stg-QO9fT8
+node:internal/modules/cjs/loader:1520
+  throw err;
+  ^
+
+Error: Cannot find module 'C:\C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\.claude\worktrees\agent-aa945c4715163cd04\.baseline-6873c1b\staging\build-preview.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1122:12)
+    at Module._load (node:internal/modules/cjs/loader:1294:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.19.0
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:942:11)
+    at execFileSync (node:child_process:978:15)
+    at file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/staging-preview.test.mjs:15:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(924) [Uint8Array] [
+      110, 111, 100, 101,  58, 105, 110, 116, 101, 114, 110,  97,
+      108,  47, 109, 111, 100, 117, 108, 101, 115,  47,  99, 106,
+      115,  47, 108, 111,  97, 100, 101, 114,  58,  49,  53,  50,
+       48,  13,  10,  32,  32, 116, 104, 114, 111, 119,  32, 101,
+      114, 114,  59,  13,  10,  32,  32,  94,  13,  10,  13,  10,
+       69, 114, 114, 111, 114,  58,  32,  67,  97, 110, 110, 111,
+      116,  32, 102, 105, 110, 100,  32, 109, 111, 100, 117, 108,
+      101,  32,  39,  67,  58,  92,  67,  58,  92,  85, 115, 101,
+      114, 115,  92,  90,
+      ... 824 more items
+    ]
+  ],
+  pid: 26584,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(924) [Uint8Array] [
+    110, 111, 100, 101,  58, 105, 110, 116, 101, 114, 110,  97,
+    108,  47, 109, 111, 100, 117, 108, 101, 115,  47,  99, 106,
+    115,  47, 108, 111,  97, 100, 101, 114,  58,  49,  53,  50,
+     48,  13,  10,  32,  32, 116, 104, 114, 111, 119,  32, 101,
+    114, 114,  59,  13,  10,  32,  32,  94,  13,  10,  13,  10,
+     69, 114, 114, 111, 114,  58,  32,  67,  97, 110, 110, 111,
+    116,  32, 102, 105, 110, 100,  32, 109, 111, 100, 117, 108,
+    101,  32,  39,  67,  58,  92,  67,  58,  92,  85, 115, 101,
+    114, 115,  92,  90,
+    ... 824 more items
+  ]
+}
+
+Node.js v24.19.0

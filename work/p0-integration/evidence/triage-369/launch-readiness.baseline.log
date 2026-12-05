@@ -1,0 +1,205 @@
+# launch-readiness baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=1 timedout=false durationMs=40592
+✔ a first visit with no key and no backend never sits on "Loading matches…" (4490.3777ms)
+✖ the SDK loading but failing to give a client reports only the public availability message (3451.1762ms)
+✔ nonpublic developer fixture: owned API-Football key works after explicit session consent with a cached corpus (3482.9638ms)
+✔ the app boots as the release build on a phone viewport with no errors and no sideways scroll (3433.0352ms)
+✖ every bottom-nav tab renders an empty state rather than a blank screen (5367.8408ms)
+✔ Draw No Bet stays named wherever it is shown, and a drawn DNB grades as void (3287.6982ms)
+✔ no provider or AI credential is embedded in the shipped page (8.2433ms)
+✔ the release build and the service-worker cache move together (1.9877ms)
+✖ the product describes statistical forecasts, not AI predictions (8.453ms)
+✔ a Draw No Bet headline is explained as conditional, with the three outright numbers (3324.2378ms)
+✔ the DNB line is shown only when a pick is actually published (4660.0969ms)
+✔ nonpublic developer fixture: owned API-Football key works after explicit session consent with no cached matches (3501.5013ms)
+✔ the existing prediction and grading behaviour is unchanged (3581.7329ms)
+✔ release the shared browser and server (821.0441ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39445.714
+
+✖ failing tests:
+
+test at test\launch-readiness.test.mjs:128:1
+✖ the SDK loading but failing to give a client reports only the public availability message (3451.1762ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Matches temporarily unavailable.'
+  - 'Matches temporarily unavailable. Please try again.'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/launch-readiness.test.mjs:134:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Matches temporarily unavailable.',
+    expected: 'Matches temporarily unavailable. Please try again.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\launch-readiness.test.mjs:184:1
+✖ every bottom-nav tab renders an empty state rather than a blank screen (5367.8408ms)
+  AssertionError [ERR_ASSERTION]: predict still shows the loading placeholder
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/launch-readiness.test.mjs:194:14)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'MatchMind PRO ● Unavailable Loading matches… Scores Analysis Tips Favs More',
+    expected: /Loading matches…/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at test\launch-readiness.test.mjs:262:1
+✖ the product describes statistical forecasts, not AI predictions (8.453ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Written by \$\{r\.label\} from the engine output above/. Input:
+  
+  '<!DOCTYPE html>\r\n' +
+    '<html lang="en">\r\n' +
+    '<head>\r\n' +
+    '<meta charset="UTF-8">\r\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">\r\n' +
+    '<meta name="theme-color" content="#070c18" id="themeColorMeta">\r\n' +
+    `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23070c18'/%3E%3Crect x='20.5' y='6' width='7' height='5' rx='1.6' fill='%23f6c344'/%3E%3Ccircle cx='24' cy='28' r='15' fill='none' stroke='%23f6c344' stroke-width='3.2'/%3E%3Cpath d='M16 35 V21 L24 29 L32 21 V35' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">\r\n` +
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\r\n' +
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">\r\n' +
+    '<title>MatchMind PRO: Statistical Football Forecasts</title>\r\n' +
+    '<script>\r\n' +
+    "const APP_NAME = 'MatchMind';\r\n" +
+    "const APP_NAME_FULL = APP_NAME + ' PRO';\r\n" +
+    "document.title = APP_NAME_FULL + ': Statistical Football Forecasts';\r\n" +
+    '</script>\r\n' +
+    '<link rel="manifest" href="./manifest.webmanifest">\r\n' +
+    '<link rel="apple-touch-icon" href="./icon-192.png">\r\n' +
+    '<style>\r\n' +
+    '  :root{\r\n' +
+    '    --bg:#070c18; --bg2:#0a1120; --card:#111a2e; --card2:#182339; --card3:#1e2c48;\r\n' +
+    '    --border:#22304e; --border2:#2c3c60;\r\n' +
+    '    --text:#eef2fa; --muted:#7e8db0; --muted2:#5a6a8f;\r\n' +
+    '    --gold:#f6c344; --gold2:#ffd966; --green:#22c55e; --green2:#4ade80;\r\n' +
+    '    --blue:#3b82f6; --red:#ef4444; --orange:#fb923c;\r\n' +
+    '    --navbg:rgba(9,14,26,.96); --topfade:rgba(7,12,24,.94); --overlay:rgba(7,12,24,.97);\r\n' +
+    '    --themecolor:#070c18;\r\n' +
+    '  }\r\n' +
+    '  html[data-theme="light"]{\r\n' +
+    '    --bg:#eef1f8; --bg2:#ffffff; --card:#ffffff; --card2:#f3f6fc; --card3:#e8edf7;\r\n' +
+    '    --border:#dbe2f0; --border2:#c7d1e6;\r\n' +
+    '    --text:#0e1830; --muted:#5f6d8e; --muted2:#93a0bd;\r\n' +
+    '    --gold:#c9920f; --gold2:#e6a91a; --green:#15a34a; --green2:#12924a;\r\n' +
+    '    --blue:#2563eb; --red:#dc2626; --orange:#e07a16;\r\n' +
+    '    --navbg:rgba(255,255,255,.97); --topfade:rgba(238,241,248,.9); --overlay:rgba(238,241,248,.98);\r\n' +
+    '    --themecolor:#eef1f8;\r\n' +
+    '  }\r\n' +
+    '  html[data-theme="light"] .pro{ color:#1a1405; }\r\n' +
+    '  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}\r\n' +
+    '  html,body{background:var(--bg);}\r\n' +
+    "  body{color:var(--text); font-family:'Inter','Segoe UI',Roboto,system-ui,sans-serif; display:flex; justify-content:center; min-height:100vh;}\r\n" +
+    '  .app{width:100%; max-width:520px; min-height:100vh; background:linear-gradient(180deg,var(--bg2),var(--bg) 30%); position:relative; padding-bottom:84px;}\r\n' +
+    '\r\n' +
+    '  /* ---------- top bar ---------- */\r\n' +
+    '  /* F1, independent review: `min-width:0` on `.brand` below removed the SYMPTOM I measured, the\r\n' +
+    "     page's horizontal scroll, by turning it into overflow of the brand's own CONTENTS. Its\r\n" +
+    '     children keep min-width:auto, so the wordmark and the PRO badge spilled right, under\r\n' +
+    '     #dataChip, which is opaque and later in the DOM and therefore paints over them. Measured\r\n' +
+    '     occlusion of the badge: 47px² at 375px and the DEFAULT text size, 647px² at 390px/130%,\r\n' +
+    '     1865px² at 430px/200% - the badge simply gone, with no scrollbar to reveal it. Wrapping is\r\n' +
+    '     the only thing that actually rescues the bar, and it was gated behind the single\r\n' +
+    '     max-width:360px query. It costs height (72 -> 106 at 375px/100%), but that 72 was only ever\r\n' +
+    '     reached by overlapping the badge, so the taller bar is the honest measurement, not a\r\n' +
+    '     regression. Verified across 9 widths x 7 text scales: 0 occlusion and 0 sideways scroll. */\r\n' +
+    '  .topbar{display:flex; align-items:center; justify-content:space-between; padding:18px 16px 10px; flex-wrap:wrap; row-gap:8px;}\r\n' +
+    "  /* A flex item's automatic minimum size is its min-content width, so `.brand` could not shrink:\r\n" +
+    "     at 361-393 CSS px with the reader's text scaling raised there was no room for it, the bar\r\n" +
+    '     overflowed and the WHOLE PAGE gained up to 20 CSS px of horizontal scroll. The only media\r\n' +
+    '     query in this sheet is `max-width:360px`, so nothing rescued that band. Measured at\r\n' +
+    '     375/390/393 px with the root at 20.8 and 22.4 px: 2/5/20 px of sideways scroll before, 0\r\n' +
+    "     after, and the bar's height is unchanged or lower at every width and text size tested, so this\r\n" +
+    '     costs no vertical space. `min-width:0` alone carries it; the wordmark is NOT clipped, because\r\n' +
+    '     clipping a brand name is information lost exactly for the readers who raised their text size. */\r\n' +
+    '  /* And the brand must wrap its OWN contents, not only sit on its own line. CI caught this on a\r\n' +
+    "     wider font stack than this container's: with `.topbar` wrapping, `.brand` still laid the\r\n" +
+    '     brandmark, the wordmark and the PRO badge on one unbreakable line, so at 320 and 361 CSS px\r\n' +
+    '     with 200% text scaling the badge ran past the right edge - SPAN.pro right=342 against a 320px\r\n' +
+    '     viewport - and the page scrolled 22px. Reproduced here by pushing the root to 36-44px, which\r\n' +
+    '     is the same condition a wider font reaches sooner. With this, the badge drops to its own line\r\n' +
+    '     and overflow is 0 at every width and scale measured, local and CI. It only wraps when the\r\n' +
+    '     content genuinely does not fit, so nothing changes at ordinary text sizes. */\r\n' +
+    '  .brand{display:flex; align-items:center; gap:8px; font-size:1.25rem; font-weight:800; letter-spacing:.2px; min-width:0; flex-wrap:wrap; row-gap:4px;}\r\n' +
+    '  .brand .ball{font-size:1.35rem;}\r\n' +
+    '  .brandmark{width:26px; height:26px; flex-shrink:0;}\r\n' +
+    '  .pro{background:linear-gradient(135deg,var(--gold),#e0a72e); color:#1a1405; font-size:.62rem; font-weight:800; padding:3px 8px; border-radius:7px; letter-spacing:.08em;}\r\n' +
+    '  .chip-status{font-size:.68rem; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:5px 10px; border-radius:20px;}\r\n' +
+    '  .chip-status b{color:var(--green2); font-weight:600;}\r\n' +
+    '\r\n' +
+    '  /* ---------- generic cards & sections ---------- */\r\n' +
+    '  .view{padding:6px 14px 20px;}\r\n' +
+    '  .card{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:16px; margin-bottom:12px;}\r\n' +
+    '  .sec-label{font-size:.68rem; font-weight:700; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; margin:18px 4px 8px;}\r\n' +
+    '  .hidden{display:none !important;}\r\n' +
+    '  .muted{color:var(--muted); font-size:.84rem;}\r\n' +
+    '\r\n' +
+    '  /* ---------- sport chips ---------- */\r\n' +
+    '  .chips{display:flex; gap:8px; margin:8px 0 12px;}\r\n' +
+    '  .chip{flex:1; padding:11px 0; border-radius:14px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-size:.92rem; font-weight:600; cursor:pointer; text-align:center;}\r\n' +
+    '  .chip.active{background:linear-gradient(135deg,var(--gold),#e8b338); border-color:var(--gold); color:#1a1405;}\r\n' +
+    '\r\n' +
+    '  /* ---------- fixture picker ---------- */\r\n' +
+    '  .picker{display:flex; align-items:center; gap:10px;}\r\n' +
+    '  .pick-side{flex:1;}\r\n' +
+    '  .pick-side label{display:block; font-size:.64rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; text-align:center;}\r\n' +
+    '  .pick-side select{width:100%; background:var(--card2); color:var(--text); border:1px solid var(--border2); border-radius:12px; padding:12px 10px; font-size:.92rem; font-weight:600; text-align:center;}\r\n' +
+    '  .vs{background:var(--card3); border:1px solid var(--gold); color:var(--gold); font-size:.72rem; font-weight:800; border-radius:10px; padding:7px 10px; margin-top:16px;}\r\n' +
+    '  .cta{display:block; width:100%; padding:15px; border:none; border-radius:16px; background:linear-gradient(135deg,var(--gold2),var(--gold)); color:#1a1405; font-size:1.02rem; font-weight:800; cursor:pointer; box-shadow:0 6px 24px rgba(246,195,68,.25); margin:4px 0 16px;}\r\n' +
+    '  .cta:disabled{opacity:.55;}\r\n' +
+    '  .cta.green{background:linear-gradient(135deg,#34d97b,var(--green)); box-shadow:0 6px 24px rgba(34,197,94,.25); color:#06170c;}\r\n' +
+    '\r\n' +
+    '  /* ---------- hero pick card ---------- */\r\n' +
+    '  .hero{background:linear-gradient(160deg,var(--card3),var(--card)); border:1px solid var(--border2); border-radius:20px; padding:18px 16px; text-align:center; margin-bottom:12px;}\r\n' +
+    '  .hero .teams{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;}\r\n' +
+    '  .hero .tname{flex:1; font-weight:800; font-size:1.02rem; line-height:1.3;}\r\n' +
+    '  .hero .hvs{background:var(--bg2); border:1px solid var(--gold); color:var(--gold); font-size:.68rem; font-weight:800; border-radius:9px; padding:5px 9px;}\r\n' +
+    '  .hero .venue{font-size:.66rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-top:3px;}\r\n' +
+    '  .hero .pick{font-size:1.45rem; font-weight:900; letter-spacing:.3px; margin:2px 0;}\r\n' +
+    '  .hero .conf{font-size:.95rem; color:var(--green2); font-weight:700; margin-bottom:6px;}\r\n' +
+    '  .hero .strong{color:var(--gold); font-size:.8rem; font-weight:600;}\r\n' +
+    '.hero .dnbnote{color:var(--muted); font-size:.74rem; font-weight:600; line-height:1.35; margin:-2px 0 6px;}\r\n' +
+    '\r\n' +
+    '  /* ---------- accordions (market sections) ---------- */\r\n' +
+    '  .acc{background:var(--card); border:1px solid var(--border); border-radius:16px; margin-bottom:10px; overflow:hidden;}\r\n' +
+    '  .acc-head{display:flex; align-items:center; gap:10px; padding:15px 16px; cursor:pointer; user-select:none;}\r\n' +
+    '  .acc-head .ic{font-size:1.05rem; color:var(--gold); display:inline-flex; align-items:center;}\r\n' +
+    '  .acc-head .ic svg{width:18px; height:18px; display:block;}\r\n' +
+    '  .acc-head .t{flex:1; font-weight:700; font-size:.97rem;}\r\n' +
+    '  .acc-head .side{font-size:.8rem; color:var(--muted); font-weight:600;}\r\n' +
+    '  .acc-head .chev{color:var(--muted); transition:transform .25s; font-size:.8rem;}\r\n' +
+    '  .acc.open .chev{transform:rotate(180deg);}\r\n' +
+    '  .acc-body{display:none; padding:2px 16px 14px; border-top:1px solid var(--border);}\r\n' +
+    '  .acc.open .acc-body{display:block;}\r\n' +
+    '\r\n' +
+    '  /* ---------- probability rows ---------- */\r\n' +
+    '  .prow{display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border);}\r\n' +
+    '  .prow:last-child{border-bottom:none;}\r\n' +
+    '  .plabel{width:34%; font-weight:600; font-size:.92rem;}\r\n' +
+    '  .ptrack{flex:1; heig'... 1928356 more characters
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/launch-readiness.test.mjs:280:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `<!DOCTYPE html>\r\n<html lang="en">\r\n<head>\r\n<meta charset="UTF-8">\r\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\r\n<meta name="theme-color" content="#070c18" id="themeColorMeta">\r\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23070c18'/%3E%3Crect x='20.5' y='6' width='7' height='5' rx='1.6' fill='%23f6c344'/%3E%3Ccircle cx='24' cy='28' r='15' fill='none' stroke='%23f6c344' stroke-width='3.2'/%3E%3Cpath d='M16 35 V21 L24 29 L32 21 V35' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">\r\n<link rel="preconnect" href="https://fonts.googleapis.com">\r\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">\r\n<title>MatchMind PRO: Statistical Football Forecasts</title>\r\n...`,
+    expected: /Written by \$\{r\.label\} from the engine output above/,
+    operator: 'match',
+    diff: 'simple'
+  }

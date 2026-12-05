@@ -1,0 +1,36 @@
+# mobile-text-scaling-layout-defect current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=0 timedout=false durationMs=25135
+About row at root 16px: {"rootPx":16,"rowWidth":298,"rowHeight":76,"version":{"text":"MatchMind PRO · v0.9 · build 368","lines":1,"width":169,"intrinsic":169},"tagline":{"text":"Statistical football forecasts","lines":1,"width":298,"intrinsic":298},"sideways":0}
+About row at root 20.8px: {"rootPx":20.8,"rowWidth":298,"rowHeight":91,"version":{"text":"MatchMind PRO · v0.9 · build 368","lines":1,"width":220,"intrinsic":220},"tagline":{"text":"Statistical football forecasts","lines":1,"width":298,"intrinsic":298},"sideways":0}
+  root 16px: row 298 CSS px wide, version wants 169 px, tagline wants 298 px, plus a 32 px icon and 21 px of gaps = 520 px on one line
+  root 20.8px: row 298 CSS px wide, version wants 220 px, tagline wants 298 px, plus a 32 px icon and 21 px of gaps = 571 px on one line
+✔ DEFECT: the Settings About metadata must not wrap at S23 Ultra metrics (4091.3744ms)
+  {"width":360,"root":16,"sideways":0,"topbarHeight":72,"worst":null}
+  {"width":360,"root":19.2,"sideways":0,"topbarHeight":108,"worst":null}
+  {"width":360,"root":20.8,"sideways":0,"topbarHeight":111,"worst":null}
+  {"width":360,"root":22.4,"sideways":0,"topbarHeight":114,"worst":null}
+  {"width":375,"root":16,"sideways":0,"topbarHeight":72,"worst":null}
+  {"width":375,"root":19.2,"sideways":0,"topbarHeight":112,"worst":null}
+  {"width":375,"root":20.8,"sideways":0,"topbarHeight":116,"worst":null}
+  {"width":375,"root":22.4,"sideways":0,"topbarHeight":118,"worst":null}
+  {"width":390,"root":16,"sideways":0,"topbarHeight":72,"worst":null}
+  {"width":390,"root":19.2,"sideways":0,"topbarHeight":112,"worst":null}
+  {"width":390,"root":20.8,"sideways":0,"topbarHeight":116,"worst":null}
+  {"width":390,"root":22.4,"sideways":0,"topbarHeight":118,"worst":null}
+  {"width":393,"root":16,"sideways":0,"topbarHeight":72,"worst":null}
+  {"width":393,"root":19.2,"sideways":0,"topbarHeight":112,"worst":null}
+  {"width":393,"root":20.8,"sideways":0,"topbarHeight":116,"worst":null}
+  {"width":393,"root":22.4,"sideways":0,"topbarHeight":118,"worst":null}
+  {"width":412,"root":16,"sideways":0,"topbarHeight":72,"worst":null}
+  {"width":412,"root":19.2,"sideways":0,"topbarHeight":72,"worst":null}
+  {"width":412,"root":20.8,"sideways":0,"topbarHeight":116,"worst":null}
+  {"width":412,"root":22.4,"sideways":0,"topbarHeight":118,"worst":null}
+top bar height, same page and same text size: 360px -> 72 CSS px, 412px -> 72 CSS px
+✔ DEFECT: text scaling must not push the page sideways above the 360px breakpoint (20110.1282ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24213.3005

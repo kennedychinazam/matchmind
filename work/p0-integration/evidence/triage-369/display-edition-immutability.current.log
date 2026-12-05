@@ -1,0 +1,27 @@
+# display-edition-immutability current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=1 timedout=false durationMs=5836
+✖ a published pick, its probability and its grade survive a reload and a UTC midnight unchanged (2601.44ms)
+✔ the stored pick, probability and grade inputs are themselves untouched by the crossing (2070.7029ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4686.958
+
+✖ failing tests:
+
+test at test\display-edition-immutability.test.mjs:83:1
+✖ a published pick, its probability and its grade survive a reload and a UTC midnight unchanged (2601.44ms)
+  AssertionError [ERR_ASSERTION]: a fixture with no published pick gets a status, not a pick
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/display-edition-immutability.test.mjs:96:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '<span class="predchip muted-chip nopick">No pick</span>',
+    expected: /statuschip/,
+    operator: 'match',
+    diff: 'simple'
+  }

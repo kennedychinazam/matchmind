@@ -1,0 +1,40 @@
+# combined-security baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=1 timedout=false durationMs=27856
+✔ switch while Search is open clears previous query and restores input focus (3772.9018ms)
+✔ Search indexes public corpus, never private-only favourites or history (3666.4902ms)
+✔ signout while Search is open restores focus after disconnected account opener (3743.5514ms)
+✖ legacy is preserved byte-for-byte and never enters Search or B (2965.8023ms)
+✔ delayed A pull and write cannot merge or upload into B while Search changes (4470.6909ms)
+✔ account switch replaces focused Search result and preserves A partition (4588.2431ms)
+✔ in-flight A write remains A-owned while B searches and writes (3595.6106ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26820.0086
+
+✖ failing tests:
+
+test at test\combined-security.test.mjs:49:1
+✖ legacy is preserved byte-for-byte and never enters Search or B (2965.8023ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      b: '{"fav":["B owned"],"record":[{"fxid":22,"pick":"B owned"}]}',
+  +   backup: null
+  -   backup: '{"fb":[{"x":1}],"af":{"record":[{"fxid":7,"pick":"Legacy Private"}],"favT":["Legacy Private"]}}'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/combined-security.test.mjs:52:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

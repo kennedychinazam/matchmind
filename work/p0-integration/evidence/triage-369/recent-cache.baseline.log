@@ -1,0 +1,37 @@
+# recent-cache baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=0 timedout=false durationMs=68427
+✔ committed generations have exact readback and retain one previous version (3254.516ms)
+✔ cache creation and expiry share one timestamp even when the clock advances between calls (2756.2251ms)
+✔ migration verifies a large legacy cache without duplicating localStorage or deleting old-tab data (3540.2177ms)
+✔ a failed promotion leaves the old active generation intact (2059.896ms)
+✔ migration failure cannot remove its original localStorage bytes (2118.4631ms)
+✔ custom imports, basketball, scorers, personal fields and credentials are not auto-migrated (2073.4008ms)
+✔ corrupt active data restores the verified previous generation (2212.536ms)
+✔ expired regenerable data is rejected without deleting the previous generation (2050.9065ms)
+✔ oversized writes and slot-cap pressure retain all existing data (2064.2733ms)
+✔ a concurrent tab cannot publish a candidate replaced before readback (2031.2179ms)
+✔ a late restore cannot override account (1910.3235ms)
+✔ a late restore cannot override newer source (1980.9994ms)
+✔ a late restore cannot override manual source (1997.8233ms)
+✔ provider cache cannot restore after authorization is lost (2091.7301ms)
+✔ cache clear preserves any generation containing custom input and all personal/legacy keys (2080.4791ms)
+✔ explicit sample reset cannot restore a previous custom IDB import on reload (2397.8732ms)
+✔ production and preview paths use distinct IndexedDB names (2446.489ms)
+✔ denied IndexedDB never pauses a successful personal save or cloud synchronization (3318.9159ms)
+✔ blocked IndexedDB opening fails without changing personal readiness (1991.1432ms)
+✔ version IndexedDB opening fails without changing personal readiness (1947.802ms)
+✔ personal and credential fields cannot enter the new cache writer (1975.0608ms)
+✔ a corrupt generation is retained rather than overwritten by the next optional cache save (2105.2385ms)
+✔ the total byte bound refuses growth without evicting another owner or custom generation (6378.4639ms)
+✔ legacy migration cannot replace a generation committed by another tab (2298.4943ms)
+✔ new custom basketball and scorer input survives an IDB-only reload (2346.5279ms)
+✔ owned custom input can restore without reactivating cached provider football (1955.7799ms)
+✔ scorer saving waits for the cache commit before claiming success (2035.4276ms)
+✔ a failed scorer cache write cannot claim the input was saved (1962.13ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67414.8757

@@ -1,0 +1,30 @@
+▶ account lifecycle production protocol
+  ✔ service-only protocol and private journal deny API roles and client TRUNCATE (8094.0108ms)
+  ✔ admission is durable and unique; concurrent callers cannot own the same lease (3792.0582ms)
+  ✔ atomic cleanup rolls ledger, endpoint and job state back after an injected delete failure (8928.5449ms)
+  ✔ new personal writes are fenced after admission, while other owner and DELETE remain usable (10427.5256ms)
+  ✔ stale JWT cannot recreate subscription or personal state after Auth deletion (8199.6964ms)
+  ✔ unsupported snapshot isolation and owner reassignment fail closed (4295.7024ms)
+  ✔ expired predispatch leases can recover with a new token and stale completion cannot act (8989.0322ms)
+  ✔ dispatched and uncertain Auth work never automatically expires into another request (7305.6359ms)
+  ✔ unexpected Auth absence remains recoverable without the original login (6482.8042ms)
+  ✔ service reconciliation requires a unique resolution and preserves token fencing (7610.2663ms)
+  ✔ completion independently checks all owned rows and never trusts outcome alone (7353.3241ms)
+  ✔ new FKs prevent orphan subscriptions and late blind ledgers, legacy rows are not validated (9338.3342ms)
+  ✔ push gates require exact live owner/version and atomic record rejects stale identities (9072.8072ms)
+  ✔ atomic push record cannot attach old owner history after endpoint re-registration (8245.8605ms)
+  ✔ admission waits for prior live writer, then later writer sees the committed fence (7827.7791ms)
+  ✔ atomic push record locks non-key generation until ledger completion (12863.4563ms)
+  ✔ future MM05 FK shape preserves shared work and cascades only owned refunds/counters (9889.7497ms)
+  ✔ integrated durable handler completes only after real database cleanup and Auth cascades (5800.298ms)
+  ✔ integrated lost Auth response leaves durable operator recovery without the deleted login (5283.271ms)
+  ✔ actual MM05 allocation and provider-dispatch SQL respect admitted deletion (5183.3616ms)
+✔ account lifecycle production protocol (171442.8629ms)
+ℹ tests 20
+ℹ suites 1
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171460.6813

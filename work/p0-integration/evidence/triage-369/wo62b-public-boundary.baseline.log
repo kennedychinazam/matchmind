@@ -1,0 +1,38 @@
+# wo62b-public-boundary baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=1 timedout=false durationMs=18148
+✔ public settings do not offer personal provider credential entry or consent (2853.5954ms)
+✖ public analysis hides disabled discovery CTA and uses a human presentation error (2234.29ms)
+✔ public guest cannot save a key even by directly invoking handlers (1978.4316ms)
+✔ public accounts do not activate owner stores or attribute unassigned keys through switching or reload (2283.0846ms)
+✔ public authenticated save attempts neither replace nor assign preserved credentials (1930.7614ms)
+✔ public personal-provider dispatch rejects before transport or session lookup despite manipulated DOM and memory (1947.7019ms)
+✔ public AI server failure cannot fall back to a forced personal key (1925.9358ms)
+✔ public local storage failure does not activate or overwrite any credential (1970.8503ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17142.6501
+
+✖ failing tests:
+
+test at test\wo62b-public-boundary.test.mjs:23:1
+✖ public analysis hides disabled discovery CTA and uses a human presentation error (2234.29ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Matches temporarily unavailable.'
+  - 'Matches temporarily unavailable. Please try again.'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/wo62b-public-boundary.test.mjs:25:139)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Matches temporarily unavailable.',
+    expected: 'Matches temporarily unavailable. Please try again.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

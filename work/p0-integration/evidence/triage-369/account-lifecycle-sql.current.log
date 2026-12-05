@@ -1,0 +1,31 @@
+# account-lifecycle-sql current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=0 timedout=false durationMs=177287
+▶ account lifecycle production protocol
+  ✔ service-only protocol and private journal deny API roles and client TRUNCATE (25365.4853ms)
+  ✔ admission is durable and unique; concurrent callers cannot own the same lease (4357.3388ms)
+  ✔ atomic cleanup rolls ledger, endpoint and job state back after an injected delete failure (7532.6103ms)
+  ✔ new personal writes are fenced after admission, while other owner and DELETE remain usable (5141.4425ms)
+  ✔ stale JWT cannot recreate subscription or personal state after Auth deletion (5351.0904ms)
+  ✔ unsupported snapshot isolation and owner reassignment fail closed (4700.877ms)
+  ✔ expired predispatch leases can recover with a new token and stale completion cannot act (5858.4541ms)
+  ✔ dispatched and uncertain Auth work never automatically expires into another request (7172.9252ms)
+  ✔ unexpected Auth absence remains recoverable without the original login (3789.4178ms)
+  ✔ service reconciliation requires a unique resolution and preserves token fencing (5576.7392ms)
+  ✔ completion independently checks all owned rows and never trusts outcome alone (6649.2899ms)
+  ✔ new FKs prevent orphan subscriptions and late blind ledgers, legacy rows are not validated (6435.7108ms)
+  ✔ push gates require exact live owner/version and atomic record rejects stale identities (7981.8502ms)
+  ✔ atomic push record cannot attach old owner history after endpoint re-registration (4824.6004ms)
+  ✔ admission waits for prior live writer, then later writer sees the committed fence (6620.7869ms)
+  ✔ atomic push record locks non-key generation until ledger completion (9958.7933ms)
+  ✔ future MM05 FK shape preserves shared work and cascades only owned refunds/counters (9016.1791ms)
+  ✔ integrated durable handler completes only after real database cleanup and Auth cascades (6018.4223ms)
+  ✔ integrated lost Auth response leaves durable operator recovery without the deleted login (5488.9466ms)
+  ✔ actual MM05 allocation and provider-dispatch SQL respect admitted deletion (8733.1304ms)
+✔ account lifecycle production protocol (176971.5327ms)
+ℹ tests 20
+ℹ suites 1
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176995.8256

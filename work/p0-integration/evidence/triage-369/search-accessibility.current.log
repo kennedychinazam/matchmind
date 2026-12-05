@@ -1,0 +1,23 @@
+# search-accessibility current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=0 timedout=false durationMs=33824
+✔ Search exposes a named modal and a named search input (2381.0899ms)
+✔ Escape closes Search and restores its opener (2385.8768ms)
+✔ empty Search contains forward and backward Tab without a keyboard dead end (2114.6225ms)
+✔ dynamic results join Tab order and Enter activates the existing match navigation (2573.4914ms)
+✔ Space activates a dynamically rendered team result through existing navigation (2189.0655ms)
+✔ result replacement recalculates containment and existing match clicks still navigate (2573.2024ms)
+✔ background controls cannot receive focus and prior inert states survive Close (2204.3649ms)
+✔ Close and browser Back restore the legitimate opener, including repeated open (2224.5901ms)
+✔ Search owns one real history entry and Forward reopens it without trapping external Back (2882.0482ms)
+✔ Search result navigation consumes its overlay before detail Back and Forward (2221.9319ms)
+✔ skipping Search with a history jump preserves an interactive Analysis view on Forward (2574.9075ms)
+✔ jumping Forward directly into Search first restores its originating Analysis view (2169.6297ms)
+✔ a removed opener falls back to the visible Search button (2040.7849ms)
+✔ rapid open/close cancels deferred autofocus before reopening (2446.1546ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33001.5174

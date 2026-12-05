@@ -1,0 +1,28 @@
+# personal-storage-recovery baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=0 timedout=false durationMs=70111
+✔ large legacy data and a conflicting backup stay unchanged without a second copy or owner import (3312.9098ms)
+✔ optional cache quota failure still persists personal changes and completes cloud sync (4122.7929ms)
+✔ a failed personal write retains the latest changes and explicit retry restores sync (4199.0849ms)
+✔ existing-owner recovery persists unsaved edits before an offline cloud read and survives reload (3423.9184ms)
+✔ a recovery write that still fails retains Retry storage without consulting the cloud (4664.648ms)
+✔ an account switch during offline recovery keeps the durable edit in its original owner (4728.601ms)
+✔ first-device offline recovery durably preserves edits and hydration provenance across reload (5008.3635ms)
+✔ invalid durable hydration provenance fails closed and preserves the original partition (4791.9406ms)
+✔ blocked reads have distinct feedback and recover after storage becomes available (3559.8518ms)
+✔ first login storage retry restores cloud preferences before creating and uploading a partition (3490.551ms)
+✔ storage retry retains genuine unsaved preferences and favourites from an existing partition (3407.3092ms)
+✔ recovery merge keeps a preference edited during the read and restores untouched cloud settings (3822.8341ms)
+✔ cloud read failure during recovery leaves no provisional partition to suppress the next restore (3526.0884ms)
+✔ first-device partition provenance survives a failed write during initial cloud hydration (3557.709ms)
+✔ a failed first cloud read retains preference provenance alongside genuinely saved edits (3381.3978ms)
+✔ corrupt owner JSON survives retry, clear and save without being uploaded or overwritten (3587.7651ms)
+✔ clear only removes confirmed regenerable formats and preserves owner, legacy and custom input (2100.265ms)
+✔ a failed cache deletion cannot claim success or schedule a reload (1849.8096ms)
+✔ diagnostics expose byte counts and error types without personal content or identifiers (1812.426ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68370.2155

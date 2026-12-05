@@ -1,0 +1,17 @@
+# publisher-session baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=0 timedout=false durationMs=8109
+✔ synthetic localStorage, cookies and IndexedDB survive reload but cannot reach a later browser run (6861.0751ms)
+✔ real publisher main closes the browser after a signed-out success without signing in (75.2276ms)
+✔ real publisher main closes the browser after an app failure (4.7697ms)
+✔ publisher requires both environment credentials before launching an authenticated run (7.4822ms)
+✔ fresh authenticated run signs in from environment and closes on a subsequent failure without logging credentials (4.818ms)
+✔ publisher creates a fresh context with no profile or exported authentication state (0.8873ms)
+✔ browser closes if context creation fails (1.2111ms)
+✔ scheduled workflow neither restores nor saves the old authenticated profile (5.8566ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6985.1298

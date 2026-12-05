@@ -1,0 +1,89 @@
+# display-edition-rolling-window baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=1 timedout=false durationMs=30259
+✔ a 23:17 UTC edition is still current at 00:30 the following UTC day (2254.0561ms)
+✔ a 23:17 UTC edition is still current at 05:00 the following UTC day (2216.5577ms)
+✖ the rolling window is admitted right up to expires_at and refused one millisecond later (2969.1393ms)
+✔ an expired edition is refused and is never described as a missing pick (2663.2403ms)
+✔ an edition claiming a life longer than 24 hours is refused and is never read as a missing pick (2136.1718ms)
+✔ every remaining admission term still fails closed on the envelope itself (2282.329ms)
+✖ an edition 22.7 hours old does not read Live; the chip states its age (2463.733ms)
+✖ an edition under 7 hours old is labelled Published, not Live (5279.4503ms)
+✔ the age chip is one line and stays on screen at 320 px and 390 px (5172.0651ms)
+✖ the chip text follows the clock without a reload (1899.8842ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 6
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29352.5008
+
+✖ failing tests:
+
+test at test\display-edition-rolling-window.test.mjs:95:1
+✖ the rolling window is admitted right up to expires_at and refused one millisecond later (2969.1393ms)
+  AssertionError [ERR_ASSERTION]: an expired refresh must not retain the Published badge
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/display-edition-rolling-window.test.mjs:104:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '● Loading',
+    expected: /Unavailable/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\display-edition-rolling-window.test.mjs:182:1
+✖ an edition 22.7 hours old does not read Live; the chip states its age (2463.733ms)
+  AssertionError [ERR_ASSERTION]: #dataChip read "● Loading"
+  + actual - expected
+  
+  + '● Loading'
+  - '● Edition · 22h old'
+       ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/display-edition-rolling-window.test.mjs:184:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '● Loading',
+    expected: '● Edition · 22h old',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\display-edition-rolling-window.test.mjs:188:1
+✖ an edition under 7 hours old is labelled Published, not Live (5279.4503ms)
+  AssertionError [ERR_ASSERTION]: #dataChip read "● Loading"
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/display-edition-rolling-window.test.mjs:190:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '● Loading',
+    expected: /^● Published$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\display-edition-rolling-window.test.mjs:200:1
+✖ the chip text follows the clock without a reload (1899.8842ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '● Public'
+  - '● Edition · 7h old'
+       ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/display-edition-rolling-window.test.mjs:207:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '● Public',
+    expected: '● Edition · 7h old',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

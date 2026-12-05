@@ -1,0 +1,29 @@
+# account-ownership baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=0 timedout=false durationMs=53914
+✔ completed A data is detached on direct B switch and restored for A (3411.6678ms)
+✔ legacy ownerless state is quarantined and not imported by next login (2137.6726ms)
+✔ populated B merges only B data, and logout and reload preserve A separately (3420.7467ms)
+✔ legacy backup write failure cannot block an isolated account or import ownerless data (3572.8758ms)
+✔ failed cloud read cannot acknowledge or overwrite the owner partition (2168.5473ms)
+✔ pending logout detaches immediately and late failure cannot replace B (2320.1428ms)
+✔ pending and failed cloud reads prevent writes and never claim sync (3341.8373ms)
+✔ account switch repaints visible favourites and restores owner preferences (2017.0997ms)
+✔ wrong-owner and malformed cloud rows fail closed without upload (3168.0695ms)
+✔ snapshot and persistence reject an identity changed outside the auth boundary (1942.9121ms)
+✔ malformed owner partition is preserved and cannot be used for sync (3134.2477ms)
+✔ new owner restores cloud preferences before uploading (3225.5025ms)
+✔ delayed fixture operation cannot record or upload under a different owner (3174.3884ms)
+✔ v1 marker does not excuse ownerless personal fields from quarantine (1932.8527ms)
+✔ pending notification permission cannot write or change the next account (2526.5636ms)
+✔ pending notification disable and refresh cannot affect a later account (2048.7143ms)
+✔ same-owner notification enable still saves the subscription (2175.3075ms)
+✔ switch clears stale favourite stars and repaints account settings (2295.4532ms)
+✔ pending notification type change cannot subscribe the next account (2493.7496ms)
+✔ legacy personal data stays unassigned and the account box shows no notice about it (2530.6608ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53061.8124

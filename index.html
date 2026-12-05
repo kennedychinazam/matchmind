@@ -203,10 +203,17 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
      now fades while there is more to reach, snapping makes a swipe land on a pill, and
      `scrollAffordanceInstall()` states it to assistive tech. `--scrollfade` is set by that installer
      and drops to 0 at the end of the strip, so a row that fits keeps a hard edge. */
+  /* BUILD 369 correction — the fade is a background layer, not a mask. A mask on a scroll
+     container clipped Chromium's hit-testing for controls near the strip: the Scores competition
+     chip measured 43 CSS px against its own 44 px floor (test/mobile-viewport-scaling.test.mjs).
+     A background gradient paints inside the element's own box, so it fades the edge without
+     touching layout or hit area. --scrollfade still drops to 0 at the end of the strip. */
   .datebar,.htabs{scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch;
-    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - var(--scrollfade,18px)),transparent 100%);
-    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - var(--scrollfade,18px)),transparent 100%);
-    padding-right:var(--scrollfade,18px);}
+    background-repeat:no-repeat; background-position:right top;
+    background-size:var(--scrollfade,18px) 100%; padding-right:var(--scrollfade,18px);}
+  .datebar{background-image:linear-gradient(90deg,transparent,var(--bg) 100%);}
+  .htabs{background-image:linear-gradient(90deg,transparent,var(--bg2) 100%),
+    linear-gradient(180deg,var(--bg2),var(--topfade));background-size:var(--scrollfade,18px) 100%,100% 100%;}
   .datebar>*,.htabs>*{scroll-snap-align:start;}
   .dpill.seemore{border-style:dashed;opacity:.9}
 /* The competition name is the useful half of this line, so it is never the thing that gets cut —
@@ -3964,10 +3971,10 @@ function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
  if(a.writeup&&a.writeup.source_at){$('verdictBox').textContent='Published '+a.writeup.source_at.slice(0,10)+' · '+publishedLocalVerdict(_mps);$('verdictBox').title='Source: '+a.writeup.source;$('verdictBox').setAttribute('aria-label','Published '+a.writeup.source_at+' · Source '+a.writeup.source+' · '+publishedLocalVerdict(_mps));}
  _matchContextPending=f&&Number.isSafeInteger(f.fxid)&&f.fxid>0?renderMatchContext(L,f,S):null;
  renderMatchOdds(f);
-   { const heroReason=_mps===_hps?why:kind==='prediction'?_mps.reason:'';
+   { const heroReason=p&&p.withheld_at?('This published pick is no longer backed.'+(_mps.reason||why?' '+(_mps.reason||why):'')):(_mps===_hps?why:kind==='prediction'?_mps.reason:'');
     if(kind==='prediction'&&!_mps.issued&&!_mps.exceptional&&!_mps.expired){
       if(_mps.lean){$('heroPick').textContent=(_mps.cached?'Cached Lean: ':'Lean: ')+leanSelection(_mps.lean.c,f.home,f.away);$('heroConf').textContent=Math.round(_mps.lean.q*100)+'% Lean probability';}
-      else{$('heroPick').textContent=_mps.withheld?'Withheld':_mps.provenanceUnavailable?'Published pick unavailable':_mps.archiveStatus?PICK_STATUS[_mps.code].label:_mps.specific?'No pick':_mps.availability==='checking'?'Checking…':_mps.availability!=='loaded'?'Published pick unavailable':_mps.informational?'Informational':'No pick';$('heroConf').textContent='';}
+      else{$('heroPick').textContent=_mps.withheld&&!(p&&p.pick)?'No pick':_mps.withheld?'Withheld':(p&&!p.pick)||(f&&f.gated==='withheld')?'No pick':_mps.code==='nostub'?'No qualifying pick':_mps.provenanceUnavailable?'Published pick unavailable':_mps.archiveStatus?PICK_STATUS[_mps.code].label:_mps.specific?'No pick':_mps.availability==='checking'?'Checking…':_mps.availability!=='loaded'?'No qualifying pick':_mps.informational?'Informational':'No pick';$('heroConf').textContent='';}
     }
     $('heroStrong').textContent=heroReason; }
  $('heroStrong').classList.toggle('hidden',!$('heroStrong').textContent);
@@ -4024,7 +4031,7 @@ function showPublishedFixture(L,f){
  setHeroMeta({comp:L.name,country:L.country,date:f.date,time:f.time,fxid:f.fxid,home:f.home,away:f.away,status:f.status});
  const expired=forecastDisplayExpired(f);
  const v=probabilityVector(f.pW,f.pD,f.pL),issued=!!(p&&p.pick&&p.pick_prob!=null),available=issued&&!f.gated&&!expired&&!fixtureExceptionalStatus(f);
- $('heroPick').textContent=issued?pickLabel(p.pick,p.home,p.away):f._pickUnavailable?'Published pick unavailable':'No pick';
+ $('heroPick').textContent=issued?pickLabel(p.pick,p.home,p.away):(p&&p.withheld_at&&!p.pick)?'No pick':'No qualifying pick';
  $('heroConf').textContent=issued?pct(p.pick_prob)+' published probability':'';
  setHeroDnb(available?f.pick:null,v);
  renderPublishedAnalysis(L,f,issued?p:null);

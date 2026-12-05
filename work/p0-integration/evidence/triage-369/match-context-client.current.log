@@ -1,0 +1,164 @@
+# match-context-client current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=1 timedout=false durationMs=434
+✔ Build 355 panel functions are unchanged (46.9424ms)
+✔ the published detail draws the seven panels from the match context with 355 functions (4.0131ms)
+✔ written analysis follows the issued pick, never a pick computed in the browser (2.493ms)
+✔ matchContextDecode admits the closed wire shape and refuses anything else (17.802ms)
+✖ Build 361 ships the client and the service worker together (5.8755ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.394
+
+✖ failing tests:
+
+test at test\match-context-client.test.mjs:59:1
+✖ Build 361 ships the client and the service worker together (5.8755ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const APP_BUILD = 362;/. Input:
+  
+  '<!DOCTYPE html>\n' +
+    '<html lang="en">\n' +
+    '<head>\n' +
+    '<meta charset="UTF-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+    '<meta name="theme-color" content="#070c18" id="themeColorMeta">\n' +
+    `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23070c18'/%3E%3Crect x='20.5' y='6' width='7' height='5' rx='1.6' fill='%23f6c344'/%3E%3Ccircle cx='24' cy='28' r='15' fill='none' stroke='%23f6c344' stroke-width='3.2'/%3E%3Cpath d='M16 35 V21 L24 29 L32 21 V35' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">\n` +
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">\n' +
+    '<title>MatchMind PRO: Statistical Football Forecasts</title>\n' +
+    '<script>\n' +
+    "const APP_NAME = 'MatchMind';\n" +
+    "const APP_NAME_FULL = APP_NAME + ' PRO';\n" +
+    "document.title = APP_NAME_FULL + ': Statistical Football Forecasts';\n" +
+    '</script>\n' +
+    '<link rel="manifest" href="./manifest.webmanifest">\n' +
+    '<link rel="apple-touch-icon" href="./icon-192.png">\n' +
+    '<style>\n' +
+    '  :root{\n' +
+    '    --bg:#070c18; --bg2:#0a1120; --card:#111a2e; --card2:#182339; --card3:#1e2c48;\n' +
+    '    --border:#22304e; --border2:#2c3c60;\n' +
+    '    --text:#eef2fa; --muted:#7e8db0; --muted2:#5a6a8f;\n' +
+    '    --gold:#f6c344; --gold2:#ffd966; --green:#22c55e; --green2:#4ade80;\n' +
+    '    --blue:#3b82f6; --red:#ef4444; --orange:#fb923c;\n' +
+    '    --navbg:rgba(9,14,26,.96); --topfade:rgba(7,12,24,.94); --overlay:rgba(7,12,24,.97);\n' +
+    '    --themecolor:#070c18;\n' +
+    '  }\n' +
+    '  html[data-theme="light"]{\n' +
+    '    --bg:#eef1f8; --bg2:#ffffff; --card:#ffffff; --card2:#f3f6fc; --card3:#e8edf7;\n' +
+    '    --border:#dbe2f0; --border2:#c7d1e6;\n' +
+    '    --text:#0e1830; --muted:#5f6d8e; --muted2:#93a0bd;\n' +
+    '    --gold:#c9920f; --gold2:#e6a91a; --green:#15a34a; --green2:#12924a;\n' +
+    '    --blue:#2563eb; --red:#dc2626; --orange:#e07a16;\n' +
+    '    --navbg:rgba(255,255,255,.97); --topfade:rgba(238,241,248,.9); --overlay:rgba(238,241,248,.98);\n' +
+    '    --themecolor:#eef1f8;\n' +
+    '  }\n' +
+    '  html[data-theme="light"] .pro{ color:#1a1405; }\n' +
+    '  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}\n' +
+    '  html,body{background:var(--bg);}\n' +
+    "  body{color:var(--text); font-family:'Inter','Segoe UI',Roboto,system-ui,sans-serif; display:flex; justify-content:center; min-height:100vh;}\n" +
+    '  .app{width:100%; max-width:520px; min-height:100vh; background:linear-gradient(180deg,var(--bg2),var(--bg) 30%); position:relative; padding-bottom:84px;}\n' +
+    '\n' +
+    '  /* ---------- top bar ---------- */\n' +
+    '  /* F1, independent review: `min-width:0` on `.brand` below removed the SYMPTOM I measured, the\n' +
+    "     page's horizontal scroll, by turning it into overflow of the brand's own CONTENTS. Its\n" +
+    '     children keep min-width:auto, so the wordmark and the PRO badge spilled right, under\n' +
+    '     #dataChip, which is opaque and later in the DOM and therefore paints over them. Measured\n' +
+    '     occlusion of the badge: 47px² at 375px and the DEFAULT text size, 647px² at 390px/130%,\n' +
+    '     1865px² at 430px/200% - the badge simply gone, with no scrollbar to reveal it. Wrapping is\n' +
+    '     the only thing that actually rescues the bar, and it was gated behind the single\n' +
+    '     max-width:360px query. It costs height (72 -> 106 at 375px/100%), but that 72 was only ever\n' +
+    '     reached by overlapping the badge, so the taller bar is the honest measurement, not a\n' +
+    '     regression. Verified across 9 widths x 7 text scales: 0 occlusion and 0 sideways scroll. */\n' +
+    '  .topbar{display:flex; align-items:center; justify-content:space-between; padding:18px 16px 10px; flex-wrap:wrap; row-gap:8px;}\n' +
+    "  /* A flex item's automatic minimum size is its min-content width, so `.brand` could not shrink:\n" +
+    "     at 361-393 CSS px with the reader's text scaling raised there was no room for it, the bar\n" +
+    '     overflowed and the WHOLE PAGE gained up to 20 CSS px of horizontal scroll. The only media\n' +
+    '     query in this sheet is `max-width:360px`, so nothing rescued that band. Measured at\n' +
+    '     375/390/393 px with the root at 20.8 and 22.4 px: 2/5/20 px of sideways scroll before, 0\n' +
+    "     after, and the bar's height is unchanged or lower at every width and text size tested, so this\n" +
+    '     costs no vertical space. `min-width:0` alone carries it; the wordmark is NOT clipped, because\n' +
+    '     clipping a brand name is information lost exactly for the readers who raised their text size. */\n' +
+    '  /* And the brand must wrap its OWN contents, not only sit on its own line. CI caught this on a\n' +
+    "     wider font stack than this container's: with `.topbar` wrapping, `.brand` still laid the\n" +
+    '     brandmark, the wordmark and the PRO badge on one unbreakable line, so at 320 and 361 CSS px\n' +
+    '     with 200% text scaling the badge ran past the right edge - SPAN.pro right=342 against a 320px\n' +
+    '     viewport - and the page scrolled 22px. Reproduced here by pushing the root to 36-44px, which\n' +
+    '     is the same condition a wider font reaches sooner. With this, the badge drops to its own line\n' +
+    '     and overflow is 0 at every width and scale measured, local and CI. It only wraps when the\n' +
+    '     content genuinely does not fit, so nothing changes at ordinary text sizes. */\n' +
+    '  .brand{display:flex; align-items:center; gap:8px; font-size:1.25rem; font-weight:800; letter-spacing:.2px; min-width:0; flex-wrap:wrap; row-gap:4px;}\n' +
+    '  .brand .ball{font-size:1.35rem;}\n' +
+    '  .brandmark{width:26px; height:26px; flex-shrink:0;}\n' +
+    '  .pro{background:linear-gradient(135deg,var(--gold),#e0a72e); color:#1a1405; font-size:.62rem; font-weight:800; padding:3px 8px; border-radius:7px; letter-spacing:.08em;}\n' +
+    '  .chip-status{font-size:.68rem; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:5px 10px; border-radius:20px;}\n' +
+    '  .chip-status b{color:var(--green2); font-weight:600;}\n' +
+    '\n' +
+    '  /* ---------- generic cards & sections ---------- */\n' +
+    '  .view{padding:6px 14px 20px;}\n' +
+    '  .card{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:16px; margin-bottom:12px;}\n' +
+    '  .sec-label{font-size:.68rem; font-weight:700; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; margin:18px 4px 8px;}\n' +
+    '  .hidden{display:none !important;}\n' +
+    '  .muted{color:var(--muted); font-size:.84rem;}\n' +
+    '\n' +
+    '  /* ---------- sport chips ---------- */\n' +
+    '  .chips{display:flex; gap:8px; margin:8px 0 12px;}\n' +
+    '  .chip{flex:1; padding:11px 0; border-radius:14px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-size:.92rem; font-weight:600; cursor:pointer; text-align:center;}\n' +
+    '  .chip.active{background:linear-gradient(135deg,var(--gold),#e8b338); border-color:var(--gold); color:#1a1405;}\n' +
+    '\n' +
+    '  /* ---------- fixture picker ---------- */\n' +
+    '  .picker{display:flex; align-items:center; gap:10px;}\n' +
+    '  .pick-side{flex:1;}\n' +
+    '  .pick-side label{display:block; font-size:.64rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; text-align:center;}\n' +
+    '  .pick-side select{width:100%; background:var(--card2); color:var(--text); border:1px solid var(--border2); border-radius:12px; padding:12px 10px; font-size:.92rem; font-weight:600; text-align:center;}\n' +
+    '  .vs{background:var(--card3); border:1px solid var(--gold); color:var(--gold); font-size:.72rem; font-weight:800; border-radius:10px; padding:7px 10px; margin-top:16px;}\n' +
+    '  .cta{display:block; width:100%; padding:15px; border:none; border-radius:16px; background:linear-gradient(135deg,var(--gold2),var(--gold)); color:#1a1405; font-size:1.02rem; font-weight:800; cursor:pointer; box-shadow:0 6px 24px rgba(246,195,68,.25); margin:4px 0 16px;}\n' +
+    '  .cta:disabled{opacity:.55;}\n' +
+    '  .cta.green{background:linear-gradient(135deg,#34d97b,var(--green)); box-shadow:0 6px 24px rgba(34,197,94,.25); color:#06170c;}\n' +
+    '\n' +
+    '  /* ---------- hero pick card ---------- */\n' +
+    '  .hero{background:linear-gradient(160deg,var(--card3),var(--card)); border:1px solid var(--border2); border-radius:20px; padding:18px 16px; text-align:center; margin-bottom:12px;}\n' +
+    '  .hero .teams{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;}\n' +
+    '  .hero .tname{flex:1; font-weight:800; font-size:1.02rem; line-height:1.3;}\n' +
+    '  .hero .hvs{background:var(--bg2); border:1px solid var(--gold); color:var(--gold); font-size:.68rem; font-weight:800; border-radius:9px; padding:5px 9px;}\n' +
+    '  .hero .venue{font-size:.66rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-top:3px;}\n' +
+    '  .hero .pick{font-size:1.45rem; font-weight:900; letter-spacing:.3px; margin:2px 0;}\n' +
+    '  .hero .conf{font-size:.95rem; color:var(--green2); font-weight:700; margin-bottom:6px;}\n' +
+    '  .hero .strong{color:var(--gold); font-size:.8rem; font-weight:600;}\n' +
+    '.hero .dnbnote{color:var(--muted); font-size:.74rem; font-weight:600; line-height:1.35; margin:-2px 0 6px;}\n' +
+    '\n' +
+    '  /* ---------- accordions (market sections) ---------- */\n' +
+    '  .acc{background:var(--card); border:1px solid var(--border); border-radius:16px; margin-bottom:10px; overflow:hidden;}\n' +
+    '  .acc-head{display:flex; align-items:center; gap:10px; padding:15px 16px; cursor:pointer; user-select:none;}\n' +
+    '  .acc-head .ic{font-size:1.05rem; color:var(--gold); display:inline-flex; align-items:center;}\n' +
+    '  .acc-head .ic svg{width:18px; height:18px; display:block;}\n' +
+    '  .acc-head .t{flex:1; font-weight:700; font-size:.97rem;}\n' +
+    '  .acc-head .side{font-size:.8rem; color:var(--muted); font-weight:600;}\n' +
+    '  .acc-head .chev{color:var(--muted); transition:transform .25s; font-size:.8rem;}\n' +
+    '  .acc.open .chev{transform:rotate(180deg);}\n' +
+    '  .acc-body{display:none; padding:2px 16px 14px; border-top:1px solid var(--border);}\n' +
+    '  .acc.open .acc-body{display:block;}\n' +
+    '\n' +
+    '  /* ---------- probability rows ---------- */\n' +
+    '  .prow{display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border);}\n' +
+    '  .prow:last-child{border-bottom:none;}\n' +
+    '  .plabel{width:34%; font-weight:600; font-size:.92rem;}\n' +
+    '  .ptrack{flex:1; height:7px; background:var(--card3); border-radius:6px; overflow:hidden;}\n' +
+    '  .pfill{height:100%; background:linear-gradient(90deg,#'... 1913687 more characters
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/match-context-client.test.mjs:60:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<meta name="theme-color" content="#070c18" id="themeColorMeta">\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23070c18'/%3E%3Crect x='20.5' y='6' width='7' height='5' rx='1.6' fill='%23f6c344'/%3E%3Ccircle cx='24' cy='28' r='15' fill='none' stroke='%23f6c344' stroke-width='3.2'/%3E%3Cpath d='M16 35 V21 L24 29 L32 21 V35' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">\n<title>MatchMind PRO: Statistical Football Forecasts</title>\n...`,
+    expected: /const APP_BUILD = 362;/,
+    operator: 'match',
+    diff: 'simple'
+  }

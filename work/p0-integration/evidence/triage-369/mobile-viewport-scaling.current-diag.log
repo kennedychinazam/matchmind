@@ -1,0 +1,29 @@
+TAP version 13
+# Subtest: browser mode at S23 Ultra metrics, at 100% and at 130% text scaling
+not ok 1 - browser mode at S23 Ultra metrics, at 100% and at 130% text scaling
+  ---
+  duration_ms: 5474.0973
+  type: 'test'
+  location: 'C:\\Users\\ZBOOK\\Documents\\Codex\\2026-11-25\\read-only-inspection-of-https-kennedychinazam\\work\\matchmind\\.claude\\worktrees\\agent-aa945c4715163cd04\\test\\mobile-viewport-scaling.test.mjs:148:1'
+  failureType: 'testCodeFailure'
+  error: 'browser, S23 Ultra (360x772 @3.5), 100% text scaling: Scores competition chip "segCompsS" has a 149x43 CSS px tap target (box 134x26), below the 44px floor'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    assertUsable (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/mobile-viewport-scaling.test.mjs:124:12)
+    TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/mobile-viewport-scaling.test.mjs:172:7)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5495.2835

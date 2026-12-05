@@ -1,0 +1,38 @@
+# wo62b-public-boundary current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=1 timedout=false durationMs=18334
+✔ public settings do not offer personal provider credential entry or consent (2536.543ms)
+✖ public analysis hides disabled discovery CTA and uses a human presentation error (2113.8963ms)
+✔ public guest cannot save a key even by directly invoking handlers (2088.1979ms)
+✔ public accounts do not activate owner stores or attribute unassigned keys through switching or reload (2187.8096ms)
+✔ public authenticated save attempts neither replace nor assign preserved credentials (2362.6823ms)
+✔ public personal-provider dispatch rejects before transport or session lookup despite manipulated DOM and memory (2013.387ms)
+✔ public AI server failure cannot fall back to a forced personal key (1966.1721ms)
+✔ public local storage failure does not activate or overwrite any credential (2231.4951ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17515.7493
+
+✖ failing tests:
+
+test at test\wo62b-public-boundary.test.mjs:23:1
+✖ public analysis hides disabled discovery CTA and uses a human presentation error (2113.8963ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Loading matches…'
+  - 'Matches temporarily unavailable. Please try again.'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/wo62b-public-boundary.test.mjs:25:139)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Loading matches…',
+    expected: 'Matches temporarily unavailable. Please try again.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

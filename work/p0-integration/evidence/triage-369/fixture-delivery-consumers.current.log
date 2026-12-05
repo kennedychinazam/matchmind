@@ -1,0 +1,114 @@
+# fixture-delivery-consumers current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=1 timedout=false durationMs=38535
+✔ a public blobs query cannot make the league helper read raw fixtures or lean history (2458.8442ms)
+✔ public competition fallback cannot query raw competition or fixture inventory (2755.0761ms)
+✔ a public research helper cannot page through odds captures or raw results (2586.9219ms)
+✔ legacy provider corpus bytes stay preserved without automatic public engine restoration (2060.0145ms)
+✔ public immutable-history and shared-card consumers never query the generic copied-data objects (2058.4892ms)
+✔ a generic helper cannot turn caller-controlled columns and deep paging into a public fixture feed (2186.2151ms)
+✔ published board probabilities remain exact even when a device holds a different local estimate (2316.5989ms)
+✔ bounded result display preserves explicit regulation-time missingness and confirmed corrections (2745.9749ms)
+✔ server-authorized private research retains every original history row and missing value (2828.4371ms)
+✔ an immutable issued forecast outranks a conflicting current board for the same fixture (2583.8135ms)
+✖ a previously issued pick remains visible when later marked as no longer backed (2263.169ms)
+✖ source: withdrawn DNB claim stays exact (2566.2915ms)
+✖ source: withdrawn empty record creates no pick (2100.0986ms)
+✖ preview: withdrawn DNB claim stays exact (2663.65ms)
+✖ preview: withdrawn empty record creates no pick (2912.8925ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 10
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37248.4667
+
+✖ failing tests:
+
+test at test\fixture-delivery-consumers.test.mjs:108:1
+✖ a previously issued pick remains visible when later marked as no longer backed (2263.169ms)
+  AssertionError [ERR_ASSERTION]: the changed backing must be represented honestly beside the preserved issued claim
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/fixture-delivery-consumers.test.mjs:116:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Withheld',
+    expected: /withdrawn|no longer|stopped backing|unbacked/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\fixture-delivery-consumers.test.mjs:121:35
+✖ source: withdrawn DNB claim stays exact (2566.2915ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no longer backed/. Input:
+  
+  'Withheld'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/fixture-delivery-consumers.test.mjs:132:242)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Withheld',
+    expected: /no longer backed/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\fixture-delivery-consumers.test.mjs:121:35
+✖ source: withdrawn empty record creates no pick (2100.0986ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Published pick unavailable'
+  - 'No pick'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/fixture-delivery-consumers.test.mjs:133:15)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Published pick unavailable',
+    expected: 'No pick',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\fixture-delivery-consumers.test.mjs:121:35
+✖ preview: withdrawn DNB claim stays exact (2663.65ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no longer backed/. Input:
+  
+  'Withheld'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/fixture-delivery-consumers.test.mjs:132:242)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:502:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Withheld',
+    expected: /no longer backed/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\fixture-delivery-consumers.test.mjs:121:35
+✖ preview: withdrawn empty record creates no pick (2912.8925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Published pick unavailable'
+  - 'No pick'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/fixture-delivery-consumers.test.mjs:133:15)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Published pick unavailable',
+    expected: 'No pick',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

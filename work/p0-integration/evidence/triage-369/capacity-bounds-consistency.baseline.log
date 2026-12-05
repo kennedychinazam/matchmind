@@ -1,0 +1,33 @@
+# capacity-bounds-consistency baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=1 timedout=false durationMs=293
+✖ JS contract, refresh, client and staging SQL carry the same bounds (20.4393ms)
+✔ refresh pagination reads a complete 1500-row inventory and refuses 1501 (6.5095ms)
+✔ logo catalog admits the raised membership (9.4119ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.3348
+
+✖ failing tests:
+
+test at test\capacity-bounds-consistency.test.mjs:9:1
+✖ JS contract, refresh, client and staging SQL carry the same bounds (20.4393ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3000 !== 1500
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/capacity-bounds-consistency.test.mjs:13:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3000,
+    expected: 1500,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

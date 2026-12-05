@@ -18,7 +18,9 @@ const MANIFEST_REL = 'work/p0-integration/evidence/MANIFEST.json';
 const wanted = files.filter(f =>
   f.startsWith('release/collector-budget/COLLECTOR-INDEX-') ||
   f.startsWith('release/fixture-delivery/RECONCILE-') ||
-  (f.startsWith('work/p0-integration/') && !/evidence\/[a-z0-9-]+\.log$/.test(f.replace('work/p0-integration/','')) ) ||
+  (f.startsWith('work/p0-integration/')
+    && !/evidence\/[a-z0-9-]+\.log$/.test(f.replace('work/p0-integration/',''))
+    && !/evidence\/triage-369\//.test(f) ) ||
   f === 'test/mm369-public-repairs.test.mjs' ||
   f === 'index.html');
 /* Every archive member except the manifest itself is in its hash inventory, so the manifest is

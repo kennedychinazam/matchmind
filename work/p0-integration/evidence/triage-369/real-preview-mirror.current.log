@@ -1,0 +1,64 @@
+# real-preview-mirror current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=1 timedout=false durationMs=53433
+✔ production reads use GET, explicit columns, fixed origin and complete bounded pagination (13.2576ms)
+✔ mapping drops provider/private extras and preserves original probability and timestamps exactly (2.3176ms)
+✔ writer refuses a missing protected token before any request and only publishes to staging (2.4323ms)
+✔ destination readback verifies every original field and complete projection (23.9728ms)
+✔ destination readback rejects a changed original probability (16.0247ms)
+▶ synthetic SQL mirror
+  ✔ backup is verified by typed restore; writer is narrow, token-gated and configuration stays private (3426.8412ms)
+  ✔ server rejects checksum, coverage, synthetic and unpublished changes without replacing the good edition (5904.78ms)
+  ✔ bounded public membership publishes against the unchanged historical-reference SQL guard (2118.9186ms)
+✔ synthetic SQL mirror (40196.5815ms)
+✖ real mode is guest-only, staging-only, readable and isolated from production storage at 320px (6451.8542ms)
+✖ real mode is guest-only, staging-only, readable and isolated from production storage at 390px (3706.1208ms)
+✔ real service worker preserves other applications caches and synthetic builder stays independent (72.7627ms)
+ℹ tests 11
+ℹ suites 1
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50526.2072
+
+✖ failing tests:
+
+test at test\real-preview-mirror.test.mjs:151:30
+✖ real mode is guest-only, staging-only, readable and isolated from production storage at 320px (6451.8542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Published pick unavailable'
+  - 'No qualifying pick'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/real-preview-mirror.test.mjs:187:246)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Published pick unavailable',
+    expected: 'No qualifying pick',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\real-preview-mirror.test.mjs:151:30
+✖ real mode is guest-only, staging-only, readable and isolated from production storage at 390px (3706.1208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Published pick unavailable'
+  - 'No qualifying pick'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/test/real-preview-mirror.test.mjs:187:246)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:502:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Published pick unavailable',
+    expected: 'No qualifying pick',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,19 @@
+# scores-slate-completeness current cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04 exit=0 timedout=false durationMs=22667
+✔ every match on the chosen day survives moving between dates (2650.5749ms)
+✔ narrowing to one competition and choosing All again restores the whole slate (2244.9892ms)
+✔ the status chips return the whole slate when All is chosen again (2213.7409ms)
+✔ leaving the Scores tab and coming back does not cost a row (2384.4385ms)
+✔ starring a match, visiting Favourites and unstarring it leaves the slate complete (2314.5855ms)
+✔ DEFECT: a reload with retained state must not hide part of the slate silently (2666.2905ms)
+status-chip header counts (recorded, not asserted): [{"status":"live","headline":0,"rows":0},{"status":"ns","headline":6,"rows":6},{"status":"ft","headline":0,"rows":0}]
+✔ DEFECT: the match count in the header must equal the rows rendered (2417.4838ms)
+✔ DEFECT: an empty filtered slate must say so instead of rendering nothing (2393.191ms)
+✔ DEFECT: the Scores competition control must always offer All competitions (2435.9162ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21740.4561

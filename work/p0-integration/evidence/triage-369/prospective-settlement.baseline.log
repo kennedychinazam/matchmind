@@ -1,0 +1,443 @@
+# prospective-settlement baseline cwd=C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b exit=1 timedout=false durationMs=540
+✖ migration preserves history; explicit activation rejects an older repeatable-read issuance snapshot (2.584ms)
+✖ only authoritative pre-match issuance enrolls; replays and legacy updates never backfill (0.2849ms)
+✖ delayed NS remains unresolved at 47:59, 48h and well beyond; issuance bytes stay unchanged (0.2255ms)
+✖ PST requires original 48h boundary and persists the evidence/reason (0.2032ms)
+✖ CANC requires original 48h boundary and persists the evidence/reason (0.274ms)
+✖ accepted rescheduling needs both original 48h elapsed and a >=48h schedule movement (0.2323ms)
+✖ ABD alone never voids, even after 48h and a changed schedule (0.1801ms)
+✖ SUSP alone never voids, even after 48h and a changed schedule (0.2329ms)
+✖ INT alone never voids, even after 48h and a changed schedule (0.2651ms)
+✖ late-arriving authoritative score settles an on-time fixture normally; unknown result period stays unresolved (0.4439ms)
+✖ stale, missing, future and equal-time conflicting observations cannot authorize settlement (0.2259ms)
+✖ issuance rejects incomplete kickoff, unsupported markets, late issuance and partial source identity (0.2452ms)
+✖ completed DNB draws void, DNB wins/losses grade normally and late-played guard stays final (0.134ms)
+✖ two selections on one fixture settle independently; existing final decisions cannot change or disappear (0.2109ms)
+✖ concurrent settlement calls produce exactly one final decision (0.143ms)
+✖ legacy aggregates cannot be overwritten and public reporting is aggregate-only and separate (0.1623ms)
+✖ all supported SQL grades equal the unchanged application grader across score and half-time combinations (0.1494ms)
+✖ C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\.claude\worktrees\agent-aa945c4715163cd04\.baseline-6873c1b\test\prospective-settlement.test.mjs (107.4064ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 0
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.925
+
+✖ failing tests:
+
+test at test\prospective-settlement.test.mjs:62:1
+✖ migration preserves history; explicit activation rejects an older repeatable-read issuance snapshot (2.584ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:93:1
+✖ only authoritative pre-match issuance enrolls; replays and legacy updates never backfill (0.2849ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:103:1
+✖ delayed NS remains unresolved at 47:59, 48h and well beyond; issuance bytes stay unchanged (0.2255ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:110:36
+✖ PST requires original 48h boundary and persists the evidence/reason (0.2032ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:110:36
+✖ CANC requires original 48h boundary and persists the evidence/reason (0.274ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:115:1
+✖ accepted rescheduling needs both original 48h elapsed and a >=48h schedule movement (0.2323ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:120:42
+✖ ABD alone never voids, even after 48h and a changed schedule (0.1801ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:120:42
+✖ SUSP alone never voids, even after 48h and a changed schedule (0.2329ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:120:42
+✖ INT alone never voids, even after 48h and a changed schedule (0.2651ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:123:1
+✖ late-arriving authoritative score settles an on-time fixture normally; unknown result period stays unresolved (0.4439ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:128:1
+✖ stale, missing, future and equal-time conflicting observations cannot authorize settlement (0.2259ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:142:1
+✖ issuance rejects incomplete kickoff, unsupported markets, late issuance and partial source identity (0.2452ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:153:1
+✖ completed DNB draws void, DNB wins/losses grade normally and late-played guard stays final (0.134ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:159:1
+✖ two selections on one fixture settle independently; existing final decisions cannot change or disappear (0.2109ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:171:1
+✖ concurrent settlement calls produce exactly one final decision (0.143ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:183:1
+✖ legacy aggregates cannot be overwritten and public reporting is aggregate-only and separate (0.1623ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:194:1
+✖ all supported SQL grades equal the unchanged application grader across score and half-time combinations (0.1494ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock run -d --name mm-prospective-3596 --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:29:2)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1103:33) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 13260,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
+
+test at test\prospective-settlement.test.mjs:60:6
+✖ C:\Users\ZBOOK\Documents\Codex\2026-11-25\read-only-inspection-of-https-kennedychinazam\work\matchmind\.claude\worktrees\agent-aa945c4715163cd04\.baseline-6873c1b\test\prospective-settlement.test.mjs (107.4064ms)
+  Error: Command failed: docker --host=unix:///var/run/docker.sock rm -fv mm-prospective-3596
+  Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///C:/Users/ZBOOK/Documents/Codex/2026-11-25/read-only-inspection-of-https-kennedychinazam/work/matchmind/.claude/worktrees/agent-aa945c4715163cd04/.baseline-6873c1b/test/prospective-settlement.test.mjs:60:17)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1382:25)
+      at TestHook.run (node:internal/test_runner/test:1726:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.runHook (node:internal/test_runner/test:1269:20) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes> ],
+    pid: 23316,
+    stdout: <Buffer >,
+    stderr: <Buffer 43 61 6e 6e 6f 74 20 63 6f 6e 6e 65 63 74 20 74 6f 20 74 68 65 20 44 6f 63 6b 65 72 20 64 61 65 6d 6f 6e 20 61 74 20 75 6e 69 78 3a 2f 2f 2f 76 61 72 ... 48 more bytes>
+  }
