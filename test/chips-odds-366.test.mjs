@@ -20,8 +20,8 @@ test('the list chip reads "No pick" and the old reason labels are gone from the 
 });
 test('the match page explains a no-pick fixture with the existing reason texts',()=>{
   const r=span('function noPickReason(L, f)','function fxCells(');
-  for(const k of ['PICK_STATUS.withheld.why','pickStatusWhy(','GATE_WHY[','Too close to call'])assert.ok(r.includes(k),k);
-  assert.match(html,/const why=kind==='prediction'&&!f\._pickUnavailable\?noPickReason\(L,f\):'';/);
+  for(const k of ['PICK_STATUS.withheld.why','pickStatusWhy(','GATE_WHY[','No published pick. Probabilities are informational only.'])assert.ok(r.includes(k),k);
+  assert.ok(/_hps = presentationState[(]L, f[)][^}]*_hps[.]reason/.test(html));
 });
 test('public odds: one edition read, never a price taken after kick-off, merged into the one store',()=>{
   const ctx={Number,isFinite};vm.createContext(ctx);

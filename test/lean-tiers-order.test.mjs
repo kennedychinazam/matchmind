@@ -3,11 +3,20 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import vm from 'node:vm';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8').replace(/\r\n/g,'\n');
 const span=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert.ok(i>=0&&j>i,'boundary '+a);return html.slice(i,j);};
-test('Strong bar is max(0.75, fitted bar); a published pick is re-asked with its issue bar',()=>{
+/* Build 366 intentionally changed this function from one line to the XR cap. Assert behavior, not source layout. */
+test('Strong bar honors 0.75 floor, fitted competition bar, and accepted XR cap',()=>{
   assert.match(html,/const STRONG_MIN = 0\.75;/);assert.match(html,/const LEAN_MIN = 0\.65;/);
-  assert.match(html,/function strongBarFor\(L\)\{ return Math\.max\(STRONG_MIN, gateBarFor\(L\)\); \}/);
   assert.match(html,/ladderPick\(p, f\.home, f\.away, L, arch \? gateBarFor\(L\) : undefined\)/);
   assert.match(html,/gateReason\(L, f, lp\.code, lp\.prob, gateBarFor\(L\)\) : 'no market clears the bar'/);
+  const ctx={Math,STRONG_MIN:0.75,gateBarFor:()=>0.61,xrComp:()=>false,XR_STRONG_OK:new Set()};
+  vm.createContext(ctx);
+  vm.runInContext(span('function strongBarFor(L){','function gateEdgeFor(L){')+';this.strongBar=strongBarFor;',ctx);
+  assert.equal(ctx.strongBar({id:39}),0.75);
+  ctx.gateBarFor=()=>0.82; assert.equal(ctx.strongBar({id:39}),0.82);
+  ctx.xrComp=L=>L.id===848; ctx.XR_STRONG_OK=new Set(['3']);
+  assert.equal(ctx.strongBar({id:848}),1.01);
+  assert.equal(ctx.strongBar({id:3}),0.82);
+  ctx.gateBarFor=()=>0.61; assert.equal(ctx.strongBar({id:3}),0.75);
 });
 test('Lean picks the first rung in [0.65, Strong bar) that clears the edge floor',()=>{
   const ctx={rungsFor:()=>[{code:'1',prob:0.6},{code:'1X',prob:0.7},{code:'O25',prob:0.66}],sharedBarKnown:()=>true,
