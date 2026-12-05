@@ -3281,6 +3281,7 @@ function publicDataChip(){
 }
 function publicReadRetry(name){
  if(!supa){location.reload();return Promise.resolve(false);}
+ if(name==='analysis'){const cl=_coldLoadState();cl.epoch++;clearTimeout(cl.timer);cl.timer=null;cl.token=null;}   // build 369: a user retry owns the next attempt
  if(publicReadState(name).state==='loading')return Promise.resolve(false);
  return name==='scores'?afScores(true):name==='records'?loadSharedRecords():loadFixturePresentation();
 }
@@ -3315,7 +3316,42 @@ function scrollAffordanceInstall(){
 /* BUILD 369 (MM09) cold-load state. Held on globalThis and defined HERE, inside the public-read
    section: the public-read tests slice this section into a vm context that stops before the display
    code, so a definition further down is a ReferenceError at the use site (observed in build 369). */
-function _coldLoadState(){return globalThis.__mmColdLoad||(globalThis.__mmColdLoad={accepted:false,retries:0,timer:null});}
+function _coldLoadClientId(){
+ if(!globalThis.__mmColdLoadClient){
+  const c=globalThis.crypto;
+  globalThis.__mmColdLoadClient='cl-'+(c&&c.randomUUID?c.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+ }
+ return globalThis.__mmColdLoadClient;
+}
+function _coldLoadState(){
+ return globalThis.__mmColdLoad||(globalThis.__mmColdLoad={
+  accepted:false,retries:0,timer:null,token:null,client:_coldLoadClientId(),
+  epoch:0,owner:null,request:null,last:null});
+}
+/* BUILD 369 (MM09) FENCE. A retry timer belongs to the page, the read owner, the attempt and the
+   accepted-edition epoch that scheduled it. If any of those has moved, the timer does nothing:
+   a reloaded page, a superseded attempt or a newer accepted edition is never "retried" by an
+   older timer, so a stale timer cannot stamp Loading over a screen that already has an edition. */
+function _coldLoadFenceOK(token,attempt){
+ const cl=_coldLoadState();
+ return !!token
+  && token.client===cl.client
+  && token.client===_coldLoadClientId()
+  && token.owner===cl.owner
+  && token.request===cl.request
+  && token.epoch===cl.epoch
+  && publicReadCurrent(token.owner,attempt);
+}
+/* BUILD 369 (MM09) WHY IT FAILED. A missing publication and a rejected ranking are different
+   facts and now read differently. Missing: the source has no edition to give yet (rollover, lag,
+   an empty read, the network). Rejected: the source answered with something that failed a closed
+   check - a superseded edition, a changed edition, an envelope that did not validate. */
+function _coldLoadWhy(e){
+ const m=String(e&&e.message||e||'').toLowerCase();
+ if(/obsolete display edition|display edition changed|schema|envelope|invalid|closed|reject/.test(m))
+  return 'rejected';
+ return 'missing';
+}
 function publicReadInstall(){
  for(const[name,id]of Object.entries({scores:'scoresRetry',analysis:'fixturesRetry',records:'moreRecordRetry'})){const button=$(id);if(button)button.addEventListener('click',()=>{Promise.resolve(publicReadRetry(name)).catch(()=>{});});}
  window.addEventListener('online',publicReadRecover);
@@ -3616,7 +3652,7 @@ async function loadFixturePresentation(){
   _boardRecord={state:p.board?'loaded':'empty',payload:p.board,computedAt:p.as_of,build:null,at:Date.now()};_boardIx=null;
   _leaguesLoadedAt=Date.now();_loadIssues=[];_loadShort=0;_presentationUntil=Date.parse(p.expires_at)||0;_presentationAsOf=Date.parse(p.as_of)||0;
   _archiveRead='loaded';   /* the archive above IS the accepted edition, so a missing row is a read result */
-  {const cl=_coldLoadState();cl.accepted=true;cl.retries=0;clearTimeout(cl.timer);cl.timer=null;}
+  {const cl=_coldLoadState();cl.accepted=true;cl.retries=0;cl.last=null;cl.epoch++;clearTimeout(cl.timer);cl.timer=null;cl.token=null;}
   publicReadFinish('analysis',attempt,cards.size?'loaded':'empty',{asOf:_presentationAsOf,until:_presentationUntil});
    _presentationLeanSnapshot=_leans;
   renderFixtures();renderFavs();renderTips();refreshDataChip();
@@ -3643,15 +3679,18 @@ async function loadFixturePresentation(){
     && Object.values(afState.leagues||{}).some(L=>L&&L._presentation);
   if(!keep){afState.leagues={};afState.leagueOrder=[];_presentationUntil=0;_presentationAsOf=0;
    /* BUILD 369 (MM09) - one bounded retry before the word 'Unavailable' is used on a cold screen. */
-   const cl=_coldLoadState();
+   const cl=_coldLoadState(),why=_coldLoadWhy(e);cl.last=why;cl.owner='analysis';cl.request=attempt.generation;
    if(!cl.accepted&&cl.retries<1&&supa&&document.visibilityState!=='hidden'){
     cl.retries++;
+    const token={client:cl.client,owner:cl.owner,request:cl.request,epoch:cl.epoch};
+    cl.token=token;
     setDataChip('Loading');
     clearTimeout(cl.timer);
     cl.timer=setTimeout(()=>{cl.timer=null;
+     if(!_coldLoadFenceOK(token,attempt))return;
      if(!supa)return;Promise.resolve(loadFixturePresentation()).catch(()=>{});},1200);
-   }else setDataChip('Unavailable');
-   _boardRecord={state:'failed',payload:null,computedAt:null,build:null,at:Date.now()};}
+   }else setDataChip(why==='rejected'?'Edition not accepted':'No edition published');
+   _boardRecord={state:'failed',why,payload:null,computedAt:null,build:null,at:Date.now()};}
   renderFixtures();
   publicReadFinish('analysis',attempt,'failed');
  }})();attempt.promise=run;try{return await run;}finally{if(publicReadCurrent('analysis',attempt))attempt.promise=null;}

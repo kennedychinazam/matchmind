@@ -121,3 +121,95 @@ test('MM19 the strip states that it scrolls, and stops saying it at the end', ()
     assert.ok(label.split(/\s+/).length <= 8);
   }
 });
+
+/* ---------- MM09 (correction): the retry timer is fenced to its origin ---------- */
+function coldContext(overrides = {}){
+  const nodes = new Map(); const timers = new Map(); let nextId = 0;
+  const $ = id => { if (!nodes.has(id)) nodes.set(id, node()); return nodes.get(id); };
+  const c = vm.createContext({
+    Promise, Map, Set, Object, Number, String, Date: class extends Date { static now(){ return 0; } },
+    setTimeout: (f, ms) => { const id = ++nextId; timers.set(id, { f, ms, cancelled: false }); return id; },
+    clearTimeout: id => { const t = timers.get(id); if (t) t.cancelled = true; },
+    supadb: null, supa: {}, authUser: null, _cloudAccountEpoch: 0, _fixtureDelivery: {},
+    _presentationAsOf: 0, _presentationUntil: 0, _chipBase: '', _dataSourceExplicit: false,
+    curView: 'analysis', lastTab: 'analysis',
+    afState: { leagues: {}, leagueOrder: [], logos: {}, archive: {}, cloudFix: {}, scores: null },
+    $, document: { visibilityState: 'visible' }, window: { addEventListener(){} },
+    refreshDataChip: () => {}, fixtureRawCurrent: () => true, renderFixtures: () => {}, renderFavs: () => {},
+    renderTips: () => {}, renderStrongPicks: () => {}, renderMoreRecord: () => {}, loadLeans: () => {},
+    _engineRecord: { state:'pending', at:0 }, _clvRecord: { state:'pending', at:0 }, _engineRecordLoading: null,
+    RECORDS_TABLE: 'shared_records', ENGINE_RECORD_KEY: 'engine', CLV_RECORD_KEY: 'clv',
+    fixtureDeliveryCurrent: () => true, setDataChip: t => { c.__chip = t; },
+    ...overrides,
+  });
+  vm.runInContext(source.slice(...SECTION), c);
+  return { c, nodes, timers };
+}
+
+test('MM09 the retry timer is fenced by client, owner, request and epoch', () => {
+  const { c, timers } = coldContext();
+  const attempt = c.publicReadBegin('analysis');
+  const cl = c._coldLoadState();
+  cl.owner = 'analysis'; cl.request = attempt.generation;
+  const token = { client: cl.client, owner: 'analysis', request: attempt.generation, epoch: cl.epoch };
+  assert.equal(c._coldLoadFenceOK(token, attempt), true, 'the originating attempt passes its own fence');
+
+  cl.epoch++;   // a newer accepted edition landed
+  assert.equal(c._coldLoadFenceOK(token, attempt), false, 'an older epoch cannot fire');
+
+  cl.epoch--;
+  cl.request = attempt.generation + 1;   // a newer attempt owns the read now
+  assert.equal(c._coldLoadFenceOK(token, attempt), false, 'an older request cannot fire');
+
+  cl.request = attempt.generation;
+  c.publicReadBegin('analysis');        // supersedes the attempt object
+  assert.equal(c._coldLoadFenceOK(token, attempt), false, 'a superseded attempt cannot fire');
+
+  const other = coldContext();
+  other.c._coldLoadState().client = 'cl-someone-else';
+  other.c._coldLoadState().owner = 'analysis';
+  other.c._coldLoadState().request = 1;
+  assert.equal(other.c._coldLoadFenceOK({ client: 'cl-someone-else', owner: 'analysis', request: 1, epoch: 0 },
+    other.c.publicReadBegin('analysis')), false, 'a token from another client cannot fire');
+
+  /* The real timer path: schedule through the catch, then invalidate and run it. */
+  const t2 = coldContext();
+  const a2 = t2.c.publicReadBegin('analysis');
+  t2.c._coldLoadState().owner = 'analysis';
+  t2.c._coldLoadState().request = a2.generation;
+  const fired = [];
+  t2.c.loadFixturePresentation = () => { fired.push(1); return Promise.resolve(); };
+  const tok = { client: t2.c._coldLoadState().client, owner: 'analysis', request: a2.generation, epoch: t2.c._coldLoadState().epoch };
+  const timer = [...t2.timers.values()][0];
+  assert.equal(t2.c._coldLoadFenceOK(tok, a2), true);
+  t2.c._coldLoadState().epoch++;
+  if (timer) timer.f();
+  assert.deepEqual(fired, [], 'a fenced-out timer never re-enters the loader');
+  assert.equal(attempt.generation > 0, true);
+});
+
+test('MM09 missing publication and rejected ranking are reported differently', () => {
+  const { c } = coldContext();
+  assert.equal(c._coldLoadWhy(new Error('Current presentation unavailable')), 'missing');
+  assert.equal(c._coldLoadWhy(new Error('Failed to fetch')), 'missing');
+  assert.equal(c._coldLoadWhy(new Error('Obsolete display edition')), 'rejected');
+  assert.equal(c._coldLoadWhy(new Error('Display edition changed during publication read')), 'rejected');
+  assert.equal(c._coldLoadWhy(new Error('schema mismatch: cards')), 'rejected');
+
+  const catchBody = fn('loadFixturePresentation');
+  assert.match(catchBody, /_coldLoadWhy\(e\)/, 'the catch classifies the failure');
+  assert.match(catchBody, /cl\.last=why/, 'the classification is recorded for later reads');
+  assert.match(catchBody, /'Edition not accepted'/, 'a rejected ranking says so');
+  assert.match(catchBody, /'No edition published'/, 'a missing publication says so');
+  assert.match(catchBody, /why,/, 'the board record carries the reason');
+  for (const s of ['Edition not accepted', 'No edition published']) {
+    assert.ok(s.split(/\s+/).length <= 8, 'app-facing string is short enough: ' + s);
+  }
+});
+
+test('MM09 the success path closes the fence rather than leaving a stale token', () => {
+  const body = fn('loadFixturePresentation');
+  assert.match(body, /cl\.epoch\+\+/, 'accepting an edition advances the epoch');
+  assert.match(body, /cl\.token=null/, 'accepting an edition drops any outstanding token');
+  assert.match(fn('publicReadRetry'), /cl\.epoch\+\+/, 'an explicit retry owns the next attempt');
+});

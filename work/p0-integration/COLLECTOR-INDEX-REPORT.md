@@ -124,3 +124,24 @@ Findings:
   Docker I/O noise (−29.8% / +3.6% across runs).
 - The plain (non-concurrent) build's lock window on a live production table is unmeasured; a
   separately authorized online apply with `CONCURRENTLY` remains an option and was not exercised.
+
+## Build 369 acceptance corrections (this revision)
+
+1. **Same-season tie semantics resolved, not assumed.** The shipped query orders by `season` alone,
+   and many pending rows share the newest season, so which `lid` it returns is arbitrary among those
+   rows. That is harmless for the backfill loop (the returned row leaves the predicate once written)
+   but it is not deterministic, and this report no longer claims it is. The index makes the
+   deterministic spelling free: `ORDER BY season DESC, lid` is index-only with no sort and needs no
+   heap fetch, and it returns the same row as a forced Seq Scan (checks 22–25).
+2. **Generic-plan limitation stated as a planner property.** A custom plan with `provider='af'` uses
+   the index (124 buffers, 0.07 ms). A forced generic plan for `provider=$1` cannot imply the partial
+   predicate and falls back to the provider index (4,819 buffers, 28 ms). A generic plan carrying the
+   literal provider uses the candidate. Checks 37–42.
+3. **Exact index ownership checks before install and rollback.** The up file refuses to proceed over
+   an index of this name that is not this index, and verifies after creation: keys
+   `(season DESC, lid)`, table `fixtures`, exact partial predicate, `relkind='i'`, valid, ready, not
+   unique, not primary, no constraint depending on it, owner equal to the table owner, and exactly
+   one index with that key and predicate. The down file refuses to drop a look-alike and verifies the
+   index is gone and the table untouched. Checks 6, 19–21, 47–49.
+
+Result: TAP 49/49, exit 0 — `work/p0-integration/evidence/pg-collector-index.canonical.log`.

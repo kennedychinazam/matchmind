@@ -26,9 +26,16 @@ do $do$
 declare def text; cnt int;
  anchor constant text=$a$select jsonb_build_object('key',key,'payload',payload,'build',build,'computed_at',computed_at) into rec_engine from public.shared_records where key='engine';$a$;
  inserted constant text=$i$
- declare issued jsonb;reconciled jsonb;
+ declare issued jsonb;fxids bigint[];reconciled jsonb;
  begin
-  select jsonb_build_object('predictions',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions p),'[]'::jsonb),'predictionsRetired',coalesce((select jsonb_agg(jsonb_build_object('fxid',r.fxid)) from public.predictions_retired r),'[]'::jsonb),'leans',coalesce((select jsonb_agg(jsonb_build_object('fxid',l.fxid)) from public.lean_picks l),'[]'::jsonb),'slips',slips) into issued;
+  select coalesce(array_agg(distinct (br->>'f')::bigint),'{}'::bigint[]) into fxids
+    from jsonb_array_elements(case when jsonb_typeof(b)='object' then coalesce(b->'rows','[]'::jsonb) else '[]'::jsonb end) br;
+  select jsonb_build_object(
+   'authority',jsonb_build_object('format','matchmind-issued-inventory/1','role','mm_display_materializer'),
+   'predictions',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions p where p.fxid=any(fxids)),'[]'::jsonb),
+   'predictionsRetired',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions_retired p where p.fxid=any(fxids)),'[]'::jsonb),
+   'leans',coalesce((select jsonb_agg(jsonb_build_object('fxid',l.fxid)) from public.lean_picks l where l.fxid=any(fxids)),'[]'::jsonb),
+   'slips',coalesce((select jsonb_agg(jsonb_build_object('legs',s.value->'legs')) from jsonb_array_elements(case when jsonb_typeof(slips)='array' then slips else '[]'::jsonb end) s(value) where exists(select 1 from jsonb_array_elements(coalesce(s.value->'legs','[]'::jsonb)) leg where coalesce(leg->>'fxid','') ~ '^[0-9]+$' and (leg->>'fxid')::bigint=any(fxids))),'[]'::jsonb)) into issued;
   reconciled=mm_fixture_delivery.reconcile_or_fail(b,cards,issued);
   b=reconciled->'nextBoard';
  end;
@@ -51,5 +58,21 @@ drop function mm_fixture_delivery.reconcile_board(jsonb, jsonb, jsonb);
 
 drop policy if exists mm_reconcile_retired_read on public.predictions_retired;
 revoke select(fxid) on public.predictions_retired from mm_display_materializer;
+
+-- The prior privilege state, asserted rather than assumed: after rollback the materializer has no
+-- read of predictions_retired at all, no policy names this release, and it still cannot publish.
+do $lp$
+begin
+  if has_column_privilege('mm_display_materializer','public.predictions_retired','fxid','SELECT') then
+    raise exception 'rollback left the predictions_retired fxid read behind';
+  end if;
+  if has_table_privilege('mm_display_materializer','public.predictions_retired','SELECT') then
+    raise exception 'rollback left a wider predictions_retired read behind';
+  end if;
+  if exists(select 1 from pg_policies where schemaname='public' and tablename='predictions_retired'
+             and policyname='mm_reconcile_retired_read') then
+    raise exception 'rollback left the read policy behind';
+  end if;
+end $lp$;
 
 commit;

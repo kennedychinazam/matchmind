@@ -5,9 +5,10 @@
 //
 // It models the real owning contract: the base mm_fixture_delivery.materialize() is loaded verbatim
 // from backend/fixture-delivery/PROPOSAL-up.sql, with schema_valid()/payload_valid() extracted from
-// the same file and the reviewed CAPACITY bounds applied. release/fixture-delivery/RECONCILE-up.sql
-// is then installed, which creates the reconciliation functions and integrates the call into
-// materialize() by one exact-once replacement.
+// the same file and the reviewed CAPACITY bounds applied. The EFFECTIVE contract is then built by
+// installing the shipped release/lean-tiers/LEAN-TIERS-up.sql and release/odds-display/
+// ODDS-DISPLAY-up.sql over that body, and release/fixture-delivery/RECONCILE-up.sql on top of them,
+// so the gate is proven against the body that actually runs, not the bare candidate body.
 //
 // Assertions (integrated path, not a standalone function call):
 //   (a) the 723-row strict-invalid incident board publishes 721 OK / 2 quarantine / 0 review:
@@ -53,9 +54,11 @@ const PROPOSAL_CANDIDATES = [
 const PROPOSAL_PATH = PROPOSAL_CANDIDATES.find((candidate) => fs.existsSync(candidate)) || PROPOSAL_CANDIDATES[0];
 const UP_PATH = path.join(REPO, 'release', 'fixture-delivery', 'RECONCILE-up.sql');
 const DOWN_PATH = path.join(REPO, 'release', 'fixture-delivery', 'RECONCILE-down.sql');
+const LEAN_UP_PATH = path.join(REPO, 'release', 'lean-tiers', 'LEAN-TIERS-up.sql');
+const ODDS_UP_PATH = path.join(REPO, 'release', 'odds-display', 'ODDS-DISPLAY-up.sql');
 const LOCK_ROOTS = [REPO, ...(CANONICAL && CANONICAL !== REPO ? [CANONICAL] : [])];
-const DEADLINE_MS = 180000;
-const EXPECTED_CHECKS = 22;
+const DEADLINE_MS = 300000;
+const EXPECTED_CHECKS = 37;
 const STARTED = Date.now();
 const remaining = () => DEADLINE_MS - (Date.now() - STARTED);
 
@@ -133,6 +136,15 @@ const bootstrapSql = String.raw`
 create schema mm_fixture_delivery;
 create schema mm_test;
 create role mm_display_materializer nologin noinherit;
+create role mm_display_reader nologin noinherit;
+create role authenticated nologin;
+create role anon nologin;
+create role service_role nologin;
+-- The shipped installers take SET/INHERIT membership for postgres. The container's superuser is p0i,
+-- so the role they name is created here to keep their statements verbatim.
+create role postgres nologin superuser;
+create function mm_fixture_delivery.publisher_scope() returns boolean language sql stable as $fn$select true$fn$;
+create function mm_fixture_delivery.raw_allowed() returns boolean language sql stable as $fn$select true$fn$;
 
 create table public.fixtures(fxid bigint primary key, lid bigint not null, lname text not null,
   lcountry text not null, date text not null, time text, status text not null, elapsed int,
@@ -143,8 +155,11 @@ create table public.predictions(fxid bigint primary key, lid bigint, lname text,
   xg_home numeric, xg_away numeric, kickoff text, ktime text, made_at text, withheld_at text,
   final_pick text, build int);
 create table public.predictions_retired(fxid bigint primary key);
-create table public.lean_picks(fxid bigint primary key);
 create table public.daily_slips(day text, tier text, odds numeric, build int, step text, legs jsonb);
+create table public.odds_snapshots(fxid bigint, prices jsonb, mins_to_kick int, h numeric, d numeric, a numeric,
+  o15 numeric, u15 numeric, o25 numeric, u25 numeric, o35 numeric, u35 numeric, bttsy numeric,
+  bttsn numeric, dc1x numeric, dc12 numeric, dcx2 numeric, dnbh numeric, dnba numeric);
+alter table public.odds_snapshots enable row level security;
 create table public.shared_records(key text primary key, payload jsonb, build int, computed_at text);
 create table mm_fixture_delivery.editions(
   edition_id uuid primary key, edition_day date not null, as_of timestamptz not null,
@@ -182,7 +197,6 @@ select 2000000+i,42,'Synthetic League','Home '||i,'Away '||i,'Pick '||i,0.71,'ma
   0.5,0.3,0.2,1.4,1.1,${TODAY},'19:45',null,null,null,368
 from generate_series(0,39) i;
 insert into public.predictions_retired values (2100000),(2100001);
-insert into public.lean_picks select 2000100+g from generate_series(0,4) g;
 insert into public.daily_slips values
  (${TODAY},'Standard',3.2,368,'synthetic',jsonb_build_array(jsonb_build_object('fxid',2000150,'d',
    to_char(current_date,'YYYY-MM-DD'),'t','19:45','h','Home 150','a','Away 150','lid',42,'code','1',
@@ -210,14 +224,6 @@ insert into public.shared_records values
  ('clv','{"v":1,"raw":null,"devig":null,"beat":0,"tie":0,"lost":0,"from":null,"to":null}'::jsonb,368,${TS});
 create table mm_test.orig_board as select payload from public.shared_records where key='board';
 
-create function mm_test.issued() returns jsonb language sql stable as $issued$
-select jsonb_build_object(
-  'predictions',coalesce((select jsonb_agg(jsonb_build_object('fxid',fxid)) from public.predictions),'[]'::jsonb),
-  'predictionsRetired',coalesce((select jsonb_agg(jsonb_build_object('fxid',fxid)) from public.predictions_retired),'[]'::jsonb),
-  'leans',coalesce((select jsonb_agg(jsonb_build_object('fxid',fxid)) from public.lean_picks),'[]'::jsonb),
-  'slips',coalesce((select jsonb_agg(jsonb_build_object('legs',legs)) from public.daily_slips),'[]'::jsonb))
-$issued$;
-
 create function mm_test.check(p_name text, p_ok boolean) returns void language plpgsql as $check$
 begin
   if p_ok is null or not p_ok then raise exception 'FAILED: %', p_name; end if;
@@ -237,8 +243,8 @@ grant select,insert,delete on mm_fixture_delivery.editions to mm_display_materia
 alter table mm_fixture_delivery.editions enable row level security;
 create policy materializer_editions on mm_fixture_delivery.editions for all to mm_display_materializer
   using(true) with check(true);
-grant select on public.fixtures, public.predictions, public.shared_records, public.daily_slips,
-  public.lean_picks to mm_display_materializer;
+grant select on public.fixtures, public.predictions, public.shared_records, public.daily_slips
+  to mm_display_materializer;
 alter table public.fixtures enable row level security;
 create policy materializer_read on public.fixtures for select to mm_display_materializer using(true);
 alter table public.predictions enable row level security;
@@ -247,8 +253,7 @@ alter table public.shared_records enable row level security;
 create policy materializer_read on public.shared_records for select to mm_display_materializer using(true);
 alter table public.daily_slips enable row level security;
 create policy materializer_read on public.daily_slips for select to mm_display_materializer using(true);
-alter table public.lean_picks enable row level security;
-create policy materializer_read on public.lean_picks for select to mm_display_materializer using(true);
+-- public.lean_picks and its materializer read are created by the real LEAN-TIERS-up.sql below.
 -- Deliberately no grant and no policy on predictions_retired: RECONCILE-up.sql must add the narrow read.
 alter table public.predictions_retired enable row level security;
 `;
@@ -275,6 +280,23 @@ do $a$begin
                     'mm_fixture_delivery.reconcile_or_fail(jsonb,jsonb,jsonb)'::regprocedure)
       and a.grantee=0 and a.privilege_type='EXECUTE'));
 end$a$;
+
+do $a$declare c record; wide int:=0; begin
+ for c in select a.attname from pg_attribute a
+           where a.attrelid='public.predictions_retired'::regclass
+             and a.attnum>0 and not a.attisdropped and a.attname<>'fxid' loop
+  if has_column_privilege('mm_display_materializer','public.predictions_retired',c.attname,'SELECT') then wide:=wide+1; end if;
+ end loop;
+ perform mm_test.check('the retired read is least privilege: fxid only, no table-level SELECT',
+  has_column_privilege('mm_display_materializer','public.predictions_retired','fxid','SELECT')
+  and wide=0
+  and not has_table_privilege('mm_display_materializer','public.predictions_retired','SELECT'));
+end$a$;
+
+do $a$begin perform mm_test.check('the retired read policy is one SELECT policy for the materializer',
+  (select count(*)=1 from pg_policies where schemaname='public' and tablename='predictions_retired'
+     and policyname='mm_reconcile_retired_read' and cmd='SELECT'
+     and roles=array['mm_display_materializer']::name[])); end$a$;
 
 do $a$begin perform mm_fixture_delivery.materialize();
  perform mm_test.check('materialize() publishes the incident board without raising', true); end$a$;
@@ -377,7 +399,101 @@ do $a$declare caught boolean:=false; msg text; begin
    (select payload from public.shared_records where key='board'),
    (select payload->'cards' from mm_fixture_delivery.editions), null); exception when others then caught:=true; msg:=sqlerrm; end;
  perform mm_test.check('absent issued inventory fails closed (raises)',
-  caught and msg like '%Issued inventory unavailable%');
+  caught and msg like '%Issuance authority%');
+end$a$;
+
+do $a$declare caught boolean:=false; msg text; begin
+ begin perform mm_fixture_delivery.reconcile_board('null'::jsonb,
+   '[]'::jsonb, mm_test.issued()); exception when others then caught:=true; msg:=sqlerrm; end;
+ declare r jsonb; begin
+  r := mm_fixture_delivery.reconcile_board('null'::jsonb,'[]'::jsonb,mm_test.issued());
+  perform mm_test.check('a legitimate null board is preserved, not emptied or refused',
+   not caught and r->'nextBoard'='null'::jsonb and r->'summary'->>'skipped'='BOARD-NULL'
+   and (r->'summary'->>'boardRows')::int=0 and r->'summary'->>'blocked' is null);
+ end;
+end$a$;
+
+do $a$declare caught boolean:=false; msg text; begin
+ begin perform mm_fixture_delivery.reconcile_board(null::jsonb,'[]'::jsonb,mm_test.issued());
+  exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('a SQL NULL board is refused, never substituted with an empty board',
+  caught and msg like '%missing board is not an empty board%');
+end$a$;
+
+do $a$declare caught boolean:=false; msg text; bad jsonb; begin
+ bad := mm_test.issued() - 'authority';
+ begin perform mm_fixture_delivery.reconcile_board(
+   (select payload from public.shared_records where key='board'),
+   (select payload->'cards' from mm_fixture_delivery.editions), bad); exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('a missing issuance authority is rejected, not read as zero references',
+  caught and msg like '%Issuance authority missing%');
+end$a$;
+
+do $a$declare caught boolean:=false; msg text; bad jsonb; begin
+ bad := jsonb_set(mm_test.issued(),'{authority}','{"format":"matchmind-issued-inventory/1"}'::jsonb);
+ begin perform mm_fixture_delivery.reconcile_board(
+   (select payload from public.shared_records where key='board'),
+   (select payload->'cards' from mm_fixture_delivery.editions), bad); exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('an authority without a role is rejected',
+  caught and msg like '%empty role%');
+end$a$;
+
+do $a$declare caught boolean:=false; msg text; bad jsonb; begin
+ bad := jsonb_set(mm_test.issued(),'{predictions}','[{"fxid":"not-a-number"}]'::jsonb);
+ begin perform mm_fixture_delivery.reconcile_board(
+   (select payload from public.shared_records where key='board'),
+   (select payload->'cards' from mm_fixture_delivery.editions), bad); exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('a malformed issued entry is rejected',
+  caught and msg like '%issued entry without a numeric fxid%');
+end$a$;
+
+do $a$declare caught boolean:=false; msg text; bad jsonb; begin
+ bad := jsonb_set(mm_test.issued(),'{slips}','[{"legs":[{"d":"x"}]}]'::jsonb);
+ begin perform mm_fixture_delivery.reconcile_board(
+   (select payload from public.shared_records where key='board'),
+   (select payload->'cards' from mm_fixture_delivery.editions), bad); exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('a malformed slip leg is rejected',
+  caught and msg like '%slip leg without a numeric fxid%');
+end$a$;
+
+-- Every historical reference for a board fixture is still found, even though collection is bounded by
+-- the board: a retired prediction on a board fxid turns its quarantine into issued-review.
+insert into public.predictions_retired values (1638135);
+do $a$declare caught boolean:=false; msg text; n int; r jsonb; begin
+ select count(*) into n from mm_fixture_delivery.editions;
+ begin perform mm_fixture_delivery.materialize(); exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('bounded collection still finds a retired reference to a board fixture',
+  caught and msg like 'ISSUED-NEEDS-REVIEW:%' and msg like '%fxid=1638135%'
+  and msg like '%retired:1%' and (select count(*)=n from mm_fixture_delivery.editions));
+end$a$;
+delete from public.predictions_retired where fxid=1638135;
+
+-- Collection is bounded: 20,000 issued rows that reference no board fixture change nothing.
+insert into public.predictions_retired select 9000000+g from generate_series(0,19999) g;
+do $a$declare n int; begin
+ select count(*) into n from mm_fixture_delivery.editions;
+ perform mm_fixture_delivery.materialize();
+ perform mm_test.check('20,000 unrelated issued rows do not change the reconciled edition',
+  (select count(*)=n+1 from mm_fixture_delivery.editions)
+  and (select (payload->'board'->>'n')::int=721 and mm_fixture_delivery.payload_valid(payload)
+        from mm_fixture_delivery.editions order by as_of desc limit 1));
+end$a$;
+delete from public.predictions_retired where fxid>=9000000;
+
+do $a$begin perform mm_test.check('the integration collects references with a bounded fxid predicate',
+  pg_get_functiondef('mm_fixture_delivery.materialize()'::regprocedure) like '%p.fxid=any(fxids)%'
+  and pg_get_functiondef('mm_fixture_delivery.materialize()'::regprocedure) not like '%from public.predictions p),''[]''::jsonb%');
+end$a$;
+
+do $a$declare r jsonb; begin
+ select mm_fixture_delivery.reconcile_board((select payload from public.shared_records where key='board'),
+   (select payload->'cards' from mm_fixture_delivery.editions order by as_of desc, edition_id desc limit 1),
+   mm_test.issued()) into r;
+ perform mm_test.check('counters stay meaningful and add up to the board',
+  (r->'summary'->>'boardRows')::int=(r->'summary'->>'ok')::int+(r->'summary'->>'quarantined')::int
+    +(r->'summary'->>'issuedReview')::int
+  and (r->'summary'->'inventory'->>'predictions')::int=(select count(*) from public.predictions)
+  and (r->'summary'->'inventory'->>'slips')::int=(select count(*) from public.daily_slips));
 end$a$;
 
 revoke select(fxid) on public.predictions_retired from mm_display_materializer;
@@ -419,6 +535,70 @@ do $a$declare n int; begin
      from mm_fixture_delivery.editions order by as_of desc limit 1));
 end$a$;
 `;
+
+async function concurrentFixtureChange() {
+  const args = psqlArgs();
+  const child = spawn('docker', args, { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+  child.stdin.write(String.raw`
+begin;
+select from public.fixtures where false;
+update public.fixtures set home='Concurrent Home' where fxid=2000001;
+select pg_sleep(3);
+commit;
+`);
+  child.stdin.end();
+  let childErr = '';
+  child.stderr.on('data', (b) => { childErr += b.toString('utf8'); });
+  const done = new Promise((resolve) => child.on('exit', resolve));
+
+  await sleep(900);
+  const during = psql(String.raw`
+do $a$declare caught boolean:=false; msg text; n int; begin
+ select count(*) into n from mm_fixture_delivery.editions;
+ begin perform mm_fixture_delivery.materialize(); exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('a publication overlapping an uncommitted fixture change sees one consistent snapshot',
+  not caught
+  and (select count(*)=n+1 from mm_fixture_delivery.editions)
+  and (select mm_fixture_delivery.payload_valid(payload)
+        and payload->'board'->'rows' @> '[{"f":2000001,"h":"Home 1","a":"Away 1"}]'::jsonb
+       from mm_fixture_delivery.editions order by as_of desc limit 1));
+end$a$;
+`);
+  addTap(`${during.stdout || ''}\n${during.stderr || ''}`);
+  if (during.status !== 0) {
+    console.error(during.stdout || '');
+    console.error(during.stderr || '');
+    throw new Error('concurrent pre-commit publication failed');
+  }
+
+  const code = await done;
+  if (code !== 0) throw new Error(`concurrent fixture change failed: ${childErr.slice(0, 400)}`);
+
+  const after = psql(String.raw`
+do $a$declare caught boolean:=false; msg text; n int; begin
+ select count(*) into n from mm_fixture_delivery.editions;
+ begin perform mm_fixture_delivery.materialize(); exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('an issued row is kept and blocked, never silently reassigned',
+  caught and msg like 'ISSUED-NEEDS-REVIEW:%' and msg like '%fxid=2000001%'
+  and msg like '%HOME-AWAY-CHANGED%'
+  and (select count(*)=n from mm_fixture_delivery.editions)
+  and (select count(*)=1 from public.predictions where fxid=2000001)
+  and (select (payload->>'n')::int=723 from public.shared_records where key='board')
+  and (select home from public.fixtures where fxid=2000001)='Concurrent Home');
+end$a$;
+`);
+  addTap(`${after.stdout || ''}\n${after.stderr || ''}`);
+  if (after.status !== 0) {
+    console.error(after.stdout || '');
+    console.error(after.stderr || '');
+    throw new Error('concurrent post-commit publication was not fail-closed');
+  }
+
+  const restore = psql(String.raw`
+update public.fixtures set home='Home 1' where fxid=2000001;
+`);
+  if (restore.status !== 0) throw new Error(`restoring the synthetic fixture failed: ${restore.stderr || ''}`);
+}
 
 let printed = false;
 
@@ -509,7 +689,6 @@ async function main() {
     'grant execute on function mm_fixture_delivery.schema_valid(jsonb,jsonb,integer),mm_fixture_delivery.payload_valid(jsonb),mm_fixture_delivery.league_label(text,text,bigint),mm_fixture_delivery.publisher_allowed() to mm_display_materializer;',
     priorMaterialize + '\n;',
     'alter function mm_fixture_delivery.materialize() owner to mm_display_materializer;',
-    "insert into mm_test.prior select md5(prosrc),prosrc from pg_proc where oid='mm_fixture_delivery.materialize()'::regprocedure;",
   ].join('\n\n');
   const b = psql(phaseBoot);
   addTap(`${b.stdout || ''}\n${b.stderr || ''}`);
@@ -517,6 +696,51 @@ async function main() {
     console.error(b.stdout || '');
     console.error(b.stderr || '');
     throw new Error('bootstrap phase failed');
+  }
+
+  // The EFFECTIVE contract: install the shipped Lean and odds releases over the same body this
+  // repository publishes, then the reconciliation on top. This is the body production runs, not the
+  // bare candidate body.
+  const l = psql(fs.readFileSync(LEAN_UP_PATH, 'utf8'));
+  if (l.status !== 0) {
+    console.error(l.stdout || '');
+    console.error(l.stderr || '');
+    throw new Error('LEAN-TIERS-up.sql failed to install over the canonical body');
+  }
+  const o = psql(fs.readFileSync(ODDS_UP_PATH, 'utf8'));
+  if (o.status !== 0) {
+    console.error(o.stdout || '');
+    console.error(o.stderr || '');
+    throw new Error('ODDS-DISPLAY-up.sql failed to install over the canonical body');
+  }
+  const leanOddsSql = String.raw`
+create function mm_test.issued() returns jsonb language sql stable as $issued$
+select jsonb_build_object(
+  'authority',jsonb_build_object('format','matchmind-issued-inventory/1','role','mm_display_materializer'),
+  'predictions',coalesce((select jsonb_agg(jsonb_build_object('fxid',fxid)) from public.predictions),'[]'::jsonb),
+  'predictionsRetired',coalesce((select jsonb_agg(jsonb_build_object('fxid',fxid)) from public.predictions_retired),'[]'::jsonb),
+  'leans',coalesce((select jsonb_agg(jsonb_build_object('fxid',fxid)) from public.lean_picks),'[]'::jsonb),
+  'slips',coalesce((select jsonb_agg(jsonb_build_object('legs',legs)) from public.daily_slips),'[]'::jsonb))
+$issued$;
+alter table public.lean_picks disable trigger lean_freeze;
+insert into public.lean_picks(fxid,lid,code,market,prob,kickoff,ktime,build)
+ select 2000050+g,42,'1',null,0.72,current_date+3,'19:45',368 from generate_series(0,4) g;
+alter table public.lean_picks enable trigger lean_freeze;
+insert into public.odds_snapshots(fxid,mins_to_kick,h,d,a,o15,u15,o25,u25,o35,u35,bttsy,bttsn,
+  dc1x,dc12,dcx2,dnbh,dnba)
+ select 2000000+i,30+i,2.1,3.4,3.2,1.9,1.9,1.9,1.9,1.9,1.9,1.9,1.9,1.4,1.3,1.5,1.6,1.7
+ from generate_series(0,9) i;
+do $a$begin perform mm_test.check(
+ 'the effective contract carries the Lean and odds projections', true); end$a$;
+insert into mm_test.prior select md5(prosrc),prosrc from pg_proc
+ where oid='mm_fixture_delivery.materialize()'::regprocedure;
+`;
+  const lo = psql(leanOddsSql);
+  addTap(`${lo.stdout || ''}\n${lo.stderr || ''}`);
+  if (lo.status !== 0) {
+    console.error(lo.stdout || '');
+    console.error(lo.stderr || '');
+    throw new Error('seeding the Lean and odds fixtures failed');
   }
 
   const u = psql(up);
@@ -535,8 +759,14 @@ async function main() {
     throw new Error('integrated assertions failed');
   }
 
+  // Concurrency: a fixture identity change committed by another connection while publication runs.
+  // Before commit the publisher must see one consistent snapshot; after commit the issued row must be
+  // kept and blocked, never silently reassigned to the new identity.
+  await concurrentFixtureChange();
+
   const d = psql(down);
   addTap(`${d.stdout || ''}\n${d.stderr || ''}`);
+
   if (d.status !== 0) {
     console.error(d.stdout || '');
     console.error(d.stderr || '');

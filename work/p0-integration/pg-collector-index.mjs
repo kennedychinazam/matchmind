@@ -188,17 +188,28 @@ async function main() {
   results.upStatement = upStatements;
   results.downStatement = downStatements;
 
-  test(upStatements.length === 1 && /^create index if not exists/i.test(upStatements[0]),
-    "up file is one CREATE INDEX IF NOT EXISTS statement", `statements=${upStatements.length}`);
-  test(downStatements.length === 1 && /^drop index if exists/i.test(downStatements[0]),
-    "down file is one DROP INDEX IF EXISTS statement", `statements=${downStatements.length}`);
+  const upCreates = upSql.match(/create\s+index\s+if\s+not\s+exists/gi) || [];
+  const downDrops = downSql.match(/drop\s+index\s+if\s+exists/gi) || [];
+  test(upCreates.length === 1, "up file contains exactly one CREATE INDEX IF NOT EXISTS",
+    `creates=${upCreates.length}`);
+  test(downDrops.length === 1, "down file contains exactly one DROP INDEX IF EXISTS",
+    `drops=${downDrops.length}`);
+  test(upSql.lastIndexOf("$guard$;") < upSql.search(/create\s+index\s+if\s+not\s+exists/i) &&
+    upSql.search(/do\s+\$verify\$/i) > upSql.search(/create\s+index\s+if\s+not\s+exists/i),
+    "up file guards before creation and verifies after it");
+  test(downSql.lastIndexOf("$guard$;") < downSql.search(/drop\s+index\s+if\s+exists/i) &&
+    downSql.search(/do\s+\$verify\$/i) > downSql.search(/drop\s+index\s+if\s+exists/i),
+    "down file guards before the drop and verifies after it");
   test(!/concurrently/i.test(upSql) && !/concurrently/i.test(downSql),
     "neither file uses CONCURRENTLY (plain build, transaction-safe)");
+  test(/refusing to drop/i.test(downSql) && /is not the collector index/i.test(upSql),
+    "both files refuse an index of this name that is not the collector index");
   test(!/\\i\b|include/i.test(upSql) && !/\\i\b|include/i.test(downSql),
     "neither file references the other (independently runnable)");
-  test((upSql.match(new RegExp(INDEX, "g")) || []).length === 1 &&
-    (downSql.match(new RegExp(INDEX, "g")) || []).length === 1,
-    "both files name the same single index");
+  const named = new Set([...(`${upSql} ${downSql}`).matchAll(/public\.([a-z0-9_]+_idx)\b/gi)].map((m) => m[1]));
+  test(named.size === 1 && named.has(INDEX) &&
+    upSql.includes(INDEX) && downSql.includes(INDEX),
+    "both files name the same single index and no other", [...named].join(","));
   const upNorm = upSql.replace(/\s+/g, " ").toLowerCase();
   test(upNorm.includes("on public.fixtures (season desc, lid)"),
     "up file declares the key order (season DESC, lid)");
@@ -287,6 +298,53 @@ VACUUM (ANALYZE) public.fixtures;
   test(/using btree \(season desc, lid\)/i.test(defFirst) &&
     /where .*provider = 'af'::text.*inj_h is null.*season is not null/i.test(defFirst),
     "installed definition has (season DESC, lid) and the exact predicate", defFirst);
+
+  // ---- exact ownership and standalone-ness ---------------------------------
+  const idxOwner = one(`SELECT c.relowner::regrole::text FROM pg_class c
+    WHERE c.oid='public.${INDEX}'::regclass;`);
+  const tblOwner = one(`SELECT relowner::regrole::text FROM pg_class
+    WHERE oid='public.fixtures'::regclass;`);
+  results.idxOwner = idxOwner;
+  results.tblOwner = tblOwner;
+  test(idxOwner === tblOwner,
+    "index owner is the table owner (a rebuild cannot change who owns it)",
+    `index=${idxOwner} table=${tblOwner}`);
+  const idxFlags = one(`SELECT i.indisunique,i.indisprimary,
+      (SELECT count(*) FROM pg_constraint k WHERE k.conindid=i.indexrelid)
+    FROM pg_index i WHERE i.indexrelid='public.${INDEX}'::regclass;`).split("\t");
+  results.idxFlags = idxFlags;
+  test(idxFlags[0] === "f" && idxFlags[1] === "f" && idxFlags[2] === "0",
+    "index is standalone: not unique, not a primary key, no constraint depends on it",
+    `unique=${idxFlags[0]} primary=${idxFlags[1]} constraints=${idxFlags[2]}`);
+
+  // ---- same-season tie: the deterministic spelling is free ----------------
+  const detQuery = `SELECT lid,season FROM public.fixtures
+    WHERE provider='af' AND inj_h IS NULL AND season IS NOT NULL
+    ORDER BY season DESC, lid LIMIT 1`;
+  const detPlan = psql(`EXPLAIN (ANALYZE, BUFFERS) ${detQuery};`);
+  results.detPlan = planLineSummary(detPlan);
+  results.detHeapFetches = heapFetches(detPlan);
+  test(usesCandidate(detPlan) && usesIndexOnly(detPlan) && !hasSeqScan(detPlan) && !/\bSort\b/.test(detPlan),
+    "ORDER BY season DESC, lid is served by the index with no sort",
+    planLineSummary(detPlan));
+  test(results.detHeapFetches === 0,
+    "ORDER BY season DESC, lid needs no heap fetch", `heapFetches=${results.detHeapFetches}`);
+  const det1 = one(detQuery);
+  const det2 = one(detQuery);
+  const detSeq = one(`SET enable_indexscan=off; SET enable_indexonlyscan=off;
+SET enable_bitmapscan=off;
+${detQuery};`);
+  results.detRow = det1;
+  test(det1 === det2 && det1 === detSeq,
+    "ORDER BY season DESC, lid returns the same row every time and matches the forced Seq Scan",
+    `index=${det1.replace(/\t/g, "/")} again=${det2.replace(/\t/g, "/")} seq=${detSeq.replace(/\t/g, "/")}`);
+  const tieRows = int(`SELECT count(*) FROM public.fixtures
+    WHERE provider='af' AND inj_h IS NULL AND season IS NOT NULL
+      AND season=(SELECT max(season) FROM public.fixtures
+                   WHERE provider='af' AND inj_h IS NULL AND season IS NOT NULL);`);
+  results.tieRowsAtRun = tieRows;
+  test(tieRows > 1,
+    "ties are exercised here, so the tiebreaker result is meaningful", `rowsAtMaxSeason=${tieRows}`);
 
   psql("VACUUM (ANALYZE) public.fixtures;");
 
@@ -456,6 +514,29 @@ EXECUTE pgq('af');`).split("\n").pop().split("\t");
   results.restoredDefMatches = restoredDef === defFirst;
   test(restored && restoredDef === defFirst,
     "running the up file again restores the identical index (round-trip)");
+
+  // ---- impostor: a look-alike name must be refused, not dropped or accepted --
+  psql(`DROP INDEX public.${INDEX};
+    CREATE INDEX ${INDEX} ON public.fixtures (lid) WHERE provider='af';`);
+  let downRefused = false;
+  let downMessage = "";
+  try { psql(downRaw); } catch (e) { downRefused = true; downMessage = e.message; }
+  results.downRefusedImpostor = downRefused;
+  test(downRefused && indexExists() && /not the collector index/.test(downMessage),
+    "down refuses to drop a same-named index that is not the collector index",
+    downMessage.slice(0, 200));
+  let upRefused = false;
+  let upMessage = "";
+  try { psql(upRaw); } catch (e) { upRefused = true; upMessage = e.message; }
+  results.upRefusedImpostor = upRefused;
+  test(upRefused && /not the collector index/.test(upMessage),
+    "up refuses to proceed over a same-named index that is not the collector index",
+    upMessage.slice(0, 200));
+
+  psql(`DROP INDEX public.${INDEX};`);
+  psql(upRaw);
+  test(indexExists() && indexValid() && indexDef() === defFirst,
+    "removing the impostor lets the real index install and match the original definition");
 }
 
 function cleanup() {

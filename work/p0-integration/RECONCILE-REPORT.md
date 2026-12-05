@@ -123,3 +123,38 @@ two editions with different ids and neither sees a partially-reconciled payload.
 - The payload sizes and CAPACITY bounds in the harness are the substituted bounds, not whatever the
   live deployment currently configures.
 - The 723-row board is a reconstructed incident, not a replay of the production incident data.
+
+## Build 369 acceptance corrections (this revision)
+
+The Director's targeted corrections changed the contract in four ways and this report is now measured
+against the corrected release, not the earlier one.
+
+1. **Legitimate null boards are preserved.** A published `jsonb null` board returns unchanged as
+   `nextBoard` with zeroed counters and `skipped='BOARD-NULL'`; it is not converted into an empty
+   board. A SQL `NULL` board is still refused, because `materialize()` refuses it earlier and no
+   caller may substitute an empty board for a missing one. Checks 21–22.
+2. **Issuance authority is required and validated.** The inventory must declare
+   `authority.format='matchmind-issued-inventory/1'` and a non-empty `role`; every issued entry and
+   every slip leg must be an object with a numeric `fxid`. Missing or malformed inventory raises
+   rather than being read as zero references. Checks 20, 23–26.
+3. **Reference collection is bounded by the board, and still historical.** The integration collects
+   issued rows only for the board's own fxids (`p.fxid=any(fxids)`) and only the window's own slip
+   legs. A retired prediction on a board fxid is still found and blocks publication (check 27);
+   20,000 unrelated issued rows change nothing (check 28); the bounded predicate is asserted
+   structurally (check 29).
+4. **The effective contract is tested, not the bare body.** `LEAN-TIERS-up.sql` and
+   `ODDS-DISPLAY-up.sql` are installed from the repository over the canonical body, then
+   `RECONCILE-up.sql` on top, so the gate is proven against the body production actually runs
+   (check 1). Real concurrency is now exercised: a fixture identity change committed by a second
+   connection while publication runs sees one consistent snapshot before commit (check 32) and is
+   kept and blocked, never silently reassigned, after commit (check 33).
+
+Counters: `summary{boardRows, ok, quarantined, issuedReview, nextBoardRows, blocked, skipped,
+inventory{predictions, predictionsRetired, leans, slips, slipLegs}}`; check 30 asserts they add up to
+the board and to the inventory that was supplied.
+
+Least privilege for the approved retired-prediction read is asserted after the grant (fxid only, no
+table-level `SELECT`, every other column denied, one `SELECT` policy for exactly this role) and again
+after rollback (checks 4–5, 31, 36).
+
+Result: TAP 37/37, exit 0 — `work/p0-integration/evidence/pg-reconcile-integration.canonical.log`.

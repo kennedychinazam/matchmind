@@ -11,33 +11,53 @@
 -- read with pg_get_functiondef() (which yields CREATE OR REPLACE), the verbatim prior projection line is
 -- located exactly once, and the call is inserted immediately before it. That keeps owner, SECURITY
 -- DEFINER, volatility and search_path unchanged and preserves later release edits to the same body
--- (the Lean and odds projections) instead of overwriting them.
+-- (the Lean and odds projections) instead of overwriting them. The effective contract this is tested
+-- against installs PROPOSAL-up.sql, then LEAN-TIERS-up.sql, then ODDS-DISPLAY-up.sql, then this file.
 --
 -- What is preserved, visibly:
+--   * A legitimate null board is preserved. A published board payload of jsonb null (no board yet)
+--     is returned unchanged as nextBoard, with zeroed counters and skipped='BOARD-NULL'. It is not
+--     an error and it is not converted to an empty board, because 'null' and '{"rows":[]}' are
+--     different published states. A SQL NULL board is still refused: materialize() already refuses
+--     that earlier, and no caller may substitute an empty board for a missing one.
 --   * Issued records are kept. reconcile_board() only classifies. A row with an identity mismatch and
 --     any issued reference (predictions, predictions_retired, lean_picks, daily_slips leg) is kept on
 --     the next board and marked ISSUED-NEEDS-REVIEW. No row of any issued table is deleted, edited or
 --     transferred. Only STALE-UNISSUED-QUARANTINE rows leave the returned board.
+--   * Issuance authority is required and validated. The inventory must declare an authority object
+--     (format 'matchmind-issued-inventory/1', non-empty role) and every entry must be an object with
+--     a numeric fxid; every slip leg must be an object with a numeric fxid. A missing or malformed
+--     inventory raises instead of being read as "zero issued references", which is what would let an
+--     issued row be quarantined by accident.
+--   * Reference collection is bounded by the board. The integration collects issued references for
+--     the board's own fxids only, plus the window's own slips, so its cost is bounded by the board
+--     (<=1500 rows) and not by table history. It still checks every historical reference that matters:
+--     retired predictions, leans and slip legs are looked up per board fxid, so a reference issued in
+--     an earlier build is found.
 --   * Strict validation still fails closed. reconcile_or_fail() raises when an issued conflict exists,
 --     so no edition is written. mm_fixture_delivery.payload_valid() remains the final gate unchanged
 --     (the materialize call still executes `if not payload_valid(built) then raise`).
 --   * Authoritative reference checks are against public.fixtures (and the projected card), never against
 --     the board itself for canonical identity.
+--   * Counters stay meaningful and consistent: entries, quarantine, review, diagnostics and
+--     summary{boardRows, ok, quarantined, issuedReview, nextBoardRows, blocked, inventory} are all
+--     computed from the classified rows; nextBoard.n is set to the returned row count, and
+--     payload_valid() also rejects any board whose n differs from its rows length.
 --   * Concurrency safety: the owning materialize() already takes NO advisory lock and NO row lock (its
 --     body contains no pg_advisory*/pg_try_advisory*/FOR UPDATE). This release adds none. The
 --     reconciliation is read-only over immutable reference tables; the board is read once as a single
 --     jsonb value; nextBoard is a local value; editions are immutable inserts that are pruned whole.
 --     Concurrent publishers therefore each write a self-consistent edition and cannot lose a board
---     update, exactly as before.
---   * Board counters stay consistent: nextBoard.n is set to the returned row count, and payload_valid()
---     also rejects any board whose n differs from its rows length.
+--     update, exactly as before. Exercised in work/p0-integration/pg-reconcile-integration.mjs.
 --
 -- One permission is required by the existing contract and added here, narrowly: the materializer role
 -- could already read predictions, lean_picks and daily_slips, but not predictions_retired. Without the
 -- retired inventory a mismatch that is only evidenced by a retired prediction would be quarantined as
 -- stale, which would violate "issued records kept". This file adds SELECT (fxid only) on
 -- public.predictions_retired to mm_display_materializer plus one read policy, and nothing else. It
--- creates no table and runs no destructive statement. RECONCILE-down.sql removes both again.
+-- creates no table and runs no destructive statement. Least privilege is asserted after the grant
+-- (fxid only, no table-level SELECT, every other column still denied) and RECONCILE-down.sql removes
+-- the grant and the policy again, restoring the exact prior privilege state.
 --
 -- Precondition refuses to run if that exact access or a reconciliation call already exists, so a
 -- re-run cannot silently double-apply and the down file restores precisely this file's changes.
@@ -63,6 +83,9 @@ do $$begin
  if has_column_privilege('mm_display_materializer','public.predictions_retired','fxid','SELECT') then
   raise exception 'mm_display_materializer already reads predictions_retired; review before installing';
  end if;
+ if has_table_privilege('mm_display_materializer','public.predictions_retired','SELECT') then
+  raise exception 'mm_display_materializer already has table-level SELECT on predictions_retired; review before installing';
+ end if;
  if exists(select 1 from pg_policies where schemaname='public' and tablename='predictions_retired'
            and policyname='mm_reconcile_retired_read') then
   raise exception 'mm_reconcile_retired_read already exists; review before installing';
@@ -70,9 +93,9 @@ do $$begin
 end$$;
 
 -- ---------------------------------------------------------------------------------------------
--- The classifier. Unchanged from the verified p0 candidate: one classify per board row, exact
--- (0-day) identity tolerance, mandatory issued inventory, invoker rights so a caller without the
--- required SELECT fails closed.
+-- The classifier. Unchanged in intent from the verified p0 candidate: one classify per board row,
+-- exact (0-day) identity tolerance, mandatory and validated issued inventory, invoker rights so a
+-- caller without the required SELECT fails closed.
 -- ---------------------------------------------------------------------------------------------
 create function mm_fixture_delivery.reconcile_board(board jsonb, cards jsonb, issued jsonb)
 returns jsonb language plpgsql stable security invoker set search_path=pg_catalog as $reconcile$
@@ -119,21 +142,90 @@ declare
   next_board jsonb;
   blocked text;
   fixture_json jsonb;
+  inv jsonb;
+  ent jsonb;
+  n_inv_pred integer;
+  n_inv_retired integer;
+  n_inv_leans integer;
+  n_inv_slips integer;
+  n_inv_legs integer;
+  authority_role text;
 begin
-  if board is null or jsonb_typeof(board) <> 'object' or jsonb_typeof(board -> 'rows') <> 'array' then
+  -- A published jsonb null board is a legitimate state ("no board yet"). Preserve it exactly.
+  if board is not null and jsonb_typeof(board) = 'null' then
+    return jsonb_build_object(
+      'protocol', 'matchmind-fixture-reconciliation/1',
+      'dateToleranceDays', 0,
+      'entries', '[]'::jsonb,
+      'quarantine', '[]'::jsonb,
+      'review', '[]'::jsonb,
+      'nextBoard', 'null'::jsonb,
+      'diagnostics', '[]'::jsonb,
+      'summary', jsonb_build_object(
+        'boardRows', 0, 'ok', 0, 'quarantined', 0, 'issuedReview', 0,
+        'nextBoardRows', 0, 'blocked', null, 'skipped', 'BOARD-NULL',
+        'inventory', jsonb_build_object('predictions', 0, 'predictionsRetired', 0,
+          'leans', 0, 'slips', 0, 'slipLegs', 0)));
+  end if;
+  if board is null then
+    raise exception 'reconcile_board refuses a SQL NULL board; a missing board is not an empty board' using errcode = '22023';
+  end if;
+  if jsonb_typeof(board) <> 'object' or jsonb_typeof(board -> 'rows') <> 'array' then
     raise exception 'reconcile_board requires a board object with a rows array' using errcode = '22023';
   end if;
   if cards is null or jsonb_typeof(cards) <> 'array' then
     raise exception 'reconcile_board requires a cards array' using errcode = '22023';
   end if;
-  -- Unavailable inventory must never be read as zero references.
-  if issued is null or jsonb_typeof(issued) <> 'object'
-     or jsonb_typeof(issued -> 'predictions') <> 'array'
-     or jsonb_typeof(issued -> 'predictionsRetired') <> 'array'
-     or jsonb_typeof(issued -> 'leans') <> 'array'
-     or jsonb_typeof(issued -> 'slips') <> 'array' then
-    raise exception 'Issued inventory unavailable: reconciliation refuses to assume zero references' using errcode = '22023';
+
+  -- Issuance authority. An absent, undeclared or malformed inventory must never be read as zero
+  -- references; that is the only way an issued row could be silently reassigned or quarantined.
+  if issued is null or jsonb_typeof(issued) <> 'object' then
+    raise exception 'Issuance authority missing: reconciliation refuses to assume zero references' using errcode = '22023';
   end if;
+  if jsonb_typeof(issued -> 'authority') is distinct from 'object' then
+    raise exception 'Issuance authority missing or malformed: no authority object' using errcode = '22023';
+  end if;
+  if coalesce(issued -> 'authority' ->> 'format', '') <> 'matchmind-issued-inventory/1' then
+    raise exception 'Issuance authority malformed: unexpected inventory format %',
+      coalesce(issued -> 'authority' ->> 'format', '(none)') using errcode = '22023';
+  end if;
+  authority_role := coalesce(issued -> 'authority' ->> 'role', '');
+  if btrim(authority_role) = '' then
+    raise exception 'Issuance authority malformed: empty role' using errcode = '22023';
+  end if;
+  if jsonb_typeof(issued -> 'predictions') is distinct from 'array'
+     or jsonb_typeof(issued -> 'predictionsRetired') is distinct from 'array'
+     or jsonb_typeof(issued -> 'leans') is distinct from 'array'
+     or jsonb_typeof(issued -> 'slips') is distinct from 'array' then
+    raise exception 'Issuance authority unavailable: reconciliation refuses to assume zero references' using errcode = '22023';
+  end if;
+  for ent in select value from jsonb_array_elements(issued -> 'predictions')
+          union all select value from jsonb_array_elements(issued -> 'predictionsRetired')
+          union all select value from jsonb_array_elements(issued -> 'leans') loop
+    if jsonb_typeof(ent) <> 'object' or coalesce(ent ->> 'fxid', '') !~ '^[0-9]+$' then
+      raise exception 'Issuance authority malformed: issued entry without a numeric fxid' using errcode = '22023';
+    end if;
+  end loop;
+  for r in select value as slip from jsonb_array_elements(issued -> 'slips') loop
+    if jsonb_typeof(r.slip) <> 'object' then
+      raise exception 'Issuance authority malformed: slip is not an object' using errcode = '22023';
+    end if;
+    if jsonb_typeof(r.slip -> 'legs') is not null and jsonb_typeof(r.slip -> 'legs') <> 'array' then
+      raise exception 'Issuance authority malformed: slip legs is not an array' using errcode = '22023';
+    end if;
+    for ent in select value from jsonb_array_elements(coalesce(r.slip -> 'legs', '[]'::jsonb)) loop
+      if jsonb_typeof(ent) <> 'object' or coalesce(ent ->> 'fxid', '') !~ '^[0-9]+$' then
+        raise exception 'Issuance authority malformed: slip leg without a numeric fxid' using errcode = '22023';
+      end if;
+    end loop;
+  end loop;
+
+  n_inv_pred := jsonb_array_length(issued -> 'predictions');
+  n_inv_retired := jsonb_array_length(issued -> 'predictionsRetired');
+  n_inv_leans := jsonb_array_length(issued -> 'leans');
+  n_inv_slips := jsonb_array_length(issued -> 'slips');
+  select coalesce(sum(jsonb_array_length(coalesce(s.value -> 'legs', '[]'::jsonb))), 0)
+    into n_inv_legs from jsonb_array_elements(issued -> 'slips') s(value);
 
   board_rows := jsonb_array_length(board -> 'rows');
 
@@ -317,6 +409,7 @@ begin
   return jsonb_build_object(
     'protocol', 'matchmind-fixture-reconciliation/1',
     'dateToleranceDays', 0,
+    'authority', jsonb_build_object('format', 'matchmind-issued-inventory/1', 'role', authority_role),
     'entries', entries,
     'quarantine', quarantine,
     'review', review,
@@ -328,7 +421,14 @@ begin
       'quarantined', n_quarantine,
       'issuedReview', n_review,
       'nextBoardRows', jsonb_array_length(next_rows),
-      'blocked', blocked));
+      'blocked', blocked,
+      'skipped', null,
+      'inventory', jsonb_build_object(
+        'predictions', n_inv_pred,
+        'predictionsRetired', n_inv_retired,
+        'leans', n_inv_leans,
+        'slips', n_inv_slips,
+        'slipLegs', n_inv_legs)));
 end $reconcile$;
 
 revoke all on function mm_fixture_delivery.reconcile_board(jsonb, jsonb, jsonb) from public;
@@ -336,7 +436,7 @@ grant execute on function mm_fixture_delivery.reconcile_board(jsonb, jsonb, json
 
 -- Fail-closed gate for the materializer. Returns the pruned board result when clear, raises with
 -- the ISSUED-NEEDS-REVIEW diagnostics when an issued conflict exists. It never suppresses the
--- conflict to obtain a green presentation.
+-- conflict to obtain a green presentation, and it never turns a missing inventory into a green one.
 create function mm_fixture_delivery.reconcile_or_fail(board jsonb, cards jsonb, issued jsonb)
 returns jsonb language plpgsql stable security invoker set search_path=pg_catalog as $gate$
 declare res jsonb; diag_text text;
@@ -359,20 +459,59 @@ grant select(fxid) on public.predictions_retired to mm_display_materializer;
 create policy mm_reconcile_retired_read on public.predictions_retired
  for select to mm_display_materializer using (true);
 
+-- Least privilege, asserted rather than assumed: one column, no table-level SELECT, every other
+-- column still denied, one SELECT-only policy for exactly this role.
+do $lp$
+declare c record;
+begin
+  if not has_column_privilege('mm_display_materializer','public.predictions_retired','fxid','SELECT') then
+    raise exception 'predictions_retired fxid read was not granted';
+  end if;
+  if has_table_privilege('mm_display_materializer','public.predictions_retired','SELECT') then
+    raise exception 'predictions_retired read is wider than one column';
+  end if;
+  for c in select a.attname from pg_attribute a
+            where a.attrelid = 'public.predictions_retired'::regclass
+              and a.attnum > 0 and not a.attisdropped and a.attname <> 'fxid' loop
+    if has_column_privilege('mm_display_materializer','public.predictions_retired',c.attname,'SELECT') then
+      raise exception 'predictions_retired column % is readable but must not be', c.attname;
+    end if;
+  end loop;
+  if not exists(select 1 from pg_policies
+                 where schemaname='public' and tablename='predictions_retired'
+                   and policyname='mm_reconcile_retired_read' and cmd='SELECT'
+                   and roles = array['mm_display_materializer']::name[]) then
+    raise exception 'mm_reconcile_retired_read is not one SELECT policy for mm_display_materializer';
+  end if;
+end $lp$;
+
 -- ---------------------------------------------------------------------------------------------
 -- Insert the gate into mm_fixture_delivery.materialize() by one exact-once replacement of the
 -- verbatim prior projection line (copied from backend/fixture-delivery/PROPOSAL-up.sql). The call
 -- runs after the card projection, the prediction inventory check and the 1500-card bound, and before
 -- the shared records are read and the edition is assembled, so the pruned board is what payload_valid
--- sees and what the edition stores.
+-- sees and what the edition stores. The Lean and odds releases edit the edition-assembly line and the
+-- payload schema, not this anchor, so their projections are preserved in place.
+--
+-- Reference collection is bounded by this board: issued rows are read only for the board's own fxids,
+-- and slip legs are read only from the window's own slips. Every historical reference that could make
+-- a board row "issued" is still found, because the lookup is by fxid across the whole table,
+-- including predictions_retired.
 -- ---------------------------------------------------------------------------------------------
 do $do$
 declare def text; cnt int;
  anchor constant text=$a$select jsonb_build_object('key',key,'payload',payload,'build',build,'computed_at',computed_at) into rec_engine from public.shared_records where key='engine';$a$;
  inserted constant text=$i$
- declare issued jsonb;reconciled jsonb;
+ declare issued jsonb;fxids bigint[];reconciled jsonb;
  begin
-  select jsonb_build_object('predictions',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions p),'[]'::jsonb),'predictionsRetired',coalesce((select jsonb_agg(jsonb_build_object('fxid',r.fxid)) from public.predictions_retired r),'[]'::jsonb),'leans',coalesce((select jsonb_agg(jsonb_build_object('fxid',l.fxid)) from public.lean_picks l),'[]'::jsonb),'slips',slips) into issued;
+  select coalesce(array_agg(distinct (br->>'f')::bigint),'{}'::bigint[]) into fxids
+    from jsonb_array_elements(case when jsonb_typeof(b)='object' then coalesce(b->'rows','[]'::jsonb) else '[]'::jsonb end) br;
+  select jsonb_build_object(
+   'authority',jsonb_build_object('format','matchmind-issued-inventory/1','role','mm_display_materializer'),
+   'predictions',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions p where p.fxid=any(fxids)),'[]'::jsonb),
+   'predictionsRetired',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions_retired p where p.fxid=any(fxids)),'[]'::jsonb),
+   'leans',coalesce((select jsonb_agg(jsonb_build_object('fxid',l.fxid)) from public.lean_picks l where l.fxid=any(fxids)),'[]'::jsonb),
+   'slips',coalesce((select jsonb_agg(jsonb_build_object('legs',s.value->'legs')) from jsonb_array_elements(case when jsonb_typeof(slips)='array' then slips else '[]'::jsonb end) s(value) where exists(select 1 from jsonb_array_elements(coalesce(s.value->'legs','[]'::jsonb)) leg where coalesce(leg->>'fxid','') ~ '^[0-9]+$' and (leg->>'fxid')::bigint=any(fxids))),'[]'::jsonb)) into issued;
   reconciled=mm_fixture_delivery.reconcile_or_fail(b,cards,issued);
   b=reconciled->'nextBoard';
  end;
