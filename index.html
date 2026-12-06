@@ -11711,20 +11711,56 @@ function renderTipListForward(market, box){
     renderTipListFrozen(market, legs, box, "Robot's board · " + legs.length);   // build 368 - one short line
     return;
   }
-  /* BUILD 368 - the Goals and BTTS forward lists apply the same per-market bar as Today, on every fixture in
-     the window, not only the ones the board passed for a winner call. Only the qualifying side is shown. */
+  /* ══ BUILD 370 - THE FORWARD GOALS AND BTTS LISTS PRICED DATA THE PUBLIC READER NEVER HOLDS ══════════
+     Build 368 pointed these two lists at `tipRankedRows`, which prices through `fxPredict`. That needs the
+     competition's own results in memory: `fxPredict` returns null unless `L.matches.length >= 15`. A public
+     reader never has them - `loadFixturePresentation` builds every league with `matches: []`, and a
+     `_presentation` league is never given any. So on the public app this loop priced nothing, ever, and
+     the list said "Listed on the day they are issued." - blaming the issue day for a computation that
+     could not run at all. Build 345's note above says the forward look is the robot's board, and Ken's
+     ruling at `BOARD_WINNER_TAB_MARKETS` keeps O/U 2.5 and BTTS forward as information only. This honours
+     that ruling on the board's OWN published inputs, which is the same restored path the match page uses.
+
+     WHAT IS READ, AND WHAT IS NOT. The board row already carries the model's expected goals for that
+     fixture (`xh`/`xa`, published by the publisher inside the delivered board). Those go through the
+     SAME unchanged `footballEngine.marketsFor` the match page reaches, by `publishedGrid`, damped by
+     the SAME published per-competition counts (`publishedCompetition(...).rates`), then through the
+     SAME per-market bar as Today (`tipMarketPick`). Nothing is computed from results this device does
+     not hold, and no expected goal is invented: a fixture whose board row carries no usable expected
+     goals contributes no row at all, and the reason the list is empty is then said, not implied. */
+  const windowRows = collectUpcoming(tipState.days).filter(x => !kickoffPassed(x.f));
   const info = [];
-  for(const x of tipRankedRows(market, tipState.days)) info.push({ L: x.L, f: x.f, sel: x.sel, prob: x.prob });
-  if(!info.length){ box.innerHTML = '<div class="subnote">Listed on the day they are issued.</div>'; return; }
+  let withXg = 0, withRates = 0;
+  for(const x of windowRows){
+    const r = boardRowFor(x.f.fxid);
+    if(!(r && typeof r.xh === 'number' && typeof r.xa === 'number' && r.xh > 0 && r.xa > 0)) continue; // no published expected goals: no row, never a stand-in
+    withXg++;
+    const M = publishedGrid(r.xh, r.xa, x.L, publishedCompetition(x.L.id));
+    if(!M || !M.ratesKnown) continue; // this competition's counts are not published either
+    withRates++;
+    if(!tipMarketFixtureOk(x.L, x.f, M)) continue;
+    const tp = tipMarketPick(market, M); if(!tp) continue;
+    info.push({ L: x.L, f: x.f, sel: tp.sel, prob: tp.prob });
+  }
+  info.sort((a, b) => b.prob - a.prob);
+  if(!info.length){
+    box.innerHTML = '<div class="subnote">' + (!windowRows.length ? TIP_FORWARD_NO_FIXTURES
+      : !withXg ? TIP_FORWARD_NO_XG : !withRates ? TIP_FORWARD_NO_RATES : TIP_FORWARD_NO_BAR) + '</div>';
+    return;
+  }
   const refs = [];
+  /* An information-only row, NOT an issued pick: the selection is muted (never the gold <b> a real
+  pick wears), the right side carries no `predchip` and no odds, and the row is tagged `data-tip-info`
+  so a reader and a test can tell it apart from a graded tip. The percentage is the engine's own, from
+  `tipMarketPick`; nothing here is a price a reader could stake on. */
   box.innerHTML = info.map(x => { const i = refs.length; refs.push(x);
-    return '<div class="fxrow favrow" data-i="' + i + '"><span class="fxtime">' + escapeHtml(String(x.f.date || '').slice(5).replace('-','/'))
+    return '<div class="fxrow favrow" data-tip-info="1" data-i="' + i + '"><span class="fxtime">' + escapeHtml(String(x.f.date || '').slice(5).replace('-','/'))
       + '<br>' + escapeHtml(String(localHM(x.f.date, x.f.time || ''))) + '</span>'
       + '<span class="fxteams"><span class="tline">' + crest(x.f.home) + escapeHtml(String(x.f.home)) + '</span>'
       + '<span class="tline">' + crest(x.f.away) + escapeHtml(String(x.f.away)) + '</span>'
       + '<span class="lname muted">' + escapeHtml(x.sel) + ' ' + (100 * x.prob).toFixed(0) + '%</span></span>'
       + '<span class="favright"><span class="muted" style="font-size:.7rem">info</span></span></div>'; }).join('')
-    + '<div class="subnote">' + info.length + ' fixtures</div>';
+    + '<div class="subnote">' + escapeHtml(TIP_INFO_NOTE) + ' · ' + info.length + ' fixtures</div>';
   box.querySelectorAll('.fxrow.favrow').forEach(row => row.addEventListener('click', () => {
     const r = refs[+row.dataset.i]; if(r) openFixture(r.L.id, r.f); }));
 }
@@ -22683,6 +22719,12 @@ const TIP_INFO_TABS = ['ou', 'btts'];
 const TIP_INFO_NOTE = 'Not issued yet. Same bar as Today.';   // build 368
 const BOARD_FORWARD_EMPTY = 'The robot has not passed any fixture in this window yet. Picks appear up to 7 days ahead, once the engine clears the bar.';
 const BOARD_UNREAD_TEXT = "The robot's board could not be read, so no picks are shown here. They return when it loads.";
+/* BUILD 370 - four different empties on the forward Goals and BTTS lists, each naming its own cause.
+   They replaced one sentence that named none of them. Every sentence is eight words or fewer. */
+const TIP_FORWARD_NO_FIXTURES = 'No fixtures in this window.';
+const TIP_FORWARD_NO_XG = 'Expected goals are not published yet.';
+const TIP_FORWARD_NO_RATES = 'Competition counts are not published yet.';
+const TIP_FORWARD_NO_BAR = 'No read clears the bar yet.';
 function boardReady(){
   return _boardRecord.state === 'loaded' && !!_boardRecord.payload && _boardRecord.payload.v === 1;
 }
