@@ -938,23 +938,23 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
       <h2>📘 About &amp; legal</h2>
       <div class="setrow">
         <div class="setleft"><span class="setico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg></span><div><div class="sl">Terms of Use</div><div class="sd">What this app is, and what it is not</div></div></div>
-        <button class="btn" id="legalTerms">Read</button>
+        <button class="btn" id="legalTerms" aria-label="Read Terms of Use">Read</button>
       </div>
       <div class="setrow">
         <div class="setleft"><span class="setico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6z"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg></span><div><div class="sl">Privacy</div><div class="sd">What is held, for how long, and how to delete it</div></div></div>
-        <button class="btn" id="legalPrivacy">Read</button>
+        <button class="btn" id="legalPrivacy" aria-label="Read Privacy">Read</button>
       </div>
       <div class="setrow">
         <div class="setleft"><span class="setico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 5-3.4 8.1-7 9-3.6-.9-7-4-7-9V6z"/><path d="M12 8.5v4M12 15.6v.1"/></svg></span><div><div class="sl">Responsible play</div><div class="sd">18+, and how often the predictions are wrong</div></div></div>
-        <button class="btn" id="legalPlay">Read</button>
+        <button class="btn" id="legalPlay" aria-label="Read Responsible play">Read</button>
       </div>
       <div class="setrow">
         <div class="setleft"><span class="setico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9"/><path d="M10 18V5"/><path d="M16 18v-6"/><path d="M21 18H3"/></svg></span><div><div class="sl">How it works</div><div class="sd">Where the numbers come from and what the record counts</div></div></div>
-        <button class="btn" id="legalHow">Read</button>
+        <button class="btn" id="legalHow" aria-label="Read How it works">Read</button>
       </div>
       <div class="setrow">
         <div class="setleft"><span class="setico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg></span><div><div class="sl">Contact</div><div class="sd">How to reach a human</div></div></div>
-        <button class="btn" id="legalContact">Read</button>
+        <button class="btn" id="legalContact" aria-label="Read Contact">Read</button>
       </div>
       <div class="subnote" id="legalDraftNote"></div>
     </div>
@@ -11199,7 +11199,7 @@ function renderBanker(){
 }
 
 function renderTipTabs(){ const box=$('tipTabs'); if(!box) return;
-  box.innerHTML=TIP_TABS().map(([v,l])=>`<button class="htab${tipState.tab===v?' active':''}" data-tt="${v}">${l}</button>`).join('');
+  box.innerHTML=TIP_TABS().map(([v,l])=>`<button class="htab${tipState.tab===v?' active':''}" data-tt="${v}" aria-pressed="${tipState.tab===v}">${l}</button>`).join('');
   box.querySelectorAll('.htab').forEach(b=>b.addEventListener('click',()=>{ tipState.tab=b.dataset.tt; renderTips(); })); }
 /* BUILD 369 (MM17) - ONE FUNCTION DECIDES THE EMPTY SENTENCE. A window holding fixtures that none of
    them cleared is a RANKING RESULT; a window holding no fixtures at all is a missing slate. The single
