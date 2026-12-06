@@ -58,7 +58,7 @@ const LEAN_UP_PATH = path.join(REPO, 'release', 'lean-tiers', 'LEAN-TIERS-up.sql
 const ODDS_UP_PATH = path.join(REPO, 'release', 'odds-display', 'ODDS-DISPLAY-up.sql');
 const LOCK_ROOTS = [REPO, ...(CANONICAL && CANONICAL !== REPO ? [CANONICAL] : [])];
 const DEADLINE_MS = 300000;
-const EXPECTED_CHECKS = 45;
+const EXPECTED_CHECKS = 47;
 const STARTED = Date.now();
 const remaining = () => DEADLINE_MS - (Date.now() - STARTED);
 
@@ -637,6 +637,37 @@ do $a$declare caught boolean:=false; msg text; n int; def text; begin
 end$a$;
 delete from public.daily_slips where step='synthetic' and odds=4.4;
 delete from public.fixtures where fxid=2000723;
+
+-- (4) Hardening of the same collection, from the Workstream C review. Widening the lookup from the
+-- seven-day window to every day widened two hazards that the window used to contain:
+--   * jsonb_array_elements() on a legs column that is not an array raises, and before the guard any
+--     malformed historical row would abort materialize() outright rather than being skipped;
+--   * the fxid predicate '^[0-9]+$' admits a digit string longer than bigint, so the cast could
+--     raise 22P02 value-out-of-range on a row that names no fixture at all.
+-- Both are now guarded: legs must be a jsonb array, legs must be objects, and fxid must be at most
+-- 18 digits. A leg that fails those guards names no fixture, so skipping it cannot invent a
+-- reference. These checks assert materialize() survives both shapes and that nothing was altered.
+insert into public.daily_slips values
+(to_char(current_date-9,'YYYY-MM-DD'),'Standard',4.5,368,'synthetic','{"not":"an array"}'::jsonb);
+insert into public.daily_slips values
+(to_char(current_date-11,'YYYY-MM-DD'),'Standard',4.6,368,'synthetic',jsonb_build_array(
+jsonb_build_object('fxid','99999999999999999999999995','d',to_char(current_date-11,'YYYY-MM-DD'),
+'t','19:45','h','Overflow Home','a','Overflow Away','lid',42,'code','1','p',0.5,
+'market','match_result','tab','test','rank',1,'sel','synthetic')));
+do $a$declare ok boolean:=false; msg text; caught boolean:=false; n int; wide int; begin
+ select count(*) into n from public.daily_slips;
+ begin perform mm_fixture_delivery.materialize(); ok:=true;
+ exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('a non-array legs column and an over-wide fxid do not abort materialize()',
+ ok and not caught and (select count(*)=n from public.daily_slips));
+ select count(*) into wide from public.daily_slips
+ where step='synthetic' and odds in (4.5,4.6)
+ and position('99999999999999999999999995' in coalesce(legs::text,''))>0;
+ perform mm_test.check('the over-wide fxid row is preserved and never cast to bigint',
+ wide=1 and (select count(*)=2 from public.daily_slips where step='synthetic' and odds in (4.5,4.6)));
+ update public.shared_records set payload=(select payload from mm_test.orig_board) where key='board';
+end$a$;
+delete from public.daily_slips where step='synthetic' and odds in (4.5,4.6);
 `;
 
 const downAssertionsSql = String.raw`

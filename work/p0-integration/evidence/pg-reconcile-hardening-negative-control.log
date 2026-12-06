@@ -1,0 +1,140 @@
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+INSERT 0 1
+DO
+DELETE 1
+INSERT 0 20000
+DO
+DELETE 20000
+DO
+DO
+REVOKE
+DO
+GRANT
+INSERT 0 1
+INSERT 0 1
+DO
+DELETE 1
+DELETE 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+DO
+DELETE 1
+DELETE 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+DO
+DELETE 1
+DELETE 1
+INSERT 0 1
+INSERT 0 1
+
+psql:<stdin>:10: NOTICE:  ok 2 - RECONCILE-up.sql integrated the gate into materialize()
+psql:<stdin>:22: NOTICE:  ok 3 - reconcile functions are executable by the materializer, not PUBLIC
+psql:<stdin>:34: NOTICE:  ok 4 - the retired read is least privilege: fxid only, no table-level SELECT
+psql:<stdin>:39: NOTICE:  ok 5 - the retired read policy is one SELECT policy for the materializer
+psql:<stdin>:42: NOTICE:  ok 6 - materialize() publishes the incident board without raising
+psql:<stdin>:45: NOTICE:  ok 7 - materialize wrote exactly one edition
+psql:<stdin>:50: NOTICE:  ok 8 - edition board holds 721 rows and n=721
+psql:<stdin>:55: NOTICE:  ok 9 - the two stale fxids are absent from the edition board
+psql:<stdin>:58: NOTICE:  ok 10 - the published edition passes payload_valid()
+psql:<stdin>:65: NOTICE:  ok 11 - issued tables and the stored board are unchanged
+psql:<stdin>:76: NOTICE:  ok 12 - classifier summary is 721 OK / 2 quarantine / 0 issued-review
+psql:<stdin>:87: NOTICE:  ok 13 - diagnostics name both stale fxids with zero issued references
+psql:<stdin>:97: NOTICE:  ok 14 - reconciling the pruned board again quarantines nothing
+psql:<stdin>:122: NOTICE:  ok 15 - issued identity mismatch is ISSUED-NEEDS-REVIEW: kept and blocked
+psql:<stdin>:122: NOTICE:  ok 16 - issued conflict diagnostic names refs and the review action
+psql:<stdin>:122: NOTICE:  ok 17 - the kept issued presentation still fails payload_valid()
+psql:<stdin>:135: NOTICE:  ok 18 - materialize() rejects the issued conflict and writes no edition
+psql:<stdin>:135: NOTICE:  ok 19 - conflict run left the issued tables unchanged
+psql:<stdin>:143: NOTICE:  ok 20 - absent issued inventory fails closed (raises)
+psql:<stdin>:154: NOTICE:  ok 21 - a legitimate null board is preserved, not emptied or refused
+psql:<stdin>:161: NOTICE:  ok 22 - a SQL NULL board is refused, never substituted with an empty board
+psql:<stdin>:170: NOTICE:  ok 23 - a missing issuance authority is rejected, not read as zero references
+psql:<stdin>:179: NOTICE:  ok 24 - an authority without a role is rejected
+psql:<stdin>:188: NOTICE:  ok 25 - a malformed issued entry is rejected
+psql:<stdin>:197: NOTICE:  ok 26 - a malformed slip leg is rejected
+psql:<stdin>:208: NOTICE:  ok 27 - bounded collection still finds a retired reference to a board fixture
+psql:<stdin>:220: NOTICE:  ok 28 - 20,000 unrelated issued rows do not change the reconciled edition
+psql:<stdin>:226: NOTICE:  ok 29 - the integration collects references with a bounded fxid predicate
+psql:<stdin>:237: NOTICE:  ok 30 - counters stay meaningful and add up to the board
+psql:<stdin>:246: NOTICE:  ok 31 - materialize() fails closed when the retired inventory is unreadable
+psql:<stdin>:288: NOTICE:  ok 32 - a slip-leg reference alone prevents quarantine of an issued mismatch
+psql:<stdin>:288: NOTICE:  ok 33 - a slip-leg-only issued mismatch is blocked by reconcile_or_fail
+psql:<stdin>:340: NOTICE:  ok 34 - a slip older than the seven-day window is invisible to the integration: the issued row is quarantined
+psql:<stdin>:340: NOTICE:  ok 35 - the same row is protected when the inventory is the whole slip table, so the window is the cause
+psql:<stdin>:377: NOTICE:  ok 36 - an eight-day-old slip reference reaches the integrated materialize()
+psql:<stdin>:377: NOTICE:  ok 37 - the issued slip collection reads daily_slips, not the presentation window
+psql:<stdin>:409: ERROR:  FAILED: a non-array legs column and an over-wide fxid do not abort materialize()
+CONTEXT:  PL/pgSQL function mm_test."check"(text,boolean) line 3 at RAISE
+SQL statement "SELECT mm_test.check('a non-array legs column and an over-wide fxid do not abort materialize()',
+ ok and not caught and (select count(*)=n from public.daily_slips))"
+PL/pgSQL function inline_code_block line 5 at PERFORM
+
+FAIL: integrated assertions failed
+
+TAP version 13
+ok 1 - the effective contract carries the Lean and odds projections
+ok 2 - RECONCILE-up.sql integrated the gate into materialize()
+ok 3 - reconcile functions are executable by the materializer, not PUBLIC
+ok 4 - the retired read is least privilege: fxid only, no table-level SELECT
+ok 5 - the retired read policy is one SELECT policy for the materializer
+ok 6 - materialize() publishes the incident board without raising
+ok 7 - materialize wrote exactly one edition
+ok 8 - edition board holds 721 rows and n=721
+ok 9 - the two stale fxids are absent from the edition board
+ok 10 - the published edition passes payload_valid()
+ok 11 - issued tables and the stored board are unchanged
+ok 12 - classifier summary is 721 OK / 2 quarantine / 0 issued-review
+ok 13 - diagnostics name both stale fxids with zero issued references
+ok 14 - reconciling the pruned board again quarantines nothing
+ok 15 - issued identity mismatch is ISSUED-NEEDS-REVIEW: kept and blocked
+ok 16 - issued conflict diagnostic names refs and the review action
+ok 17 - the kept issued presentation still fails payload_valid()
+ok 18 - materialize() rejects the issued conflict and writes no edition
+ok 19 - conflict run left the issued tables unchanged
+ok 20 - absent issued inventory fails closed (raises)
+ok 21 - a legitimate null board is preserved, not emptied or refused
+ok 22 - a SQL NULL board is refused, never substituted with an empty board
+ok 23 - a missing issuance authority is rejected, not read as zero references
+ok 24 - an authority without a role is rejected
+ok 25 - a malformed issued entry is rejected
+ok 26 - a malformed slip leg is rejected
+ok 27 - bounded collection still finds a retired reference to a board fixture
+ok 28 - 20,000 unrelated issued rows do not change the reconciled edition
+ok 29 - the integration collects references with a bounded fxid predicate
+ok 30 - counters stay meaningful and add up to the board
+ok 31 - materialize() fails closed when the retired inventory is unreadable
+ok 32 - a slip-leg reference alone prevents quarantine of an issued mismatch
+ok 33 - a slip-leg-only issued mismatch is blocked by reconcile_or_fail
+ok 34 - a slip older than the seven-day window is invisible to the integration: the issued row is quarantined
+ok 35 - the same row is protected when the inventory is the whole slip table, so the window is the cause
+ok 36 - an eight-day-old slip reference reaches the integrated materialize()
+ok 37 - the issued slip collection reads daily_slips, not the presentation window
+not ok 38 - integrated assertions failed
+1..38
+# pass 37
+# fail 1
+# duration_ms 54075
