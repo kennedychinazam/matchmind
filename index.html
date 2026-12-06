@@ -3951,6 +3951,26 @@ async function renderMatchContext(L,f,s){
   $('verdictBox').textContent+=`  (${e.message} Showing the built-in analysis. The predictions above are unaffected.)`;
  }finally{if(gen===_analysisGeneration)$('aiStatus').classList.add('hidden');}
 }
+/* A throw after the context read would otherwise leave every unfilled panel sitting on its own
+ "Loading…" placeholder forever: nothing resolves it, nothing explains it, and the reader has no
+ way back. Nothing catches this either, so it would surface as an unhandled rejection instead.
+ Each panel still showing its placeholder is rewritten with the wording the failed context read
+ uses, so the detail always lands somewhere honest. Panels already filled are left untouched,
+ and a detail that finished after the reader moved on to another match is not repaired. */
+function matchDetailStranded(gen){
+ if(gen!==_analysisGeneration)return false;
+ const note=t=>'<div class="subnote published-note">'+escapeHtml(t)+'</div>';
+ const stranded=[['goalsRows','Goals markets'],['htftBox','Half-time / full-time'],
+ ['scorerRows','Likely scorers'],['formBox','Recent form'],['h2hBox','Head-to-head'],
+ ['standingsBox','League table']];
+ for(const [id,label] of stranded){const el=$(id);
+ if(!el||!/^\s*Loading/.test(el.textContent||''))continue;
+ el.innerHTML=note(label+' unavailable right now. Reopen the match to try again.');}
+ const text=$('analysisText');
+ if(text&&/^\s*Loading the written analysis/.test(text.textContent||''))
+ text.textContent='The written analysis is unavailable right now. Reopen the match to try again.';
+ return true;
+}
 function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
  const a=f._displayCard&&f._displayCard.analysis||{},same=kind==='prediction';
  const fixturePrediction=same?p:f._displayCard&&f._displayCard.prediction;
@@ -4000,7 +4020,8 @@ function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
  $('analysisText').classList.toggle('published-writeup',!!(a.writeup&&a.writeup.text));
  $('verdictBox').textContent=publishedLocalVerdict(_mps);$('verdictBox').removeAttribute('title');$('verdictBox').removeAttribute('aria-label');
  if(a.writeup&&a.writeup.source_at){$('verdictBox').textContent='Published '+a.writeup.source_at.slice(0,10)+' · '+publishedLocalVerdict(_mps);$('verdictBox').title='Source: '+a.writeup.source;$('verdictBox').setAttribute('aria-label','Published '+a.writeup.source_at+' · Source '+a.writeup.source+' · '+publishedLocalVerdict(_mps));}
- _matchContextPending=f&&Number.isSafeInteger(f.fxid)&&f.fxid>0?renderMatchContext(L,f,S):null;
+ const detailGen=_analysisGeneration; // captured now, so a late failure cannot repair a later match
+_matchContextPending=f&&Number.isSafeInteger(f.fxid)&&f.fxid>0?renderMatchContext(L,f,S).catch(()=>matchDetailStranded(detailGen)):null;
  renderMatchOdds(f);
    { const heroReason=p&&p.withheld_at?('This published pick is no longer backed.'+(_mps.reason||why?' '+(_mps.reason||why):'')):(_mps===_hps?why:kind==='prediction'?_mps.reason:'');
     if(kind==='prediction'&&!_mps.issued&&!_mps.exceptional&&!_mps.expired){
