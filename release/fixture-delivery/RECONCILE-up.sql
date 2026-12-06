@@ -523,7 +523,7 @@ declare def text; cnt int;
    'predictions',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions p where p.fxid=any(fxids)),'[]'::jsonb),
    'predictionsRetired',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions_retired p where p.fxid=any(fxids)),'[]'::jsonb),
    'leans',coalesce((select jsonb_agg(jsonb_build_object('fxid',l.fxid)) from public.lean_picks l where l.fxid=any(fxids)),'[]'::jsonb),
-   'slips',coalesce((select jsonb_agg(jsonb_build_object('legs',s.legs) order by s.c) from (select d.ctid as c,jsonb_agg(m.leg order by m.ord) as legs from public.daily_slips d cross join lateral jsonb_array_elements(coalesce(d.legs,'[]'::jsonb)) with ordinality as m(leg,ord) where coalesce(m.leg->>'fxid','') ~ '^[0-9]+$' and (m.leg->>'fxid')::bigint=any(fxids) group by d.ctid) s),'[]'::jsonb)) into issued;
+   'slips',coalesce((select jsonb_agg(jsonb_build_object('legs',s.legs) order by s.c) from (select d.ctid as c,jsonb_agg(m.leg order by m.ord) as legs from public.daily_slips d cross join lateral jsonb_array_elements(case when jsonb_typeof(d.legs)='array' then d.legs else '[]'::jsonb end) with ordinality as m(leg,ord) where jsonb_typeof(m.leg)='object' and m.leg->>'fxid' ~ '^[0-9]{1,18}$' and (m.leg->>'fxid')::bigint=any(fxids) group by d.ctid) s),'[]'::jsonb)) into issued;
   reconciled=mm_fixture_delivery.reconcile_or_fail(b,cards,issued);
   b=reconciled->'nextBoard';
  end;
