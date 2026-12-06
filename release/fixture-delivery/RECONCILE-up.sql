@@ -30,9 +30,8 @@
 --     inventory raises instead of being read as "zero issued references", which is what would let an
 --     issued row be quarantined by accident.
 --   * Reference collection is bounded by the board. The integration collects issued references for
---     the board's own fxids only, plus the window's own slips, so its cost is bounded by the board
---     (<=1500 rows) and not by table history. It still checks every historical reference that matters:
---     retired predictions, leans and slip legs are looked up per board fxid, so a reference issued in
+--     the board's own fxids only. Historical slips are scanned when there are board ids; only
+--     matching references enter the inventory. A reference issued in
 --     an earlier build is found.
 --   * Strict validation still fails closed. reconcile_or_fail() raises when an issued conflict exists,
 --     so no edition is written. mm_fixture_delivery.payload_valid() remains the final gate unchanged
@@ -193,6 +192,9 @@ begin
   if btrim(authority_role) = '' then
     raise exception 'Issuance authority malformed: empty role' using errcode = '22023';
   end if;
+  if jsonb_typeof(issued -> 'authority' -> 'role') is distinct from 'string' then
+    raise exception 'Issuance authority malformed: role must be a string' using errcode = '22023';
+  end if;
   if jsonb_typeof(issued -> 'predictions') is distinct from 'array'
      or jsonb_typeof(issued -> 'predictionsRetired') is distinct from 'array'
      or jsonb_typeof(issued -> 'leans') is distinct from 'array'
@@ -210,12 +212,14 @@ begin
     if jsonb_typeof(r.slip) <> 'object' then
       raise exception 'Issuance authority malformed: slip is not an object' using errcode = '22023';
     end if;
-    if jsonb_typeof(r.slip -> 'legs') is not null and jsonb_typeof(r.slip -> 'legs') <> 'array' then
+    if jsonb_typeof(r.slip -> 'legs') is distinct from 'array' then
       raise exception 'Issuance authority malformed: slip legs is not an array' using errcode = '22023';
     end if;
-    for ent in select value from jsonb_array_elements(coalesce(r.slip -> 'legs', '[]'::jsonb)) loop
-      if jsonb_typeof(ent) <> 'object' or coalesce(ent ->> 'fxid', '') !~ '^[0-9]+$' then
-        raise exception 'Issuance authority malformed: slip leg without a numeric fxid' using errcode = '22023';
+    for ent in select value from jsonb_array_elements(r.slip -> 'legs') loop
+      if jsonb_typeof(ent) <> 'object'
+         or coalesce(ent ->> 'fxid', '') collate "C" !~ '^[0-9]+$'
+         or not pg_input_is_valid(ent ->> 'fxid', 'bigint') then
+        raise exception 'Issuance authority malformed: slip leg without a numeric fxid in bigint range' using errcode = '22023';
       end if;
     end loop;
   end loop;
@@ -339,7 +343,8 @@ begin
     select count(*) into n_slips
       from jsonb_array_elements(issued -> 'slips') s
       cross join lateral jsonb_array_elements(coalesce(s -> 'legs', '[]'::jsonb)) leg
-      where leg ->> 'fxid' = fxid;
+      -- Both inputs were validated as decimal identifiers. Preserve padded historical references.
+      where ltrim(leg ->> 'fxid', '0') collate "C" = ltrim(fxid, '0');
     refs_total := n_pred + n_retired + n_leans + n_slips;
 
     if jsonb_array_length(reasons) = 0 then
@@ -495,8 +500,8 @@ end $lp$;
 --
 -- Reference collection is bounded by this board: issued rows are read only for the board's own fxids.
 -- Slip-leg collection is deliberately NOT bounded by the seven-day presentation window. It reads
--- public.daily_slips for every day, keeps only the legs that name one of this board's fxids, and is
--- therefore bounded by the board, not by the edition window. The presentation window and the
+-- public.daily_slips for every day, keeps only the legs that name one of this board's fxids, and
+-- skips the historical scan when there are no board fxids. The presentation window and the
 -- issuance-reference window are two different things and must not be conflated: a slip issued eight
 -- days ago still issued that fixture, and letting the presentation window decide whether an issuance
 -- reference exists quarantines an issued row. The seven-day `slips` projection inside materialize()
@@ -523,7 +528,22 @@ declare def text; cnt int;
    'predictions',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions p where p.fxid=any(fxids)),'[]'::jsonb),
    'predictionsRetired',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions_retired p where p.fxid=any(fxids)),'[]'::jsonb),
    'leans',coalesce((select jsonb_agg(jsonb_build_object('fxid',l.fxid)) from public.lean_picks l where l.fxid=any(fxids)),'[]'::jsonb),
-   'slips',coalesce((select jsonb_agg(jsonb_build_object('legs',s.legs) order by s.c) from (select d.ctid as c,jsonb_agg(m.leg order by m.ord) as legs from public.daily_slips d cross join lateral jsonb_array_elements(case when jsonb_typeof(d.legs)='array' then d.legs else '[]'::jsonb end) with ordinality as m(leg,ord) where jsonb_typeof(m.leg)='object' and m.leg->>'fxid' ~ '^[0-9]{1,18}$' and (m.leg->>'fxid')::bigint=any(fxids) group by d.ctid) s),'[]'::jsonb)) into issued;
+   'slips',case when cardinality(fxids)=0 then '[]'::jsonb else coalesce((
+      select jsonb_agg(jsonb_build_object('legs',s.legs) order by s.c)
+      from (
+       select d.ctid as c,jsonb_agg(m.leg order by m.ord) as legs
+       from public.daily_slips d
+       cross join lateral jsonb_array_elements(
+        case when jsonb_typeof(d.legs)='array' then d.legs else '[]'::jsonb end
+       ) with ordinality as m(leg,ord)
+       where case when jsonb_typeof(m.leg)='object'
+                    and (m.leg->>'fxid') collate "C" ~ '^[0-9]+$'
+                    and pg_input_is_valid(m.leg->>'fxid','bigint')
+                  then (m.leg->>'fxid')::bigint=any(fxids)
+                  else false end
+       group by d.ctid
+      ) s
+     ),'[]'::jsonb) end) into issued;
   reconciled=mm_fixture_delivery.reconcile_or_fail(b,cards,issued);
   b=reconciled->'nextBoard';
  end;
