@@ -35,15 +35,17 @@ ok 32 - a slip-leg reference alone prevents quarantine of an issued mismatch
 ok 33 - a slip-leg-only issued mismatch is blocked by reconcile_or_fail
 ok 34 - a slip older than the seven-day window is invisible to the integration: the issued row is quarantined
 ok 35 - the same row is protected when the inventory is the whole slip table, so the window is the cause
-ok 36 - a publication overlapping an uncommitted fixture change sees one consistent snapshot
-ok 37 - an issued row is kept and blocked, never silently reassigned
-ok 38 - a publication overlapping a concurrent issuance stays consistent: the overlapping edition does not yet carry the new issuance
-ok 39 - an issuance committed during materialise is carried by the next edition
-ok 40 - RECONCILE-down.sql drops the reconciliation functions
-ok 41 - down restores the exact prior materialize() definition
-ok 42 - down removes the narrow predictions_retired read
-ok 43 - the restored prior materialize() still parses and publishes the pruned board
-1..43
-# pass 43
+ok 36 - an eight-day-old slip reference reaches the integrated materialize()
+ok 37 - the issued slip collection reads daily_slips, not the presentation window
+ok 38 - a publication overlapping an uncommitted fixture change sees one consistent snapshot
+ok 39 - an issued row is kept and blocked, never silently reassigned
+ok 40 - a publication overlapping a concurrent issuance stays consistent: the overlapping edition does not yet carry the new issuance
+ok 41 - an issuance committed during materialise is carried by the next edition
+ok 42 - RECONCILE-down.sql drops the reconciliation functions
+ok 43 - down restores the exact prior materialize() definition
+ok 44 - down removes the narrow predictions_retired read
+ok 45 - the restored prior materialize() still parses and publishes the pruned board
+1..45
+# pass 45
 # fail 0
-# duration_ms 70888
+# duration_ms 85922

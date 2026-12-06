@@ -58,7 +58,7 @@ const LEAN_UP_PATH = path.join(REPO, 'release', 'lean-tiers', 'LEAN-TIERS-up.sql
 const ODDS_UP_PATH = path.join(REPO, 'release', 'odds-display', 'ODDS-DISPLAY-up.sql');
 const LOCK_ROOTS = [REPO, ...(CANONICAL && CANONICAL !== REPO ? [CANONICAL] : [])];
 const DEADLINE_MS = 300000;
-const EXPECTED_CHECKS = 43;
+const EXPECTED_CHECKS = 45;
 const STARTED = Date.now();
 const remaining = () => DEADLINE_MS - (Date.now() - STARTED);
 
@@ -601,6 +601,42 @@ end$a$;
 delete from public.daily_slips where step='synthetic' and odds=4.2;
 delete from public.fixtures where fxid=2000722;
 update public.shared_records set payload=(select payload from mm_test.orig_board) where key='board';
+
+-- (3) The correction, evidenced on the integrated path. Checks 34/35 drive reconcile_board() with a
+-- hand-built inventory, so they evidence the classifier's behaviour and name the window as the
+-- cause; they cannot show what materialize() actually collects. These two checks call the real
+-- materialize(), whose issued inventory is built inside the function. Before the correction that
+-- inventory came from materialize()'s own seven-day slips projection, so an eight-day-old slip was
+-- invisible and the issued row was quarantined. It now reads public.daily_slips for every day,
+-- bounded to this board's own fxids, so the same board is kept and blocked instead of pruned.
+insert into public.fixtures values
+(2000723,42,'Synthetic League','XX',to_char(current_date,'YYYY-MM-DD'),'19:45','NS',null,
+'Home 723','Away 723',null,null,null,null,null,null,null,'synthetic');
+insert into public.daily_slips values
+(to_char(current_date-7,'YYYY-MM-DD'),'Standard',4.4,368,'synthetic',jsonb_build_array(jsonb_build_object('fxid',2000723,'d',
+to_char(current_date-7,'YYYY-MM-DD'),'t','19:45','h','Home 723','a','Away 723','lid',42,'code','1',
+'p',0.7,'market','match_result','tab','test','rank',1,'sel','synthetic')));
+do $a$declare caught boolean:=false; msg text; n int; def text; begin
+ select count(*) into n from mm_fixture_delivery.editions;
+ update public.shared_records set payload=jsonb_build_object('v',1,'ahead',7,'builtAt',${TS},
+ 'n',1,'notPassed',0,'noBars',0,'rows',jsonb_build_array(
+ mm_test.row(2000723,'Away 723','Home 723',to_char(current_date,'YYYY-MM-DD'),'19:45','Pick 723')))
+ where key='board';
+ begin perform mm_fixture_delivery.materialize(); exception when others then caught:=true; msg:=sqlerrm; end;
+ perform mm_test.check('an eight-day-old slip reference reaches the integrated materialize()',
+ caught and msg like 'ISSUED-NEEDS-REVIEW:%fxid=2000723%' and msg like '%slips:1%'
+ and msg like '%action=keep-and-review-issued%' and msg like '%HOME-AWAY-SWAPPED%'
+ and (select count(*)=n from mm_fixture_delivery.editions));
+ def:=pg_get_functiondef('mm_fixture_delivery.materialize()'::regprocedure);
+ perform mm_test.check('the issued slip collection reads daily_slips, not the presentation window',
+ def like '%from public.daily_slips d%'
+ and def not like '%jsonb_typeof(slips)=%'
+ and (select count(*)=1 from public.daily_slips where day::date<current_date-6
+   and step='synthetic' and odds=4.4));
+ update public.shared_records set payload=(select payload from mm_test.orig_board) where key='board';
+end$a$;
+delete from public.daily_slips where step='synthetic' and odds=4.4;
+delete from public.fixtures where fxid=2000723;
 `;
 
 const downAssertionsSql = String.raw`

@@ -493,10 +493,22 @@ end $lp$;
 -- sees and what the edition stores. The Lean and odds releases edit the edition-assembly line and the
 -- payload schema, not this anchor, so their projections are preserved in place.
 --
--- Reference collection is bounded by this board: issued rows are read only for the board's own fxids,
--- and slip legs are read only from the window's own slips. Every historical reference that could make
--- a board row "issued" is still found, because the lookup is by fxid across the whole table,
--- including predictions_retired.
+-- Reference collection is bounded by this board: issued rows are read only for the board's own fxids.
+-- Slip-leg collection is deliberately NOT bounded by the seven-day presentation window. It reads
+-- public.daily_slips for every day, keeps only the legs that name one of this board's fxids, and is
+-- therefore bounded by the board, not by the edition window. The presentation window and the
+-- issuance-reference window are two different things and must not be conflated: a slip issued eight
+-- days ago still issued that fixture, and letting the presentation window decide whether an issuance
+-- reference exists quarantines an issued row. The seven-day `slips` projection inside materialize()
+-- is untouched — it still builds the published payload and the card member set exactly as before.
+-- Every historical reference that could make a board row "issued" is found, because the lookup is by
+-- fxid across the whole table, including predictions_retired and slips of any age.
+--
+-- Strict validation is preserved, not loosened: each collected slip object carries only the legs that
+-- matched a board fxid, and every one of those legs has a numeric fxid by construction, so the
+-- reconcile_board() inventory validator still sees well-formed legs and still fails closed on a
+-- malformed inventory. No leg is synthesised, no leg is dropped from a published payload, and no
+-- table is written.
 -- ---------------------------------------------------------------------------------------------
 do $do$
 declare def text; cnt int;
@@ -511,7 +523,7 @@ declare def text; cnt int;
    'predictions',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions p where p.fxid=any(fxids)),'[]'::jsonb),
    'predictionsRetired',coalesce((select jsonb_agg(jsonb_build_object('fxid',p.fxid)) from public.predictions_retired p where p.fxid=any(fxids)),'[]'::jsonb),
    'leans',coalesce((select jsonb_agg(jsonb_build_object('fxid',l.fxid)) from public.lean_picks l where l.fxid=any(fxids)),'[]'::jsonb),
-   'slips',coalesce((select jsonb_agg(jsonb_build_object('legs',s.value->'legs')) from jsonb_array_elements(case when jsonb_typeof(slips)='array' then slips else '[]'::jsonb end) s(value) where exists(select 1 from jsonb_array_elements(coalesce(s.value->'legs','[]'::jsonb)) leg where coalesce(leg->>'fxid','') ~ '^[0-9]+$' and (leg->>'fxid')::bigint=any(fxids))),'[]'::jsonb)) into issued;
+   'slips',coalesce((select jsonb_agg(jsonb_build_object('legs',s.legs) order by s.c) from (select d.ctid as c,jsonb_agg(m.leg order by m.ord) as legs from public.daily_slips d cross join lateral jsonb_array_elements(coalesce(d.legs,'[]'::jsonb)) with ordinality as m(leg,ord) where coalesce(m.leg->>'fxid','') ~ '^[0-9]+$' and (m.leg->>'fxid')::bigint=any(fxids) group by d.ctid) s),'[]'::jsonb)) into issued;
   reconciled=mm_fixture_delivery.reconcile_or_fail(b,cards,issued);
   b=reconciled->'nextBoard';
  end;
