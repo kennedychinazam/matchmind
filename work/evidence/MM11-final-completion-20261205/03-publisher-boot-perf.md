@@ -131,3 +131,26 @@ the candidate**, and the candidate's claim stays failed while it is in use.
 The guard must be corrected in either case. Commit `e7d8d45` is retained as a record of the failed
 attempt, not as a deliverable. **The trace in §1-§4 stands**: the missing
 `(lid, updated_at desc nulls last)` index is the real finding, and index (1) alone is installable.
+
+## 6. Correction to §3 — the index conclusion is weaker than §3 states
+
+§3 concludes the index is missing because no `CREATE INDEX` on `public.fixtures` with a matching
+predicate exists **in this repository**. That is repository absence, not production evidence, and it
+cannot carry the conclusion on its own. The conclusion is downgraded accordingly:
+
+| Claim | Strength |
+|---|---|
+| Boot ran 20 minutes and threw the `LOAD_TIMEOUT_MS` message | **evidenced** — `robot/publish.mjs:44,146-174,401-403` |
+| `competitions` stayed 0, so the settled predicate could never hold | **evidenced** — `robot/publish.mjs:102,106` |
+| The four query shapes in §2 are the boot reads | **evidenced** — anchors cited in `index.html` |
+| `fixtures` 500s and statement timeouts occurred in production | **evidenced** — Supabase logs for run 47530611184 |
+| **The `(lid, updated_at desc nulls last)` index is absent in production** | **NOT established** |
+
+What would establish it: a read of the hosted catalogue, `pg_indexes` / `pg_stats` for
+`public.fixtures`, plus an `EXPLAIN` of query 1 against production. None of those is available from
+this repository, and reading hosted state is not authorised here. So the finding stands as a
+**hypothesis with a strong mechanism and no production confirmation**, and §3's wording overstates it.
+
+This does not change the disposition. The candidate is excluded from delivery either way — it fails
+`CREATE INDEX` on the repository's own schema and was never measured. It is the *diagnosis* that is
+downgraded, and it stays a diagnosis until the hosted catalogue is read under authority.
