@@ -168,6 +168,10 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   /* Settings dropdown: narrow, right-aligned, sized to the short city labels (build 91).
      text-align-last is what actually right-aligns the CLOSED box in Chrome and Safari. */
   .setsel{max-width:38%; min-width:96px; text-align:right; text-align-last:right; padding-right:6px;}
+/* BUILD 370 - the two settings dropdowns measured 19px tall, the smallest target in the app, and
+   a <select> cannot carry a ::after hit area. .setrow already pads 12px above and below a
+   two-line label, so 44px fits inside the row it sits in and changes no row height. */
+.setrow>select{min-height:44px;}
   .analysis{line-height:1.75; font-size:.92rem; white-space:pre-wrap; padding-top:10px;
     text-align:justify; text-align-last:left; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:break-word;}
   .analysis.published{text-align:left; text-align-last:auto; hyphens:none; -webkit-hyphens:none;}
@@ -183,7 +187,11 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   .field{margin-bottom:10px;}
   .field label{display:block; font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:5px;}
   .field select,.field input{width:100%; background:var(--card2); color:var(--text); border:1px solid var(--border2); border-radius:12px; padding:11px 12px; font-size:.9rem;}
-  .btn{display:inline-block; padding:11px 18px; border-radius:12px; border:1px solid var(--border2); background:var(--card3); color:var(--text); font-size:.88rem; font-weight:700; cursor:pointer;}
+  /* BUILD 370 - 11px of padding over one line of .88rem measures 40px, four under the floor. Three
+   buttons already carried a hand-written min-height:44px inline (the two Retry buttons and
+   "Retry storage"), which is the same fix applied one call site at a time. It belongs on the
+   class. Height only; no width, no wrap change. */
+ .btn{display:inline-block; padding:11px 18px; min-height:44px; border-radius:12px; border:1px solid var(--border2); background:var(--card3); color:var(--text); font-size:.88rem; font-weight:700; cursor:pointer;}
   .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold)); border-color:var(--gold); color:#1a1405;}
   .btn:disabled{opacity:.5;}
   textarea{width:100%; min-height:130px; background:var(--card2); color:var(--text); border:1px solid var(--border2); border-radius:12px; padding:10px; font-family:monospace; font-size:.76rem;}
@@ -324,7 +332,12 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   /* BUILD 213 — 36px tall until now. This is the app's primary navigation, pressed more than any
      other control, and 36 is below both platform guidelines (Apple 44pt, Google 48dp). It owns a
      fixed bar of its own, so height costs nothing but the bar — no list density is lost. */
-  .nav-btn{flex:1; background:none; border:none; color:var(--muted2); font-size:.7rem; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:44px;}
+  /* BUILD 370 - measured against --navbg: the inactive tab label was 3.41:1 in the dark theme and
+   2.49:1 in the light one, against a 4.5:1 AA floor for text this size (.7rem). --muted2 cannot
+   reach 4.5:1 on any app surface and stay a third grey, so the nav moves to --muted (5.53:1 dark,
+   4.90:1 light) instead of the palette being rewritten. --muted2 is left untouched for the other
+   two places that use it. Active stays --gold, so the selected tab is still unmistakable. */
+ .nav-btn{flex:1; background:none; border:none; color:var(--muted); font-size:.7rem; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:44px;}
   /* BUILD 217 — WAS AN EMOJI BEHIND `filter:grayscale(1)`. Ken: "the icons in the app should all be
      svg". The filter trick was the tell: a colour emoji had to be drained of colour to look like an
      icon, and it renders as a different glyph on every platform — Android, iOS and Windows each ship
@@ -360,7 +373,10 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   /* BUILD 217 — an icon that sits inside an h2, sized in the heading's own em so it scales with it. */
   .h2ico{display:inline-block; width:1.05em; height:1.05em; vertical-align:-2px; margin-right:7px;}
   .h2ico svg{width:100%; height:100%; display:block;}
-  .htab{flex:0 0 auto; padding:10px 15px; border-radius:13px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-size:.86rem; font-weight:800; cursor:pointer; white-space:nowrap;}
+  /* BUILD 370 - measured 41px tall in Chromium at 320 and 390, three pixels under the 44px floor
+   the bottom navigation already holds. The tab row is its own sticky strip, so three pixels cost
+   nothing beside it and the thumb stops short of the edge. Width is untouched: the row scrolls. */
+ .htab{flex:0 0 auto; padding:10px 15px; min-height:44px; border-radius:13px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-size:.86rem; font-weight:800; cursor:pointer; white-space:nowrap;}
   .htab.active{background:linear-gradient(135deg,var(--gold2),var(--gold)); border-color:var(--gold); color:#1a1405;}
 
   /* grading chips on fixtures */
@@ -450,6 +466,10 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   .rslider{width:100%; margin:8px 0 4px; -webkit-appearance:none; appearance:none; height:8px; border-radius:6px; background:linear-gradient(90deg,var(--green),var(--gold),var(--red)); outline:none;}
   .rslider::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--text); border:3px solid var(--gold); cursor:pointer;}
   .rslider::-moz-range-thumb{width:20px; height:20px; border-radius:50%; background:var(--text); border:3px solid var(--gold); cursor:pointer;}
+/* BUILD 370 - .rslider above sets outline:none, and it was the only control in the app that did.
+   A keyboard user therefore had no marker at all on the Target risk slider: the UA ring is
+   suppressed and nothing replaced it. Same treatment as .predchip.statuschip:focus-visible. */
+.rslider:focus-visible{outline:2px solid var(--gold); outline-offset:3px;}
   .rlabel{font-size:.82rem; font-weight:700; color:var(--gold); text-align:center; margin-bottom:4px;}
 
   /* country accordion in slip */
@@ -668,7 +688,11 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
     <div class="card hidden" id="compsDropS"></div>
     <div class="datebar" id="scoresDateBar"></div>
     <div class="card">
-      <div class="muted" id="scoresMeta">Loading matches…</div>
+      <!-- BUILD 370 - the Analysis status line (#fixturesMeta) has carried role="status" since build
+   369, so a cold load or a failed read is announced. The Scores line is the same kind of message
+   written by the same public-read path, and it was silent. One attribute, no script change: every
+   writer of #scoresMeta (loading, unavailable, no matches, source age) now speaks. -->
+<div class="muted" id="scoresMeta" role="status">Loading matches…</div>
       <button type="button" class="btn hidden" id="scoresRetry" style="min-height:44px;margin-top:8px">Retry</button>
       <div id="scoresList"></div>
     </div>
@@ -24414,7 +24438,12 @@ function buildCompsDrop(boxId){
   const bk = all.filter(l=>l.sport==='basketball').sort((a,b)=>leaguePriority(b)-leaguePriority(a));
   const predicted = l => isScores ? l._scoreCount : (l.upcoming||[]).filter(f=>l._presentation || f.pick).length;
   const cnt = ls => ls.reduce((s,l)=>s+predicted(l),0);
-  const item = (val,label,count)=>`<div class="lgitem${String(afState.filter)===String(val)?' sel':''}" data-f="${val}"><span>${label}</span><span class="muted">${count}</span></div>`;
+  /* BUILD 370 - keyboard reach. Measured in Chromium at 320 and 390: every row came back tabIndex -1,
+   no role, no keydown, focus() a no-op, and Enter leaving afState.filter untouched. Tab from the
+   chip walked straight past the open menu into the date rail, so the competition filter — the only
+   one on the page — was mouse-only. aria-current marks the chosen row, which until now was a gold
+   colour and nothing else. Same treatment .acc-head already takes. */
+const item = (val,label,count)=>`<div class="lgitem${String(afState.filter)===String(val)?' sel':''}" data-f="${val}" role="button" tabindex="0"${String(afState.filter)===String(val)?' aria-current="true"':''}><span>${label}</span><span class="muted">${count}</span></div>`;
   // show country next to the competition name so generic names ("Cup", "Super Cup"…) are identifiable (#19)
   const lgLabel = (l, ic) => `${ic} ${isScores ? escapeHtml(l.name) : l.name}` + (l.country && !(l.name||'').toLowerCase().includes((l.country||'').toLowerCase()) ? ` <span class="muted" style="font-weight:500">· ${isScores ? escapeHtml(l.country) : l.country}</span>` : '');
   let html = item('all','🌍 All competitions', cnt(all));
@@ -24449,6 +24478,9 @@ function buildCompsDrop(boxId){
     // stay where you are — changing competition shouldn't throw you into another tab
     if(lastTab==='scores') renderScores(); else { navTo('predict'); renderFixtures(); }
   }));
+  /* BUILD 370 - those rows are buttons now, so they answer the keyboard the same way. */
+  box.querySelectorAll('.lgitem[role="button"]').forEach(it=>it.addEventListener('keydown', e=>{
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); it.click(); } }));
   const dbtn = box.querySelector('[data-discover]');
   if(dbtn) dbtn.addEventListener('click', ()=>{
     box.classList.add('hidden'); discoverPinned=true; currentSport='football'; renderFixtures();
@@ -24719,7 +24751,16 @@ function renderDateNav(d, barId, onPick){
      </div>`;
   const pick = ()=> openDatePicker(go);
   bar.querySelector('.dnCal').addEventListener('click', pick);
-  bar.querySelector('.dnCur').addEventListener('click', pick);
+  /* BUILD 370 - the date pill opens the very same picker as the calendar button beside it, but it is
+   a div with no keydown handler, so a keyboard user could not reach it while a thumb could. It is
+   not a second way of doing something; it is the same way missing one input. Labelled "Change
+   date" rather than repeating "Pick a date", so the pair is not read aloud as a duplicate. */
+const cur = bar.querySelector('.dnCur');
+cur.addEventListener('click', pick);
+cur.setAttribute('role','button');
+cur.setAttribute('tabindex','0');
+cur.setAttribute('aria-label','Change date');
+cur.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } });
   bar.querySelector('.dnPrev').addEventListener('click', ()=> go(shiftDate(d,-1)));
   bar.querySelector('.dnNext').addEventListener('click', ()=> go(shiftDate(d, 1)));
   if(!isToday) bar.querySelector('.dnToday').addEventListener('click', ()=> go(today));
