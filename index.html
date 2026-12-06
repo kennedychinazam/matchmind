@@ -9663,7 +9663,15 @@ function dailySharedDayRows(day){ return dailySharedAllRows().filter(r => r.day 
 
 async function dailySharedLoad(day, force){
   if(!force && _sharedSlips.loaded && _sharedSlips.day === day) return _sharedSlips;
-  const r = await dailySharedFetch(day);
+  /* BUILD 369 (MM17) - A READ THAT THROWS IS STILL A COMPLETED READ. `_sharedSlips.loaded` is what the
+  Tips tab waits on, and this was the only assignment that set it. A throw from `dailySharedFetch`
+  rejected out of here instead — `renderTips` catches its callers, so nothing said so and `loaded`
+  stayed false for the whole session, leaving the tab waiting on a read that would never finish.
+  `slipHistoryLoad` already catches and marks its own failure; the note above `renderTips` promises the
+  same of this one. It is now true of this one. */
+  let r;
+  try{ r = await dailySharedFetch(day); }
+  catch(e){ r = { rows: [], error: String((e && e.message) || e) }; }
   /* BUILD 325 - the results of today's issued legs are read before the rows are marked loaded, so the
      first paint on every device already shows the same settled legs. A failed read grades nothing. */
   try{ await sharedResultsLoad(r.rows); _sharedResAt = Date.now(); }catch(e){}
@@ -9726,7 +9734,12 @@ let _tipsPrev = { forDay: null, day: null, rows: [], loaded: false, error: null 
 async function tipsPrevLoad(){
   const today = todayStrLocal(), prev = dayStrLocal(-1);
   if(_tipsPrev.loaded && _tipsPrev.forDay === today) return _tipsPrev;
-  const r = await dailySharedFetch(prev);
+  /* BUILD 369 (MM17) - the same guard as `dailySharedLoad` above, for the same reason. Without it a
+  throw left `_tipsPrev.loaded` false, and the Tips tab's own error branch could never be reached for
+  yesterday. */
+  let r;
+  try{ r = await dailySharedFetch(prev); }
+  catch(e){ r = { rows: [], error: String((e && e.message) || e) }; }
   try{ await sharedResultsLoad(r.rows); }catch(e){}
   _tipsPrev = { forDay: today, day: prev, rows: r.rows, loaded: true, error: r.error };
   return _tipsPrev;
@@ -11623,6 +11636,14 @@ function renderTipList(market){
      device ranking let an empty list look like a ranking with nothing in it. Said, not implied. */
   if(previousRead && !currentRead){
     box.innerHTML = '<div class="subnote" id="tipIssueEmpty">No Tips were issued yesterday. Today is unread.</div>';
+    return;
+  }
+  /* BUILD 369 (MM17) - THE FOURTH STATE WAS MISSING. Every branch above answers only once a read has
+  COMPLETED. With one still outstanding the tab fell straight through to `tipRankedRows` and printed
+  this device's own ranking where the issued list belongs, with nothing saying it was not issued — the
+  same substitution the comment two branches up forbids, reached by the other door. Unread is now said. */
+  if(!currentRead || !previousRead){
+    box.innerHTML = '<div class="subnote" id="tipIssuePending">Issued Tips are still loading.</div>';
     return;
   }
   const rows = tipRankedRows(market, tipState.days);
