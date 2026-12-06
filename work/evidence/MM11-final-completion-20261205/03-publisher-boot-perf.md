@@ -132,6 +132,25 @@ The guard must be corrected in either case. Commit `e7d8d45` is retained as a re
 attempt, not as a deliverable. **The trace in §1-§4 stands**: the missing
 `(lid, updated_at desc nulls last)` index is the real finding, and index (1) alone is installable.
 
+## 7. Superseded by production evidence, 6 December 2026
+
+Read this section before §3 and §6. Production observation settles what §6 only downgraded:
+**`fixtures_lid_updated_idx` already exists in production and serves the competition-metadata
+query.** Section 3 is therefore **refuted**, not merely unconfirmed, and the index must not be
+recreated. The closing line of §5 above — that the missing index is "the real finding" — is wrong.
+
+Production `fixtures.date` is PostgreSQL **`DATE`**, not `text`. The `text` type that made
+`(date)::date` non-immutable exists only in `backend/fixture-delivery/synthetic-bootstrap.sql:12`,
+so the immutability failure that killed indexes 2 and 3 was a local-schema artifact, not a
+production constraint.
+
+The candidate stays excluded, on two grounds that replace the one §3 gave: index 1 is **redundant**,
+and indexes 2 and 3 were never measured and carry an inverted type guard. The production cost lies
+elsewhere — a backward scan through `fixtures_date_idx` over ~129 641 qualifying rows with
+nested-loop prediction lookups — which is a query-strategy question, not an index question.
+
+Full record: `06-production-evidence-and-qualified-lineage.md`.
+
 ## 6. Correction to §3 — the index conclusion is weaker than §3 states
 
 §3 concludes the index is missing because no `CREATE INDEX` on `public.fixtures` with a matching
