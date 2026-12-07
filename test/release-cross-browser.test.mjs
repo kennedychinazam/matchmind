@@ -60,9 +60,9 @@ for(const width of [320,390])test(engine+' '+width+'px: window edition plus page
  assert.equal(x.guest,false);assert.equal(x.notEnrolled,false);assert.equal(x.enrolled,true);assert.equal(x.after,true);assert.equal(x.signedOut,false);
  assert.equal(x.calls.filter(c=>c==='matchmind_history_v1').length>=2,true);
  assert.equal(x.overflow,false,'no sideways scroll');
- assert.match(x.crestHtml,/<img class="crest" src="https:\/\/media\.api-sports\.io\/football\/teams\/1001\.png"/,'Build 355 team crest');
- assert.match(x.badge,/<img src="https:\/\/media\.api-sports\.io\/football\/leagues\/39\.png"/,'Build 355 league logo');
- assert.equal(x.scoresLogos,4,'Scores rows carry their crests');
+ assert.match(x.crestHtml,/^<span class="crest mono">HO<\/span>$/,'neutral team crest');
+ assert.equal(x.badge,'🏆','neutral competition badge');
+ assert.equal(x.scoresLogos,4,'Scores rows retain logo metadata');
  assert.ok(!/api key/i.test(x.text),'no API key wording on the public page');
  assert.deepEqual(errors,[]);
 });

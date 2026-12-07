@@ -49,7 +49,7 @@ test('signout while Search is open restores focus after disconnected account ope
 test('legacy is preserved byte-for-byte and never enters Search or B',async t=>{
  const legacy=JSON.stringify({fb:[{x:1}],af:{record:[{fxid:7,pick:'Legacy Private'}],favT:['Legacy Private']}});const p=await open(t,legacy);await seed(p);
  await p.evaluate(()=>onAuth({id:'B'}));await p.locator('#searchOpen').click();await p.locator('#searchInput').fill('Legacy Private');assert.equal(await p.locator('#searchResults .sres').count(),0);
- assert.deepEqual(await p.evaluate(()=>({backup:localStorage.getItem('mm_state_UNASSIGNED'),b:JSON.stringify({fav:afState.favT,record:afState.record})})),{backup:legacy,b:JSON.stringify({fav:['B owned'],record:[{fxid:22,pick:'B owned'}]})});
+ assert.deepEqual(await p.evaluate(()=>({original:localStorage.getItem('mm_state'),backup:localStorage.getItem('mm_state_UNASSIGNED'),b:JSON.stringify({fav:afState.favT,record:afState.record})})),{original:legacy,backup:null,b:JSON.stringify({fav:['B owned'],record:[{fxid:22,pick:'B owned'}]})});
 });
 test('delayed A pull and write cannot merge or upload into B while Search changes',async t=>{
  const p=await open(t);const r=await p.evaluate(async()=>{

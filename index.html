@@ -3413,6 +3413,7 @@ let _fixtureInputSource='sample';
 function fixtureDeliveryCurrent(c){return c.client===supa && c.owner===(authUser&&authUser.id||null) && c.epoch===_cloudAccountEpoch;}
 function fixtureDetachRaw(c){
  if(c!==_fixtureDelivery||!fixtureDeliveryCurrent(c))return;
+ if(_fixtureInventory && fixtureDeliveryCurrent(_fixtureInventory))_fixtureInventory.state='failed';
  c.rawAllowed=false;c.expiresAt=0;clearTimeout(c.timer);clearTimeout(c.renewTimer);
  if(Object.values(afState.leagues||{}).some(L=>!L._presentation)){
   afState.leagues={};afState.leagueOrder=[];afState.activeLeagueId=null;afState.teamIds={};afState.scores=null;afState.cloudFix={};
@@ -3606,14 +3607,17 @@ function fixtureTable(table){
  if(!FIXTURE_PRIVATE_TABLES.has(table))return supa.from(table);
  const ops=[];
  const query={then:(ok,bad)=>run().then(ok,bad)};
- for(const name of ['select','eq','neq','in','gte','gt','lte','lt','order','range','limit','is','not','single','maybeSingle','insert','upsert','update','delete'])query[name]=(...args)=>{ops.push([name,args]);return query;};
+ for(const name of ['select','eq','neq','in','gte','gt','lte','lt','order','range','limit','is','not','single','maybeSingle','abortSignal','insert','upsert','update','delete'])query[name]=(...args)=>{ops.push([name,args]);return query;};
  async function run(){try{
   const c={client:supa,owner:authUser&&authUser.id||null,epoch:_cloudAccountEpoch};
+  const write=ops.some(([name])=>['insert','upsert','update','delete'].includes(name));
+  const inventory=_fixtureInventory;
   if(await fixtureAccess()){
    if(!fixtureDeliveryCurrent(c))throw Error('Account changed during source read');
+   if(write&&!fixtureInventoryCurrent(inventory))return {data:null,error:Error('Fixture inventory is unavailable')};
    let original=c.client.from(table);for(const [name,args]of ops)original=original[name](...args);return await original;
   }
-  if(ops.some(([n])=>['insert','upsert','update','delete'].includes(n)))throw Error('Private source writes require publisher authority');
+  if(write)throw Error('Private source writes require publisher authority');
   if(table==='odds_latest'||table==='odds_snapshots'||table==='predictions_retired')throw Error('Private odds captures are unavailable');
   const screen=table==='daily_slips'?'slips':table==='shared_records'?(ops.some(([n,a])=>n==='eq'&&a[0]==='key'&&a[1]==='board')?'predictions':'records'):table==='predictions'?'history':'scores';
   let payload=await fixtureDisplayLoad(screen);if(!fixtureDeliveryCurrent(c))throw Error('Account changed during display read');
@@ -3696,6 +3700,7 @@ async function loadFixturePresentation(){
    L.upcoming.push(fixturePresentationRow(r,p.board));if(r.prediction)archive[r.fxid]=archiveRow(r.prediction);
    const settled=settledRow({...r});if(unsettled90(settled)||(isFinishedScore(settled)&&Number.isInteger(settled.gh)&&Number.isInteger(settled.ga)))cloudFix[r.fxid]=settled;
   }
+  if(fixtureInventoryCurrent())return;
   afState.leagues=leagues;afState.leagueOrder=Object.keys(leagues).map(Number);afState.archive=archive;afState.cloudFix=cloudFix;
   _boardRecord={state:p.board?'loaded':'empty',payload:p.board,computedAt:p.as_of,build:null,at:Date.now()};_boardIx=null;
   _leaguesLoadedAt=Date.now();_loadIssues=[];_bootRecoveryPasses=0;_bootReadErrors=[];_loadShort=0;_presentationUntil=Date.parse(p.expires_at)||0;_presentationAsOf=Date.parse(p.as_of)||0;
@@ -9411,6 +9416,7 @@ async function dailySharedFetch(day){
 /* Insert-once, and a conflict is the SUCCESS case rather than an error: it means another device
    issued this tier first, which is exactly the outcome this build wants. */
 async function dailySharedSeed(day, tier, legs, reached, step){
+  if(!fixtureInventoryCurrent())return false;
   if(!cloudEnabled() || !supa || !authUser || !isPublisher()) return false;
   const row = { day: day, tier: tier.key, odds: +reached.toFixed(4), build: APP_BUILD,
                 step: step || 'primary',
@@ -9436,10 +9442,13 @@ async function dailySharedSeed(day, tier, legs, reached, step){
    `build` is carried from the local row rather than stamped as APP_BUILD, and rows below
    `DAILY_SHARED_MIN_BUILD` are refused: publishing a card frozen under retired rules with today's
    build number on it would defeat the very gate that keeps retired cards off the screen. */
-async function dailySharedSeedRow(day, tier, row){
+async function dailySharedSeedRow(day, tier, row, candidates){
+  if(!fixtureInventoryCurrent())return false;
   if(!cloudEnabled() || !supa || !authUser || !isPublisher()) return false;
   if(!row || !Array.isArray(row.legs) || !row.legs.length) return false;
   if(!(row.build >= DAILY_SHARED_MIN_BUILD)) return false;
+  if(!row.legs.every(leg=>candidates.some(c=>+c.f.fxid===+leg.fxid && c.f.date===leg.d
+      && c.f.home===leg.h && c.f.away===leg.a && c.code===leg.code)))return false;
   const q = await fixtureTable('daily_slips').insert(
     { day: day, tier: tier.key, odds: +(+row.odds).toFixed(4), build: row.build,
       step: row.step || 'primary', legs: row.legs });
@@ -9860,6 +9869,7 @@ function tipsGradeLegs(legs){
    loaded `afState` would publish a SHORT list to everybody, which is build 297's two-phone
    divergence in a worse form - one wrong answer made authoritative instead of two disagreeing. */
 async function tipsFrozenSeed(day){
+  if(!fixtureInventoryCurrent())return false;
   if(!cloudEnabled() || !supa || !authUser || !isPublisher() || !_leaguesLoadedAt) return false;
   const legs = [];
   for(const tab of TIPS_FREEZE_TABS){
@@ -9909,8 +9919,11 @@ async function tipsFrozenSeed(day){
    instrument that exists and is never read is not an instrument. It is read now, after the one
    fetch `dailyOddsEnsure` already owns, so this costs no extra request. */
 async function bankerFrozenSeed(day){
+  if(!fixtureInventoryCurrent())return false;
   if(!cloudEnabled() || !supa || !authUser || !isPublisher() || !_leaguesLoadedAt) return false;
+  const inventory=_fixtureInventory;
   try{ await dailyOddsEnsure(); }catch(e){ return false; }
+  if(!fixtureInventoryCurrent(inventory))return false;
   let b = null; try{ b = bankerOf(); }catch(e){ return false; }
   if(!b || b.prob == null || !b.pick || !b.f) return false;
   const px = dailyRealPrice(b.f.fxid, b.pick);
@@ -9928,6 +9941,7 @@ async function bankerFrozenSeed(day){
 /* One attempt per day per tab session. A conflict is the SUCCESS case - another device issued the
    day first - so the re-read is unconditional and brings back whichever row won. */
 function tipsFrozenEnsure(){
+  if(!fixtureInventoryCurrent())return;
   const day = todayStrLocal();
   if(_tipsSeedTried === day) return;
   if(!_sharedSlips.loaded || _sharedSlips.day !== day) return;
@@ -10938,9 +10952,9 @@ function renderDailySlips(){
       /* BUILD 300 - publish it. Losing the race is the success case, exactly as in `dailySharedSeed`:
          whoever lands first wins and the re-read below brings back the winner for everyone. */
       const _pk = _today + '|' + tier.key;
-      if(authUser && !_slipPublishTried[_pk] && fz.build >= DAILY_SHARED_MIN_BUILD){
+      if(fixtureInventoryCurrent() && authUser && !_slipPublishTried[_pk] && fz.build >= DAILY_SHARED_MIN_BUILD){
         _slipPublishTried[_pk] = 1;
-        dailySharedSeedRow(_today, tier, fz)
+        dailySharedSeedRow(_today, tier, fz, cands)
           .then(() => dailySharedLoad(_today, true))
           .then(() => renderDailySlips())
           .catch(() => {});
@@ -11117,14 +11131,14 @@ function renderDailySlips(){
               four words inside the single line. */
            + '';
     }
-    if(legs.length) dailyLogRecord(tier, legs, reached, (step && step.key) || 'primary', false);   // insert-once, build 199's rule
+    if(legs.length && (!isPublisher() || fixtureInventoryCurrent())) dailyLogRecord(tier, legs, reached, (step && step.key) || 'primary', false);   // insert-once, build 199's rule
     /* 🚨 BUILD 297 — SEED THE SHARED ROW, THEN RE-READ AND RE-RENDER FROM IT. This client computed
        a card because `daily_slips` had none; the insert may still lose the race to another device,
        and losing is the correct outcome — `dailySharedLoad(force)` then brings back the winner and
        the re-render replaces what is on screen with it. **Every device converges on one card**,
        which is the whole point of this build. Only a signed-in client may seed; an anonymous one
        displays nothing until someone has, because "no card yet" is uniform and "my card" is not. */
-    if(legs.length && authUser){
+    if(legs.length && authUser && fixtureInventoryCurrent()){
       dailySharedSeed(_today, tier, legs, reached, (step && step.key) || 'primary')
         .then(() => dailySharedLoad(_today, true))
         .then(s => { if(s.rows && s.rows.length) renderDailySlips(); });
@@ -12866,7 +12880,7 @@ function tooFarAheadToPublish(f){
    A guest or a user's device therefore sends no write at all — which also retires build 280's one
    refused probe per guest boot. The app gate is the courtesy; the policy is the rule. */
 function archivePrediction(L, f, p){
-  if(!supa || !isPublisher() || !f || !f.fxid || archiveQueue.has(f.fxid)) return;
+  if(!fixtureInventoryCurrent() || !supa || !isPublisher() || !f || !f.fxid || archiveQueue.has(f.fxid)) return;
   if(!f.pick || f.prob == null) return;          // nothing was published — nothing to archive
   /* After kick-off nothing is written at all, which is what has made the record un-rewritable since
      build 62 and is unchanged. What build 199 changes is the window BEFORE kick-off, which used to
@@ -12899,7 +12913,7 @@ function archivePrediction(L, f, p){
    ONLY when it differs from what is already recorded — otherwise steady state is one request per
    fixture per load, forever, to store a value that has not changed. */
 function recordDrift(f, now){
-  if(!supa || !isPublisher() || !f || !f.fxid || !now || driftQueue.has(f.fxid)) return;   // build 340
+  if(!fixtureInventoryCurrent() || !supa || !isPublisher() || !f || !f.fxid || !now || driftQueue.has(f.fxid)) return;   // build 340
   if(kickoffPassed(f)) return;
   const a = afState.archive ? afState.archive[f.fxid] : null;
   if(!a) return;                                   // nothing published — nothing to drift from
@@ -13277,7 +13291,7 @@ async function renderLedger(){
    stamps `withheld_at`, the row stays, the pick stays on screen, and the fixture is labelled as one
    the model has stopped backing. Nothing is ever told to a user and then unsaid. */
 function markWithheld(f){
-  if(!f || !f.fxid || !isPublisher()) return;   // build 340 — no local stamp either: it would be a label no write backs
+  if(!fixtureInventoryCurrent() || !f || !f.fxid || !isPublisher()) return;   // build 340 — no local stamp either: it would be a label no write backs
   /* NOT removed from afState.archive — the display reads it, and a published pick must survive the
      bar rising. That single line is the whole of Ken's bug. */
   /* build 280 — `archiveWritable()` rather than `supa`: this is the call that fired 130 refused
@@ -13295,23 +13309,24 @@ function markWithheld(f){
   const undo = () => { _withheldStamped.delete(f.fxid);
                        if(afState.archive && afState.archive[f.fxid]) afState.archive[f.fxid].withheldAt = null; };
   /* build 280 — queued behind the session's first write until that one has been answered. */
-  if(archiveProbeSent && !archiveProbeDone){ _withheldWaiting.push({ fxid: f.fxid, at, undo }); return; }
+  if(archiveProbeSent && !archiveProbeDone){ _withheldWaiting.push({ fxid: f.fxid, at, undo, inventory:_fixtureInventory }); return; }
   archiveProbeSent = true;
   withholdWrite(f.fxid, at, undo);
 }
 /* One withhold write, and the release of anything queued behind the session's first. */
-function withholdWrite(fxid, at, undo){
+function withholdWrite(fxid, at, undo, inventory=_fixtureInventory){
   const settle = () => {
     if(archiveProbeDone) return;
     archiveProbeDone = true;
     const q = _withheldWaiting; _withheldWaiting = [];
     /* Refused: nothing else is sent and every optimistic stamp is released, so the next load can
        try again. Allowed: the queue drains immediately and no stamp was lost to the probe. */
-    for(const wq of q){ if(archiveWritable()) withholdWrite(wq.fxid, wq.at, wq.undo); else wq.undo(); }
+    for(const wq of q){ if(archiveWritable() && fixtureInventoryCurrent(wq.inventory)) withholdWrite(wq.fxid, wq.at, wq.undo, wq.inventory); else wq.undo(); }
   };
+  if(!fixtureInventoryCurrent(inventory)){undo();settle();return;}
   try{
     fixtureTable('predictions').update({ withheld_at: at }).eq('fxid', fxid)
-      .then(r => { if(r && r.error && archiveFailure('withhold', r.error)) undo(); settle(); },
+      .then(r => { if(!fixtureInventoryCurrent(inventory)){undo();settle();return;} if(r && r.error && archiveFailure('withhold', r.error)) undo(); settle(); },
             e => { archiveFailure('withhold', e); undo(); settle(); });
   }catch(e){ archiveFailure('withhold', e); undo(); settle(); }
 }
@@ -13396,11 +13411,11 @@ async function stampPublicationPrices(rows){
   }
 }
 function predictionWriteContext(){
-  return {client:supa,owner:authUser&&authUser.id,epoch:_cloudAccountEpoch,authority:_publisherAuthority};
+  return {client:supa,owner:authUser&&authUser.id,epoch:_cloudAccountEpoch,authority:_publisherAuthority,inventory:_fixtureInventory};
 }
 function predictionWriteCurrent(c){
   return !!(c&&c.client===supa&&c.owner&&authUser&&c.owner===authUser.id&&c.epoch===_cloudAccountEpoch
-    &&c.authority===_publisherAuthority&&isPublisher());
+    &&c.authority===_publisherAuthority&&isPublisher()&&fixtureInventoryCurrent(c.inventory));
 }
 function predictionQueuedBeforeKickoff(r){
   const ko=kickoffUTC(r.kickoff,r.ktime);
@@ -13501,7 +13516,7 @@ const _leanSent = new Set();
 let _leanTimer = null;
 let _leans = { state: 'pending', byFx: new Map(), record: null, edition: null };
 function archiveLean(L, f, p, lean){
-  if(!supa || !isPublisher() || !f || !f.fxid || !lean || !archiveWritable()) return;
+  if(!fixtureInventoryCurrent() || !supa || !isPublisher() || !f || !f.fxid || !lean || !archiveWritable()) return;
   if(kickoffPassed(f) || _leanSent.has(f.fxid) || _leans.byFx.has(f.fxid)) return;
   const d = kickoffUTC(f.date, f.time), ms = d ? d.getTime() : Date.parse((f.date || '') + 'T00:00:00Z');
   if(!ms || isNaN(ms) || ms - Date.now() > LEAN_AHEAD_DAYS * 86400000) return;
@@ -13512,10 +13527,15 @@ function archiveLean(L, f, p, lean){
   clearTimeout(_leanTimer); _leanTimer = setTimeout(flushLeans, 3000);
 }
 async function flushLeans(){
-  if(!_leanQueue.size || !archiveWritable()) return;
+  const inventory=_fixtureInventory;
+  if(!fixtureInventoryCurrent(inventory) || !_leanQueue.size || !archiveWritable()) return;
   const rows = [..._leanQueue.values()]; _leanQueue.clear();
   try{
     for(let i = 0; i < rows.length; i += 100){
+      if(!fixtureInventoryCurrent(inventory)){
+        for(const row of rows.slice(i))_leanSent.delete(row.fxid);
+        return;
+      }
       const r = await fixtureTable(LEAN_TABLE).upsert(rows.slice(i, i + 100), { onConflict: 'fxid', ignoreDuplicates: true });
       if(r && r.error){ try{ console.warn('MatchMind: lean write refused -', r.error.message); }catch(_){} }
     }
@@ -18536,7 +18556,8 @@ function skillProven(L){ const s = skillOf(L); return !!(s && s.ready && s.prove
    the feed has already painted, so the user never waits on a measurement they didn't ask for. */
 let _skillTimer = null;
 function refreshSkills(){
-  if(_skillTimer) return;
+  if(_skillTimer || !fixtureInventoryCurrent())return;
+  const inventory=_fixtureInventory;
   if(!isPublisher()) return;   // build 324 — devices read the shared record; only the publisher measures
   afState.skill = afState.skill || {};
   afState.gate  = afState.gate  || {};   // build 128 — each competition's own measured publish bar
@@ -18561,6 +18582,7 @@ function refreshSkills(){
   }).map(L=>L.id);
   if(!todo.length){ _measuresPassDone = Date.now(); return; }   // build 324 — nothing stale: the pass is complete
   const step = async ()=>{
+    if(!fixtureInventoryCurrent(inventory)){_skillTimer=null;return;}
     const id = todo.shift();
     if(id == null){ _skillTimer = null; _measuresPassDone = Date.now(); saveState();
       /* BUILD 311 — `lastTab` is only ever assigned from `navTo(t)`, and `t` comes from
@@ -18586,7 +18608,9 @@ function refreshSkills(){
         const row = { lid: +id, gate: gate, skill: sk, data_size: (g.size != null ? g.size : (L.matches||[]).length),
                       build: APP_BUILD, computed_at: new Date().toISOString() };
         try{
+          if(!fixtureInventoryCurrent(inventory)){_skillTimer=null;return;}
           const w = await supa.from(MEASURES_TABLE).upsert(row, { onConflict: 'lid' });
+          if(!fixtureInventoryCurrent(inventory)){_skillTimer=null;return;}
           if(w && w.error) throw w.error;
           _measuresWritten++;
           SHARED_MEASURES[String(id)] = row;
@@ -19038,6 +19062,8 @@ function runBacktest(){
 const RECONSTRUCTED = -1;
 const BACKFILL_DAYS = 60;   // build 143 — Ken: "Fill in the last 60 days"
 async function backfillPredictions(){
+  const inventory=_fixtureInventory;
+  if(!fixtureInventoryCurrent(inventory))return;
   const out = $('archOut'); if(!out) return;
   if(!supa){ out.innerHTML = '<div class="subnote">This needs the cloud backend.</div>'; return; }
   if(!isPublisher()){ out.innerHTML = '<div class="subnote">Only the publisher account can fill the record.</div>'; return; }   // build 340
@@ -19116,6 +19142,7 @@ async function backfillPredictions(){
     }
     // ignoreDuplicates: a real pre-match prediction always outranks a rebuilt one
     for(let i=0;i<rows.length;i+=200){
+      if(!fixtureInventoryCurrent(inventory))return;
       const { error: upErr } = await fixtureTable('predictions')
         .upsert(rows.slice(i,i+200), { onConflict:'fxid', ignoreDuplicates:true });
       if(upErr) throw upErr;
@@ -19267,7 +19294,7 @@ async function renderArchiveDay(){
 /* Release default: provider correspondence does not clear third-party visual rights.
    This source-only option has no URL/localStorage override. Keep logo metadata for
    numeric team-id model inputs; never pass its cached URLs to a rendering sink. */
-const THIRD_PARTY_BRANDING_ENABLED = true;   // owner, 2026-11-21: provider rights confirmed; crests and league logos as in Build 355
+const THIRD_PARTY_BRANDING_ENABLED = false;
 function regLogo(t){ if(t && t.name && t.logo) afState.logos[t.name] = t.logo; }
 function crest(name, big=false){
   const cls = 'crest' + (big ? ' big' : '');
@@ -20955,6 +20982,11 @@ function dedupeProviders(rows){
   });
 }
 let _leaguesLoadedAt = 0;
+let _fixtureInventory = null;
+function fixtureInventoryCurrent(load = _fixtureInventory){
+  return !!(load && load === _fixtureInventory && load.state === 'ready'
+    && fixtureDeliveryCurrent(load) && fixtureRawCurrent() && load.day === todayStrLocal());
+}
 let _loadIssues = [];   // build 123 — competitions that failed to load even after a retry
 /* BOOT RECOVERY 2026-12-07 — bounded recovery of transient fixture-read failures. One re-read pass
    existed; incident day (2026-12-05) proved one is not enough when the provider returns 500s for a
@@ -21293,7 +21325,7 @@ let _leanFtProbe = null;
 function leanHasFt(){
   if(_leanFt !== null) return Promise.resolve(_leanFt);
   if(!_leanFtProbe) _leanFtProbe = (async () => {
-    try{ const q = await fixtureTable(LEAN_VIEW).select('ft_h,ft_a').limit(1); _leanFt = !q.error; }
+    try{ const q = await publicReadRequest(()=>fixtureTable(LEAN_VIEW).select('ft_h,ft_a').limit(1),_fixtureDelivery); _leanFt = !q.error; }
     catch(e){ _leanFt = false; }
     return _leanFt;
   })();
@@ -21667,7 +21699,7 @@ async function histSave(map){
      **sequential 57 s with 0 errors; parallel abandoned past twice that.** Build 208 stands, and
      the lever that would actually work is the server's 1,000-row page cap - a project setting, not
      a code change. */
-async function fetchLeagueFixtures(id, sinceOv, untilOv, exclusiveUntil){
+async function fetchLeagueFixtures(id, sinceOv, untilOv, exclusiveUntil, deadline){
   if(supa && !(await fixtureAccess()))return {data:null,error:{message:'Private fixture history requires source authorization'},pages:0};
   const source={client:supa,owner:authUser&&authUser.id||null,epoch:_cloudAccountEpoch};
   let out = [], from = 0, pages = 0;
@@ -21726,14 +21758,18 @@ async function fetchLeagueFixtures(id, sinceOv, untilOv, exclusiveUntil){
     const until = untilOv || leagueAheadCutoff();
     if(!LEAGUE_BLOBS) q = exclusiveUntil ? q.gte('date', since).lt('date', until)
                                          : q.gte('date', since).lte('date', until);
-    const { data, error } = await q.order('date').order('fxid').range(from, from + PAGE - 1);
+    q=q.order('date').order('fxid').range(from, from + PAGE - 1);
+    const { data, error } = deadline
+      ? await publicReadRequest(()=>q,source,deadline).catch(error=>({data:null,error}))
+      : await q;
     if(!fixtureDeliveryCurrent(source)||!fixtureRawCurrent())return {data:null,error:{message:'Private source authority changed during history read'},pages:0};
     if(error) return { data:null, error };
-    out = out.concat(data || []);
+    if(!Array.isArray(data)) return {data:null,error:Error('Invalid fixture response'),pages};
+    out = out.concat(data);
     pages++;
-    if(!data || data.length < PAGE) break;      // short page = the end
+    if(data.length < PAGE) break;
     from += PAGE;
-    if(from > 20000) break;                     // hard stop; no league has 20k fixtures
+    if(from > 20000) return {data:null,error:Error('Fixture page limit reached'),pages};
   }
   // more than one page means this competition WOULD have been truncated before build 123
   /* BUILD 298 — the wire carries ids; the URLs are rebuilt here so nothing downstream changes. */
@@ -21753,25 +21789,33 @@ async function fetchLeagueFixtures(id, sinceOv, untilOv, exclusiveUntil){
    `predictions` (SQL ledger, build 199) — so it is a total order rather than a tiebreak that might
    still tie. A future caller pointed at a table with no `fxid` gets a loud PostgREST error rather
    than quietly unstable pages, which is the right way round. */
-async function fetchAllRows(table, cols, apply, orderCol){
+async function fetchAllRows(table, cols, apply, orderCol, deadline){
+  const inventory=deadline ? _fixtureInventory : null;
   let out = [], from = 0;
   for(;;){
     let q = fixtureTable(table).select(cols);
     q = apply ? apply(q) : q;
     q = q.order(orderCol || 'fxid');
-    const { data, error } = await q.range(from, from + PAGE - 1);
+    q=q.range(from, from + PAGE - 1);
+    if(inventory && (inventory!==_fixtureInventory || !fixtureRawCurrent()))throw Error('Inventory source changed');
+    const { data, error }=deadline ? await publicReadRequest(()=>q,inventory,deadline) : await q;
     if(error) return { data:null, error };
+    if(deadline && !Array.isArray(data))throw Error('Invalid archive response');
     out = out.concat(data || []);
     if(!data || data.length < PAGE) break;
     from += PAGE;
-    if(from > 50000) break;
+    if(from > 50000){
+      if(deadline)throw Error('Archive page limit reached');
+      break;
+    }
   }
   return { data: out, error:null };
 }
 
 /* The archive is what makes a prediction permanent rather than a thing the app recalculates.
    Pulled once per session, keyed by fixture, covering the window the feed can show (build 62). */
-async function loadArchive(){
+async function loadArchive(inventory,deadline){
+  const current=()=>!inventory || (_fixtureInventory===inventory && fixtureDeliveryCurrent(inventory) && fixtureRawCurrent());
   /* F9, independent review: this exit left `_archiveRead` at whatever it already held, so a stale
      'loaded' could outlive the client it described. Not reachable with harm today - `supa` is only
      nulled when createClient itself throws, before any successful read, and the archive branch of
@@ -21786,13 +21830,14 @@ async function loadArchive(){
        new round trip. */
     const { data, error } = await fetchAllRows('predictions',
       'fxid,kickoff,ktime,pick,pick_prob,market,made_at,withheld_at,final_pick,p_home,p_draw,p_away,xg_home,xg_away,build',   /* build 349 - the ORIGINAL kick-off, for the void rule */
-      q => q.gte('kickoff', from));
+      q => q.gte('kickoff', from), undefined, deadline);
+    if(!current())return;
     if(error || !data){ _archiveRead = 'failed'; return; }
     const m = {};
     for(const r of data) m[r.fxid] = archiveRow(r);
     afState.archive = m;
     _archiveRead = 'loaded';
-  }catch(e){ _archiveRead = 'failed'; }
+  }catch(e){ if(current())_archiveRead = 'failed'; }
 }
 
 /* ══ BUILD 286 — THE SETTLED HALF, FETCHED AFTER THE FEED IS ALREADY USABLE ═══════════════════
@@ -21817,15 +21862,18 @@ const TIPS_SEED_WAIT_MS = 900000;
 let _histBackfillRunning = false;
 async function backfillSettledHistory(ids){
   const personalOwner=_personalOwner, personalEpoch=_cloudAccountEpoch;
-  if(_histBackfillRunning || !supa || !ids || !ids.length) return;
-  _histBackfillRunning = true;
+  const inventory=_fixtureInventory;
+  if(_histBackfillRunning===inventory || !fixtureInventoryCurrent(inventory) || !ids || !ids.length)return;
+  _histBackfillRunning=inventory;
   const from = cacheCutoff(), settleAt = historySettleCutoff();
   let filled = 0;
   try{
     for(const id of ids){
+      if(!fixtureInventoryCurrent(inventory))break;
       let L = afState.leagues[id];
       const readAt = new Date().toISOString();   // build 344 — stamped BEFORE the read: a row written during it is re-read next time
       const { data, error } = await fetchLeagueFixtures(id, from, settleAt, true);
+      if(!fixtureInventoryCurrent(inventory))break;
       if(error || !data || !data.length) continue;
       /* ⚠ BUILD 286, SECOND PASS — AN OUT-OF-SEASON COMPETITION HAS NOTHING IN THE RECENT WINDOW,
          SO IT NEVER REACHED `merged` AT ALL. Measured on a genuine cold boot of the first draft:
@@ -21902,8 +21950,8 @@ async function backfillSettledHistory(ids){
       await new Promise(r => setTimeout(r, HIST_BACKFILL_GAP_MS));
     }
   }catch(e){ /* a competition that fails simply keeps its thin history until the next load */ }
-  _histBackfillRunning = false;
-  if(!filled) return;
+  if(_histBackfillRunning===inventory)_histBackfillRunning=false;
+  if(!filled || !fixtureInventoryCurrent(inventory))return;
   saveState();
   try{ refreshSkills(); }catch(e){}          // the gates re-open as the history lands
   try{ gradeFromHistory(); }catch(e){}
@@ -22138,15 +22186,33 @@ function applyGatePass(L, display, personalOwner=_personalOwner, personalEpoch=_
      the decision that reads it. */
 }
 async function loadCloudLeagues(force){
-  if(supa && !(await fixtureAccess())){ loadSharedRecords(); await loadFixturePresentation(); return; }
-  const fixtureSource={client:supa,owner:authUser&&authUser.id||null,epoch:_cloudAccountEpoch};
-  const personalOwner=_personalOwner, personalEpoch=_cloudAccountEpoch;
-  if(!supa) return;
+  if(!supa)return;
+  const fixtureSource={client:supa,owner:authUser&&authUser.id||null,epoch:_cloudAccountEpoch,
+    state:'loading',day:todayStrLocal(),started:Date.now()};
+  if(_fixtureInventory && fixtureDeliveryCurrent(_fixtureInventory)){
+    if(_fixtureInventory.state==='loading')return;
+    if(!force && (_histBackfillRunning || (_fixtureInventory.day===fixtureSource.day
+        && Date.now()-_fixtureInventory.started<5*60*1000)))return;
+  }
+  const reuseArchive=fixtureInventoryCurrent() && _archiveRead==='loaded' && afState.archive;
+  _fixtureInventory=fixtureSource;
+  clearTimeout(archiveTimer);clearTimeout(_leanTimer);
+  archiveQueue.clear();
+  for(const r of driftQueue.values()){
+    const a=afState.archive?.[r.fxid];
+    if(a && a.finalPick===r.final_pick)a.finalPick=r._wasFinal || null;
+  }
+  driftQueue.clear();
+  for(const id of _leanQueue.keys())_leanSent.delete(id);
+  _leanQueue.clear();
+  _bootRecoveryPasses=0;_bootReadErrors=[];
+  try{
+  if(!(await fixtureAccess())){
+    if(fixtureDeliveryCurrent(fixtureSource)){loadSharedRecords();await loadFixturePresentation();}
+    return;
+  }
   if(!_leaguesLoadedAt){await restoreRecentCache();if(!fixtureDeliveryCurrent(fixtureSource)||!fixtureRawCurrent())return;void migrateRecentCache();}
-  /* BUILD 208 — the throttle is tested BEFORE anything is fetched. It used to sit BELOW
-     `await loadArchive()`, so a call that was about to decline still paid for three or four
-     `predictions` pages first. */
-  if(!force && Date.now()-_leaguesLoadedAt < 5*60*1000) return;   // throttle
+  const personalOwner=_personalOwner, personalEpoch=_cloudAccountEpoch;
   /* BUILD 298 — the competition map must be in hand BEFORE any row is hydrated, because
      `hydrateLeanRow` fills lname/lcountry/llogo from it and never overwrites. Awaited here rather
      than fired alongside: 227 rows and ~27 KB once, against the 101 bytes per fixture row it
@@ -22157,7 +22223,6 @@ async function loadCloudLeagues(force){
   await loadBoard();            // build 337 — and the robot's board, for the same reason
   await loadLeans();            // build 362 - frozen Leans, so the pass never re-sends one
   loadSharedRecords();          // build 325 - one engine record for every device, not awaited
-  try{
     const today = todayStrLocal();
     /* build 279 — opened BEFORE the requests are built, because it decides how far back each one
        reaches. A competition with settled history cached locally is read only from the settle
@@ -22205,7 +22270,6 @@ async function loadCloudLeagues(force){
        concurrent, so the extra fan-out only saturates the connection. `count:'exact'` to size the
        pages first was measured too and costs a whole round trip (1,333ms) to save one. Round trips
        were never the bottleneck here, and an "optimisation" would have shipped a regression. */
-    const archiveReady = afState.archive ? Promise.resolve(null) : loadArchive();
     /* 🚨 BUILD 220 — FETCHED IN BATCHES, NOT ALL AT ONCE. Eleven leagues x up to three pages of
        `select('*')` over a table with three jsonb columns, all in flight together, is what put the
        server over its statement timeout — Ken saw eight of eleven competitions fail to load, and
@@ -22213,104 +22277,64 @@ async function loadCloudLeagues(force){
        Four at a time keeps the pipe busy without stacking eleven heavy sorts on one connection.
        It costs wall-clock on a good connection and it is the right trade: a load that takes longer
        and SUCCEEDS beats one that is faster and drops most of the competitions. */
-    const runBatched = async (ids, size) => {
-      const out = [];
-      for(let i = 0; i < ids.length; i += size)
-        out.push(...await Promise.all(ids.slice(i, i + size).map(id => fetchLeagueFixtures(id))));
-      return out;
+    const deadline=fixtureSource.started+90000;
+    const active=()=>_fixtureInventory===fixtureSource && fixtureDeliveryCurrent(fixtureSource) && fixtureRawCurrent();
+    const runBatched = async ids => {
+      const out=[];
+      for(let i=0;i<ids.length;i+=LEAGUE_FETCH_BATCH){
+        if(!active())return null;
+        if(Date.now()>=deadline){
+          out.push(...ids.slice(i).map(()=>({data:null,error:Error('Inventory read deadline exceeded')})));
+          break;
+        }
+        out.push(...await Promise.all(ids.slice(i,i+LEAGUE_FETCH_BATCH).map(async id=>{
+          try{
+            const result=await fetchLeagueFixtures(id,undefined,undefined,undefined,deadline);
+            if(result && (result.error || Array.isArray(result.data)))return result;
+            return {data:null,error:Error('Invalid fixture response')};
+          }catch(error){return {data:null,error};}
+        })));
+      }
+      return active()?out:null;
     };
-    const [, results] = await Promise.all([
-      archiveReady,
-      runBatched(COMP_IDS, LEAGUE_FETCH_BATCH)
-    ]);
-    if(!fixtureDeliveryCurrent(fixtureSource))return;
-    if(!fixtureRawCurrent()){fixtureDetachRaw(_fixtureDelivery);await loadFixturePresentation();return;}
-    const bad = (r) => !!(r.error || !r.data || !r.data.length);
-    const retryIdx = results.map((r,i)=> bad(r) ? i : -1).filter(i=>i>=0);
-    if(retryIdx.length){
-      const retried = await Promise.all(retryIdx.map(i => fetchLeagueFixtures(COMP_IDS[i])));
-      retryIdx.forEach((i,k)=>{ results[i] = retried[k]; });
+    const archiveReady=reuseArchive ? Promise.resolve() : loadArchive(fixtureSource,deadline);
+    const [, results]=await Promise.all([archiveReady,runBatched(COMP_IDS)]);
+    const retry = async indices => {
+      const reads=await runBatched(indices.map(i=>COMP_IDS[i]));
+      if(!reads)return false;
+      indices.forEach((index,i)=>{results[index]=reads[i];});
+      return true;
+    };
+    if(!active() || !results)return;
+    const retryIdx=results.flatMap((r,i)=>r.error || !r.data.length?[i]:[]);
+    if(retryIdx.length && Date.now()<deadline && !(await retry(retryIdx)))return;
+    // Preserve the first retry and two extra passes for errors only.
+    let passes=0;
+    for(;passes<2;passes++){
+      const errIdx=results.flatMap((r,i)=>r.error?[i]:[]);
+      if(!errIdx.length || Date.now()+2000>=deadline)break;
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      if(!active() || !(await retry(errIdx)))return;
     }
-    /* BOOT RECOVERY 2026-12-07 — BOUNDED RE-READ OF ERRORED READS ONLY. `bad()` above also catches
-       legitimately empty results and that single pass stays untouched; this loop re-reads only reads
-       that ERRORED, at most 2 extra passes, 2 s apart, re-checking delivery currency between passes.
-       The counter is bounded diagnostics (readState surfaces it), never a gate. */
-    _bootRecoveryPasses = 0;
-    for(;;){
-      const errIdx = results.map((r,i)=> (r && r.error) ? i : -1).filter(i=>i>=0);
-      if(!errIdx.length || _bootRecoveryPasses >= 2) break;
-      _bootRecoveryPasses++;
-      await new Promise(r => setTimeout(r, 2000));
-      if(!fixtureDeliveryCurrent(fixtureSource))return;
-      if(!fixtureRawCurrent()){fixtureDetachRaw(_fixtureDelivery);await loadFixturePresentation();return;}
-      const re = await Promise.all(errIdx.map(i => fetchLeagueFixtures(COMP_IDS[i])));
-      errIdx.forEach((i,k)=>{ results[i] = re[k]; });
-    }
-    _bootReadErrors = COMP_IDS.map((id,i)=> (results[i] && results[i].error) ? id : null).filter(v=>v!==null).slice(0,12);
-    if(!fixtureDeliveryCurrent(fixtureSource))return;
-    if(!fixtureRawCurrent()){fixtureDetachRaw(_fixtureDelivery);await loadFixturePresentation();return;}
+    if(!active())return;
+    _bootRecoveryPasses=passes;
+    _bootReadErrors=COMP_IDS.filter((id,i)=>results[i].error).slice(0,12);
     /* build 344 — a competition whose read FAILED did not receive [cache end, settleAt), so its cache is not
        re-written with a later `to` (that would skip the gap for good). It keeps the cache it had. */
     const _readOk = {};
     COMP_IDS.forEach((id, i) => { const r = results[i]; if(r && !r.error) _readOk[id] = 1; });
-    /* ══ BUILD 215 — A COMPETITION COULD VANISH SILENTLY ON A COLD START ═════════════════════════
-       Build 123's promise is "a competition that fails to load must never vanish silently", and it
-       was only half-kept. The old line required `afState.leagues[id]` — meaning "it was there last
-       time" — so on a COLD START (cleared cache, new install, first run) `afState.leagues` is empty
-       and EVERY failure was filtered out. It caught a competition disappearing and was blind to one
-       that never arrived.
-       FOUND 2026-08-26 by build 214's badge, which read `Live · 10/11` and stayed there: Eredivisie
-       was absent, `_loadIssues` was `[]`, and nothing on any screen said so.
-
-       THE REPAIR IS TO STOP CONFLATING TWO THINGS. `bad()` is true both for a fetch that ERRORED and
-       for one that legitimately returned no rows, and those deserve different answers:
-         - an ERROR is a failure. Say so always, cold start or not — there is nothing to compare against
-           and nothing ambiguous about it.
-         - an EMPTY result is "this competition has nothing to show", which is only newsworthy if it
-           HAD something last time. That is the disappearance build 123 was written for, and its
-           caution is kept exactly as it was.
-       So a first-run fetch failure is now named, and a genuinely empty competition still is not. */
-    /* ⚠ BUILD 282 — THE SECOND BANNER, SAME CAUSE AS THE FIRST, SEEN BY KEN AFTER 281 FIXED
-       THE FIRST: "4 competitions kept from the last load — they did not refresh this time, so their
-       fixtures may be behind."
-
-       They refreshed perfectly. They are RESTING. Since 279 an out-of-season competition's bounded
-       read returns no rows, so it is absent from `leagues`, the merge takes the kept branch, and
-       build 215's backstop counts it as carried-over. **Build 222's warning is about FIXTURES BEING
-       STALE, and a competition between seasons has no fixtures to be stale.**
-
-       281 fixed `_loadIssues` and left this — the same error a third time. So the fix now belongs to
-       the PREDICATE rather than to one of its readers: `resting` is computed once, here, and BOTH
-       banners read it. A competition is resting when the fetch SUCCEEDED, returned nothing, and the
-       cache supplied its history. Anything else — an error, or an empty result with no cache behind
-       it — is reported exactly as before. */
-    const restingIds = {};
-    COMP_IDS.forEach((id, i) => {
-      const r = results[i];
-      if(r && !r.error && (!r.data || !r.data.length) && (histCache[String(id)] || _histFtDiscarded.has(String(id)))) restingIds[id] = 1;   // build 320 — a discarded cup cache is still a resting cup
+    // A successful zero-row response is complete. Never keep its old upcoming fixtures.
+    const restingIds={};
+    _loadIssues=COMP_IDS.flatMap((id,i)=>{
+      const r=results[i];
+      if(r.error)return [afState.leagues[id]?.name || ('competition '+id)];
+      if(!r.data.length)restingIds[id]=1;
+      return [];
     });
-    _loadIssues = COMP_IDS
-      .map((id,i)=>{
-        const r = results[i], prev = afState.leagues[id];
-        const named = (prev && prev.name) ? prev.name : `competition ${id}`;
-        if(r && r.error) return named;                                  // a real failure, always
-        /* ⚠ BUILD 281 — THIS FIRED FOUR FALSE ALARMS AND BUILD 279 IS WHY.
-           Ken saw: "A-League, Botola Pro, Copa del Rey and Coupe de France did not load this time —
-           a connection hiccup, not a competition change." All four had loaded perfectly; all four
-           are OUT OF SEASON.
-
-           279 bounded the league read to the settle cutoff, so a competition with no recent fixtures
-           now returns ZERO ROWS where it used to return two years of history — and `prev` exists,
-           because the cache put it there. 279's own entry states the trap in as many words: an empty
-           result meant "this competition has nothing" before, and means "nothing has changed here
-           since the settle cutoff" after. **I applied that to the merge and not to this alarm**,
-           which is the same mistake twice in one build, one line apart in consequence.
-
-           An empty fetch is only newsworthy when the history did NOT come from cache. */
-        if((!r || !r.data || !r.data.length) && prev && !restingIds[id]) return named;
-        return null;
-      })
-      .filter(Boolean);
+    if(_loadIssues.length){
+      if(lastTab==='predict')renderFixtures();
+      return;
+    }
     /* build 123 — which competitions needed more than one page. Kept so the About screen can show
        it: this is the fingerprint of the bug that hid Brasileirão, and if it ever silently returns
        to one page for a league that should have thousands of rows, that number is the evidence. */
@@ -22411,7 +22435,7 @@ async function loadCloudLeagues(force){
          site says the same. */
       if(L.upcoming.length || L.matches.length){ registerLeagueDampen(L); leagues[L.id]=L; order.push(L.id); }
     }
-    if(order.length){
+    {
       /* BUILD 215 — THE BACKSTOP, and it is the half that cannot be argued with. `_loadIssues`
          reasons about WHY a competition is absent and can still be wrong about a failure mode nobody
          has met yet. This just counts: eleven were asked for, how many are here? Any shortfall is
@@ -22439,7 +22463,7 @@ async function loadCloudLeagues(force){
       const merged = {};
       for(const id of COMP_IDS){
         if(leagues[id]) { merged[id] = leagues[id]; }
-        else if(afState.leagues && afState.leagues[id]) { merged[id] = afState.leagues[id];
+        else if(!restingIds[id] && afState.leagues && afState.leagues[id] && !afState.leagues[id]._presentation) { merged[id] = afState.leagues[id];
           /* build 282 — a resting competition is kept, but it is not STALE, so it is not counted. */
           if(!restingIds[id]) keptIds.push(id); }
       }
@@ -22484,7 +22508,7 @@ async function loadCloudLeagues(force){
          this the cold boot flashes "4 competitions did not load", which is the same false alarm
          builds 281 and 282 removed twice, arriving a third time through the progressive read. */
       _loadShort = Math.max(0, COMP_IDS.length - Object.keys(merged).length
-                               - needHistory.filter(id => !merged[id]).length);
+                               - COMP_IDS.filter(id => !merged[id] && restingIds[id]).length);
       _loadKept = keptIds.length;
 
       /* ══ BUILD 279 — THE RESTORE PASS, AND THE BUG IT EXISTS TO FIX ═══════════════════════
@@ -22526,7 +22550,11 @@ async function loadCloudLeagues(force){
         if(HIST_JOINED.has(L2)) continue;      // build 281 — this exact object already carries it
         _histJoinDropped += joinHistory(L2, ms, 'existing');   // build 319 — the fresh boot rows win an overlap
       }
+      if(_loadShort || keptIds.length || !active() || Date.now()>=deadline
+          || _archiveRead!=='loaded' || fixtureSource.day!==todayStrLocal())return;
       afState.leagues = merged; afState.leagueOrder = mergedOrder;
+      _gateThin.clear();_histLanded.clear();
+      fixtureSource.state='ready';
       /* BUILD 316 — HERE, and not in the loop above. `merged` carries the cached history and has
          been through `registerLeagueDampen`, so the pass finally sees the whole match list and the
          fitted constants. Every competition, including ones restored from cache with no fresh rows. */
@@ -22612,6 +22640,7 @@ async function loadCloudLeagues(force){
          football is the defect, so publishing late beats publishing thin. */
       try{
         _histReady.then(() => {
+          if(!fixtureInventoryCurrent(fixtureSource))return;
           let filled = 0;
           for(const _id of Array.from(_gateThin)){
             const _L = afState.leagues[_id];
@@ -22630,8 +22659,8 @@ async function loadCloudLeagues(force){
       }catch(e){}
       try{
         Promise.race([ _histReady, new Promise(r => setTimeout(r, TIPS_SEED_WAIT_MS)) ])
-          .then(() => dailySharedLoad(todayStrLocal()))
-          .then(() => tipsFrozenEnsure())
+          .then(() => fixtureInventoryCurrent(fixtureSource) && dailySharedLoad(fixtureSource.day))
+          .then(() => {if(fixtureInventoryCurrent(fixtureSource))tipsFrozenEnsure();})
           .catch(() => {});
       }catch(e){}
       refreshDataChip();         // build 214 — the badge now describes what the app is SHOWING
@@ -22640,7 +22669,16 @@ async function loadCloudLeagues(force){
       gradeFromHistory(); saveState();
       if(lastTab==='predict') renderFixtures(); else if(lastTab==='tips') renderTips(); else if(lastTab==='favs') renderFavs();
     }
-  }catch(e){}
+  }catch(e){
+    fixtureSource.state='failed';
+    fixtureSource.error=String((e && e.message) || e).slice(0,160);
+  }finally{
+    if(fixtureSource.state==='loading')fixtureSource.state='failed';
+    if(_fixtureInventory===fixtureSource && fixtureDeliveryCurrent(fixtureSource) && !fixtureRawCurrent()){
+      fixtureDetachRaw(_fixtureDelivery);
+      if(publicReadState('analysis').state==='pending')await loadFixturePresentation();
+    }
+  }
 }
 /* Two records, not one (build 62).
    Every pick made before this build was re-priced each time the app loaded, using data that by then
@@ -23001,16 +23039,20 @@ function boardBuild(){
    database refuses this write from anyone else; this gate is the app saying so too, so a non
    publisher gets a reason instead of a rejected request. */
 async function boardPublish(){
+  const inventory=_fixtureInventory;
+  if(!fixtureInventoryCurrent(inventory))return {ok:false,error:'Fixture inventory is unavailable'};
   if(!isPublisher() || !supa) return { ok: false, error: 'only the publisher writes the board' };
   try{
     clearTimeout(_leanTimer); await flushLeans();   // build 362 - this run's Leans are frozen before the edition is built
     const payload = boardBuild();
+    if(!fixtureInventoryCurrent(inventory))throw Error('Fixture inventory changed');
     const w = await fixtureTable(RECORDS_TABLE).upsert(
       { key: BOARD_RECORD_KEY, payload: payload, build: APP_BUILD,
         computed_at: new Date().toISOString() }, { onConflict: 'key' });
     if(w.error) throw w.error;
     await loadBoard();
     if(_boardRecord.state!=='loaded')throw Error('Published board could not be verified');
+    if(!fixtureInventoryCurrent(inventory))throw Error('Fixture inventory changed');
     const edition=await supa.rpc('matchmind_publish_display_v1',{});
     if(edition.error||!edition.data||edition.data.version!=='matchmind-display/1'||!fixtureText(edition.data.edition_id,80)||!Number.isFinite(Date.parse(edition.data.as_of)))throw Error('Bounded public display publication failed');
     await loadLeans();   // build 362
@@ -23113,6 +23155,8 @@ function aiShadowA1(L, f, P, hm, am){
            pW: +adj.pW.toFixed(4), pD: +adj.pD.toFixed(4), pL: +adj.pL.toFixed(4) };
 }
 async function aiShadowRun(){
+  const inventory=_fixtureInventory;
+  if(!fixtureInventoryCurrent(inventory))return {ok:false,error:'Fixture inventory is unavailable'};
   const credential=credentialContext();
   if(!isPublisher() || !supa) return { ok: false, error: 'only the publisher runs the AI shadow test' };
   /* build 347 (WO-45) - paused: nothing below runs, so no table read, no call to the function, no row */
@@ -23171,6 +23215,7 @@ async function aiShadowRun(){
       err: errText
     };
     credentialCheck(credential);
+    if(!fixtureInventoryCurrent(inventory))return {ok:false,error:'Fixture inventory changed'};
     const ins = await supa.from(AI_SHADOW_TABLE).insert(row);
     if(ins.error){ writeFailed++; errs.push(String(ins.error.message || ins.error).slice(0, 120)); }
     else {
@@ -23526,6 +23571,8 @@ function engineRecordPayload(preds, res, today){
 /* Run by the publisher robot after it publishes. Never by any other account: the tally every device
    shows must have exactly one author, or two authors would eventually disagree. */
 async function sharedRecordsPublish(){
+  const inventory=_fixtureInventory;
+  if(!fixtureInventoryCurrent(inventory))return {ok:false,error:'Fixture inventory is unavailable'};
   if(!isPublisher() || !supa) return { ok: false, error: 'only the publisher writes the shared record' };
   try{
     const { data: preds, error } = await fetchAllRows('predictions', 'fxid,kickoff,pick,market,build,withheld_at', null, 'fxid');
@@ -23538,6 +23585,7 @@ async function sharedRecordsPublish(){
       for(const f of (fx || [])){ const s = settledRow(f); if(!unsettled90(s)) res[f.fxid] = s; }   // build 357
     }
     const payload = engineRecordPayload(preds || [], res, todayStrLocal());
+    if(!fixtureInventoryCurrent(inventory))throw Error('Fixture inventory changed');
     const w = await fixtureTable(RECORDS_TABLE).upsert(
       { key: ENGINE_RECORD_KEY, payload: payload, build: APP_BUILD, computed_at: new Date().toISOString() },
       { onConflict: 'key' });
@@ -23555,11 +23603,14 @@ async function sharedRecordsPublish(){
    whole archive and every odds capture - which is exactly why it runs here, once a day, and never
    on a user's device. */
 async function sharedClvPublish(){
+  const inventory=_fixtureInventory;
+  if(!fixtureInventoryCurrent(inventory))return {ok:false,error:'Fixture inventory is unavailable'};
   if(!isPublisher() || !supa) return { ok: false, error: 'only the publisher writes the shared record' };
   try{
     const data = await m15Fetch();
     const built = m15Build(data.preds, data.snaps, data.fx);
     const payload = clvSummary(built.rows);
+    if(!fixtureInventoryCurrent(inventory))throw Error('Fixture inventory changed');
     const w = await fixtureTable(RECORDS_TABLE).upsert(
       { key: CLV_RECORD_KEY, payload: payload, build: APP_BUILD, computed_at: new Date().toISOString() },
       { onConflict: 'key' });
