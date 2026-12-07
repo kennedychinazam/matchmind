@@ -71,14 +71,22 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   .brand{display:flex; align-items:center; gap:8px; font-size:1.25rem; font-weight:800; letter-spacing:.2px; min-width:0; flex-wrap:wrap; row-gap:4px;}
   .brand .ball{font-size:1.35rem;}
   .brandmark{width:26px; height:26px; flex-shrink:0;}
-  .pro{background:linear-gradient(135deg,var(--gold),#e0a72e); color:#1a1405; font-size:.62rem; font-weight:800; padding:3px 8px; border-radius:7px; letter-spacing:.08em;}
-  .chip-status{font-size:.68rem; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:5px 10px; border-radius:20px;}
+  .pro{background:linear-gradient(135deg,var(--gold),#e0a72e); color:#1a1405; font-size:.75rem; font-weight:800; padding:3px 8px; border-radius:7px; letter-spacing:.08em;}
+  .chip-status{font-size:.75rem; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:5px 10px; border-radius:20px; white-space:nowrap;}
   .chip-status b{color:var(--green2); font-weight:600;}
+ /* PQC-20261207 D-05 - a failure verdict on the header chip is never green. */
+ .chip-status.chip-bad b{color:var(--red);}
+ /* PQC-20261207 D-11 - the offline notice, shown on every tab while the device is offline. */
+ .offlinebar{position:fixed; top:0; left:50%; transform:translateX(-50%); width:100%; max-width:520px; z-index:130; background:var(--card); color:var(--text); border-bottom:1px solid var(--border); padding:9px 14px; font-size:.78rem; font-weight:600; text-align:center;}
 
   /* ---------- generic cards & sections ---------- */
   .view{padding:6px 14px 20px;}
   .card{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:16px; margin-bottom:12px;}
-  .sec-label{font-size:.68rem; font-weight:700; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; margin:18px 4px 8px;}
+  .sec-label{font-size:.75rem; font-weight:700; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; margin:18px 4px 8px;}
+/* PQC 2026-12-07 (D-10, D-08): visually hidden page heading; visible focus ring for every
+tabindex target (match rows, stars, picker rows, date pill). */
+.vh{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;}
+[tabindex]:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
   .hidden{display:none !important;}
   .muted{color:var(--muted); font-size:.84rem;}
 
@@ -232,7 +240,7 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
    screen. The HIT AREA is extended instead, which is the whole point — a touch target is about the
    thumb, not the paint. `inset` is negative so the box grows outward without moving anything. */
 .compchip{flex:0 1 auto; padding:5px 10px; border-radius:9px; border:1px solid var(--gold);
-          background:transparent; color:var(--gold); font-size:.68rem; font-weight:700; cursor:pointer;
+          background:transparent; color:var(--gold); font-size:.75rem; font-weight:700; cursor:pointer;
           text-transform:none; letter-spacing:0; text-align:right; line-height:1.25;
           position:relative;}
 /* ⚠ -11px, not the -9px that the arithmetic suggests. `inset` on an absolutely positioned child
@@ -254,9 +262,9 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
          background:linear-gradient(135deg,var(--gold2),var(--gold)); border:1px solid var(--gold); cursor:pointer;
          overflow:hidden;}
   .dncur .dnday,.dncur .dndate{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .dncur .dnday{display:block; font-size:.64rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#1a1405; opacity:.75}
+  .dncur .dnday{display:block; font-size:.75rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#1a1405; opacity:.75}
   .dncur .dndate{display:block; font-size:.95rem; font-weight:800; color:#1a1405;}
-  .dnav.dntoday{width:auto; padding:0 12px; font-size:.72rem; font-weight:700; color:var(--gold);}
+  .dnav.dntoday{width:auto; padding:0 12px; font-size:.75rem; font-weight:700; color:var(--gold);}
   /* BUILD 265 — the past-slips rail reuses .datenav, and needs exactly two things the Scores rail
      does not: a real disabled state (Scores hides its Today button instead of disabling anything,
      so no rule existed), and a non-clickable date pill — .dncur is `cursor:pointer` there because
@@ -273,7 +281,11 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   .formflag{font-size:.82rem;margin-right:5px;opacity:.95;flex:0 0 auto}
 .fxrow{display:flex; align-items:center; gap:7px; padding:12px 0; border-bottom:1px solid var(--border);}
   .fxrow:last-child{border-bottom:none;}
-  .fxtime{width:42px; font-size:.73rem; color:var(--muted); font-weight:600; flex-shrink:0;}
+  /* PQC 2026-12-07 (D-19): the date column now reads "7 Dec", not "12/07". Six extra pixels keep
+"22 Dec" on one line above the kick-off time. */
+.fxtime{width:48px; font-size:.73rem; color:var(--muted); font-weight:600; flex-shrink:0; white-space:nowrap;}
+ /* PQC-20261207 D-14 - the live chip inside a fixture row, same slot and width as the kick-off time. */
+ .fxlive{width:48px; font-size:.73rem; font-weight:800; color:var(--green); flex-shrink:0; white-space:nowrap;}
   .fxteams{flex:1; font-size:.9rem; font-weight:600; line-height:1.5;}
   .fxbtn{background:var(--card3); border:1px solid var(--gold); color:var(--gold); font-size:.74rem; font-weight:800; padding:7px 12px; border-radius:10px; cursor:pointer;}
   .lghead{display:flex; align-items:center; gap:8px; font-weight:800; font-size:.9rem; padding:14px 0 6px; border-bottom:1px solid var(--border);}
@@ -354,10 +366,15 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   .iconbtn{background:var(--card); border:1px solid var(--border); color:var(--muted); width:44px; height:44px; border-radius:11px; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
   .topright{display:flex; align-items:center; gap:8px;}
   @media(max-width:360px){
-    .topbar{flex-wrap:wrap; gap:8px;}
-    .topright{margin-left:auto;}
-    .brand{font-size:1.1rem; gap:6px;}
-    .chip-status{padding:5px 8px;}
+    /* PQC 2026-12-07 (D-13): the header stays on ONE row at 320px. The brand may shrink and its
+    wordmark ellipses instead of the status chip wrapping below the logo. Nothing here can push
+    the bar wider than the viewport, so the old overflow risk stays closed. */
+    .topbar{flex-wrap:nowrap; gap:8px;}
+    .topright{margin-left:auto; flex:0 1 auto; min-width:0;}
+    .brand{font-size:1.1rem; gap:6px; min-width:0; flex:0 1 auto; overflow:hidden; flex-wrap:nowrap;}
+    .brand #brandName{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+    .brand .pro{flex-shrink:0;}
+    .chip-status{padding:5px 8px; min-width:0; overflow:hidden; text-overflow:ellipsis;}
   }
   .searchOverlay{position:fixed; inset:0; left:50%; transform:translateX(-50%); width:100%; max-width:520px; background:var(--overlay); backdrop-filter:blur(14px); z-index:120; padding:14px; overflow-y:auto;}
   .searchBar{display:flex; gap:8px; align-items:center; margin-bottom:12px;}
@@ -404,7 +421,9 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
 
   /* match favourite star */
   .mstar{cursor:pointer; color:var(--gold); font-size:1.05rem; flex-shrink:0; width:22px; text-align:center;}
-  .mstar.off{color:var(--muted2);}
+  /* PQC 2026-12-07 (D-10): the off star was --muted2 at 3.21:1 on --card. --muted clears the
+4.5:1 floor on both themes; the star/no-star difference stays visible through the glyph. */
+.mstar.off{color:var(--muted);}
 
   /* favourites row (SofaScore-style): names one line, prediction+star stacked right, whole row taps */
   .favrow{cursor:pointer;}
@@ -546,7 +565,7 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   .sliphead{display:flex; align-items:stretch; gap:1px; background:var(--line);
             border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:10px;}
   .shcell{flex:1; background:var(--card2,var(--card)); padding:9px 6px; text-align:center; min-width:0;}
-  .shcell .k{display:block; font-size:.55rem; letter-spacing:.09em; color:var(--muted);
+  .shcell .k{display:block; font-size:.75rem; letter-spacing:.09em; color:var(--muted);
              text-transform:uppercase; margin-bottom:2px;}
   .shcell .v{display:block; font-size:1.06rem; font-weight:800; line-height:1.15;
              white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -659,6 +678,9 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
 
 <div class="app">
 
+  <!-- PQC-20261207 D-11 - offline notice; wired by offlineNoticeInit, hidden by default. -->
+  <div class="offlinebar hidden" id="offlineBar" role="status"></div>
+
   <div class="topbar">
     <div class="brand"><svg class="brandmark" viewBox="0 0 48 48" aria-hidden="true"><rect x="20.5" y="3" width="7" height="5" rx="1.6" fill="var(--gold)"/><circle cx="24" cy="27" r="16.5" fill="none" stroke="var(--gold)" stroke-width="3.4"/><path d="M15.5 35 V20 L24 29.5 L32.5 20 V35" fill="none" stroke="var(--text)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="brandName"></span> <span class="pro">PRO</span></div>
     <div class="topright">
@@ -678,12 +700,17 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
 
   <div class="toast" id="toast"></div>
 
+  <!-- PQC 2026-12-07 (D-10): the app had no main landmark and no heading. One <main> wraps the
+  views; one visually hidden <h1> names the page. Bottom nav becomes a <nav> below. -->
+  <main id="appMain">
+    <h1 class="vh">MatchMind — statistical football forecasts</h1>
+
   <!-- ================= PREDICT VIEW ================= -->
   <!-- ================= SCORES TAB ================= -->
   <div class="view" id="view-scores">
 
     <div class="sec-label" style="display:flex; justify-content:space-between; align-items:center; gap:8px"><span id="scoresTitle">Today's Matches</span>
-      <button class="compchip" id="segCompsS">🏆 All competitions ▾</button>
+      <button class="compchip" id="segCompsS" aria-expanded="false">🏆 All competitions ▾</button>
     </div>
     <div class="card hidden" id="compsDropS"></div>
     <div class="datebar" id="scoresDateBar"></div>
@@ -704,8 +731,8 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
 
     <div id="fixturesWrap" class="hidden">
       <div class="sec-label" style="display:flex; justify-content:space-between; align-items:center; gap:8px">
-        <span>Upcoming fixtures</span>
-        <button class="compchip" id="segComps">🏆 All competitions ▾</button>
+        <span id="fixturesHead">Upcoming fixtures</span>
+        <button class="compchip" id="segComps" aria-expanded="false">🏆 All competitions ▾</button>
       </div>
       <div class="datebar" id="dateBar"></div>
       <div class="card" id="fixtureList"></div>
@@ -1144,14 +1171,16 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
 
     </div>
 
+  </main>
+
   <!-- ================= BOTTOM NAV ================= -->
-  <div class="bottomnav">
-    <button class="nav-btn active" data-view="scores"><span class="nic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3.2v4.4M20.6 10.1l-4.5 0M18.1 19.4l-3.9-5.3M5.9 19.4l3.9-5.3M3.4 10.1l4.5 0"/></svg></span><span data-i18n="Scores">Scores</span></button>
+  <nav class="bottomnav" aria-label="App sections">
+    <button class="nav-btn active" data-view="scores" aria-current="page"><span class="nic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3.2v4.4M20.6 10.1l-4.5 0M18.1 19.4l-3.9-5.3M5.9 19.4l3.9-5.3M3.4 10.1l4.5 0"/></svg></span><span data-i18n="Scores">Scores</span></button>
     <button class="nav-btn" data-view="predict"><span class="nic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span><span data-i18n="Analysis">Analysis</span></button>
     <button class="nav-btn" data-view="tips"><span class="nic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.7s5.4 3.9 5.4 8.8a5.4 5.4 0 0 1-10.8 0C6.6 6.6 12 2.7 12 2.7z"/><path d="M12 21.3a3.1 3.1 0 0 0 3.1-3.1c0-2.2-3.1-4.5-3.1-4.5s-3.1 2.3-3.1 4.5a3.1 3.1 0 0 0 3.1 3.1z"/></svg></span><span data-i18n="Tips">Tips</span></button>
     <button class="nav-btn" data-view="favs"><span class="nic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.4l2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6L3.2 9.8l6.1-.9z"/></svg></span><span data-i18n="Favs">Favs</span></button>
     <button class="nav-btn" data-view="data"><span class="nic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-3-1.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.3-3l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 3 1.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg></span><span data-i18n="More">More</span></button>
-  </div>
+  </nav>
 
 </div>
 
@@ -1200,7 +1229,7 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 369;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 370;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -3283,7 +3312,7 @@ function publicReadPaint(name){
    /* build 369: a supervised retry is a progress line; a spent, disowned one is not this screen's to narrate.
       Before any read is asked for, the public screen still says what it is about to do. */
    const busy=(s.state==='loading'||owed)&&!(owed&&s.state==='failed'&&!cl.pending&&!cl.timer);
-   el.textContent=busy?'Loading matches…':s.state==='idle'?'No matches yet. Add a competition to start.':s.state==='failed'?(s.accepted&&_presentationUntil>Date.now()?'Refresh failed. Showing the last loaded edition.':'Matches temporarily unavailable.') : '';}
+   el.textContent=busy?'Loading matches…':s.state==='idle'?'No matches yet. Add a competition to start.':s.state==='failed'?(s.accepted&&_presentationUntil>Date.now()?'Refresh failed. Showing the last loaded edition.':'Matches temporarily unavailable.') : s.state==='empty'?'No published matches right now.':'';}   /* MM-PD: empty is a read result, not a blank screen */
  }
  try{refreshDataChip();}catch{}
 }
@@ -3323,7 +3352,14 @@ function publicDataChip(){
  a badge for a window that has closed. The owed retry is checked first, as everywhere else: a cold
  screen still waiting on its one bounded attempt is loading, not unavailable. */
  /* build 369 (MM09 correction): a window that has closed and cannot be reopened has no honest badge but Unavailable, on the resource that is on screen. */
-const text=expired?'Unavailable':owed?'Loading':failed?'Unavailable':accepted?(hours>=7?'Edition · '+hours+'h old':'Published'):!supa?'Unavailable':'Loading';
+/* PQC-20261207 D-05 - honest boot states. A device that is offline says Offline: a neutral
+ state, not the red failure verdict, because the cause is known and not a read fault. A device
+ with no configured backend still says Unavailable. Everything else waiting says Loading. */
+const offlineNow=(typeof navigator!=='undefined'&&navigator.onLine===false);
+const text=expired?'Unavailable':owed?'Loading':offlineNow?'Offline':failed?'Unavailable':accepted?(hours>=7?'Edition · '+hours+'h old':'Published'):!supa?'Unavailable':'Loading';
+ /* PQC-20261207 D-05 - a failure verdict is painted neutral/red, never green. 'Loading' and a
+ loaded state keep the default styling; every failure verdict carries the chip-bad class. */
+ el.classList.toggle('chip-bad', text==='Unavailable'||text==='Edition not accepted'||text==='No edition published'); /* PQC-20261207 D-05 */
  _chipBase='Public';el.textContent='● '+text;el.style.whiteSpace='nowrap';
  el.title=accepted&&Number.isFinite(asOf)?'Published '+new Date(asOf).toISOString().slice(0,16).replace('T',' ')+' UTC':'';return true;
 }
@@ -3519,7 +3555,7 @@ function publishedCompetitionsAccept(value){
 function publishedCompetition(lid){return _publishedCompetitions.byLid.get(lid)||null;}
 async function fixtureDisplayLoad(screen){
  const deadline=arguments[1]||Date.now()+PUBLIC_READ_BUDGET_MS;
- if(!['scores','predictions','history','records','slips'].includes(screen))throw Error('Unsupported display screen');
+ if(!['scores','predictions','history','historyWindow','records','slips'].includes(screen))throw Error('Unsupported display screen');
  if(!supa)throw Error('Display server unavailable');
  if(!fixtureDeliveryCurrent(_fixtureDelivery))fixtureDeliveryReset();
  const c=_fixtureDelivery;
@@ -3540,15 +3576,42 @@ async function fixtureDisplayLoad(screen){
 }
 async function fixtureDisplayAttempt(c,screen,deadline){
  {
-  const r=await publicReadRequest(()=>c.client.rpc('matchmind_display_v1',{screen}),c,deadline);
+  /* MM-PD - TWO HISTORY READS, KEPT APART.
+     'historyWindow' is the edition's own history screen: one request, the current window only, never
+     its keyset pages. Together with 'predictions' it is complete for every fixture the edition carries.
+     'history' is the full record: the same window plus every keyset page, read to the end or failed as
+     a whole (fixtureHistoryPages is unchanged). It is read only by callers that need older fixtures,
+     and a failure here never touches the window or the current predictions. */
+  let payload;
+  if(screen==='history'){
+   const win=await fixtureDisplayLoad('historyWindow',deadline);
+   if(c!==_fixtureDelivery||!fixtureDeliveryCurrent(c))throw Error('Account changed during display read');
+   /* The full record of one edition is immutable. When the window just revalidated names the edition
+      whose full record is already held, the held record is returned and no keyset page is read again.
+      A newer edition clears c.screens, so a held record never outlives its edition. */
+   const held=c.screens.get('history');
+   if(held&&held.edition_id===win.edition_id&&held.as_of===win.as_of)return held;
+   payload={...win,cards:win.cards.slice()};
+   if(FIXTURE_HISTORY_PAGED.has(win)){
+    /* A failed full record is not retried for this edition for FIXTURE_HISTORY_HOLD_MS, so repeated
+       detail opens or archive days cannot become a request storm. A newer edition is read at once. */
+    const failed=c.historyFailed;
+    if(failed&&failed.edition_id===win.edition_id&&failed.as_of===win.as_of&&Date.now()-failed.at<FIXTURE_HISTORY_HOLD_MS)throw Error('History unavailable');
+    try{await fixtureHistoryPages(c,payload,deadline);}   // the server says the edition holds only the window
+    catch(e){if(!/Display edition changed/.test(String(e&&e.message)))c.historyFailed={edition_id:win.edition_id,as_of:win.as_of,at:Date.now()};throw e;}
+   }
+  }else{
+  const r=await publicReadRequest(()=>c.client.rpc('matchmind_display_v1',{screen:screen==='historyWindow'?'history':screen}),c,deadline);
   if(c!==_fixtureDelivery||!fixtureDeliveryCurrent(c))throw Error('Account changed during display read');
   if(r.error)throw Error('Bounded display unavailable');
   /* `history_paged` is the one key a window-only edition adds to the history screen; it is taken off
      before the closed envelope check, which still refuses every other key. */
-  const paged=screen==='history'&&!!r.data&&typeof r.data==='object'&&r.data.history_paged===true;
+  const paged=screen==='historyWindow'&&!!r.data&&typeof r.data==='object'&&r.data.history_paged===true;
   let body=r.data;if(paged){body={...r.data};delete body.history_paged;}
-  const payload=fixtureEnvelope(body,screen),prior=c.screens.values().next().value;
-  if(paged)await fixtureHistoryPages(c,payload,deadline);   // the server says the edition holds only the window   // the server says the edition holds only the window
+  payload=fixtureEnvelope(body,screen==='historyWindow'?'history':screen);
+  if(paged)FIXTURE_HISTORY_PAGED.add(payload);
+  }
+  const prior=c.screens.values().next().value;
   if(c.newestAsOf&&Date.parse(payload.as_of)<c.newestAsOf)throw Error('Obsolete display edition');
   if(prior&&(prior.edition_id!==payload.edition_id||prior.as_of!==payload.as_of)){
    if(Date.parse(payload.as_of)<Date.parse(prior.as_of))throw Error('Obsolete display edition');
@@ -3576,6 +3639,27 @@ async function fixtureDisplayPair(a,b){
    are read to the end: a page that fails, changes edition or never ends fails the whole history read
    rather than showing a silently shortened record. */
 const FIXTURE_HISTORY_MAX_PAGES=400;
+/* MM-PD - window payloads whose edition says older history lives in keyset pages. */
+const FIXTURE_HISTORY_PAGED=new WeakSet(),FIXTURE_HISTORY_HOLD_MS=60000,FIXTURE_BOOT_REUSE_MS=30000;
+/* MM-PD - the fixture ids an fxid-filtered read asks for, or null when the read is not fxid-filtered. */
+function fixtureRequestedIds(ops){
+ let ids=null;
+ for(const[name,args]of ops){if(args[0]!=='fxid')continue;if(name==='eq')ids=(ids||[]).concat([args[1]]);else if(name==='in')ids=(ids||[]).concat(Array.isArray(args[1])?args[1]:[]);}
+ return ids&&ids.map(String);
+}
+/* MM-PD - read the edition window for an fxid-filtered lookup and fall back to the full record only when
+   a requested fixture is not in the window. The full record merges the window first and pages add only
+   fixtures the window lacks, so a fixture found in the window is the same row either way. */
+async function fixtureWindowOrHistory(base,ids){
+ const same=x=>x.edition_id===base.edition_id&&x.as_of===base.as_of;
+ let win=await fixtureDisplayLoad('historyWindow');
+ if(!same(win))[base,win]=await fixtureDisplayPair(base.screen,'historyWindow');
+ const have=new Set([...win.cards,...base.cards].map(r=>String(r.fxid)));
+ if(ids&&ids.every(id=>have.has(id)))return[base,win];
+ let full=await fixtureDisplayLoad('history');
+ if(!same(full))[base,full]=await fixtureDisplayPair(base.screen,'history');
+ return[base,full];
+}
 async function fixtureHistoryPages(c,payload,deadline=Date.now()+PUBLIC_READ_BUDGET_MS){
  const merged=new Map();for(const r of payload.cards)merged.set(r.fxid,r);
  let cursor=null;
@@ -3620,10 +3704,17 @@ function fixtureTable(table){
   if(write)throw Error('Private source writes require publisher authority');
   if(table==='odds_latest'||table==='odds_snapshots'||table==='predictions_retired')throw Error('Private odds captures are unavailable');
   const screen=table==='daily_slips'?'slips':table==='shared_records'?(ops.some(([n,a])=>n==='eq'&&a[0]==='key'&&a[1]==='board')?'predictions':'records'):table==='predictions'?'history':'scores';
-  let payload=await fixtureDisplayLoad(screen);if(!fixtureDeliveryCurrent(c))throw Error('Account changed during display read');
+  const wantIds=fixtureRequestedIds(ops);
+  let payload;
+  if(screen==='history'&&wantIds){
+   /* MM-PD - an fxid lookup in the issued record needs the keyset pages only for fixtures outside the window. */
+   payload=await fixtureDisplayLoad('historyWindow');
+   if(!wantIds.every(id=>payload.cards.some(r=>String(r.fxid)===id)))payload=await fixtureDisplayLoad('history');
+  }else payload=await fixtureDisplayLoad(screen);
+  if(!fixtureDeliveryCurrent(c))throw Error('Account changed during display read');
   let publicRows=fixturePublicRows(table,payload);
-  if((table==='fixtures'||table==='fixtures_lean')&&ops.some(([name,args])=>(name==='eq'||name==='in')&&args[0]==='fxid')){
-   let history;[payload,history]=await fixtureDisplayPair(screen,'history');publicRows=fixturePublicRows(table,payload);
+  if((table==='fixtures'||table==='fixtures_lean')&&wantIds){
+   let history;[payload,history]=await fixtureWindowOrHistory(payload,wantIds);publicRows=fixturePublicRows(table,payload);
    if(!fixtureDeliveryCurrent(c))throw Error('Account changed during display read');
    const merged=new Map();for(const row of [...history.cards,...payload.cards])merged.set(row.fxid,row);publicRows=[...merged.values()];
   }
@@ -3681,15 +3772,22 @@ let _presentationLeanSnapshot = null; // cache present when a display edition wa
    provenance, so the read now records whether it happened.
      'pending' never attempted (no backend, or not reached yet)
      'failed'  attempted and refused, or threw
-     'loaded'  `afState.archive` is what the source actually returned */
+     'loaded'  `afState.archive` is what the source actually returned
+     'window'  MM-PD: a public edition window only; complete for its fixtures, never the whole record */
 let _archiveRead = 'pending';
 async function loadFixturePresentation(){
  const existing=publicReadState('analysis');if(existing.state==='loading'&&existing.promise)return existing.promise;
  const attempt=publicReadBegin('analysis'),c=attempt;
  const run=(async()=>{try{
-  const [p,h]=await fixtureDisplayPair('predictions','history');
+  /* MM-PD - CURRENT PREDICTIONS NO LONGER WAIT FOR THE WHOLE RECORD. The edition's predictions and its own
+     window history are complete for every fixture the edition carries. The keyset pages behind them hold
+     older fixtures only, so a slow or failed page no longer discards a valid current edition. When the full
+     record for this same edition is already held it is used, never fetched here. */
+  const [p,w]=await fixtureDisplayPair('predictions','historyWindow');
   if(!publicReadCurrent('analysis',attempt)){publicReadPaint('analysis');return;}
-  if(p.edition_id!==h.edition_id||p.as_of!==h.as_of)throw Error('Display edition changed during publication read');
+  if(p.edition_id!==w.edition_id||p.as_of!==w.as_of)throw Error('Display edition changed during publication read');
+  const deep=_fixtureDelivery.screens.get('history'),fullRecord=!!(deep&&deep.edition_id===p.edition_id&&deep.as_of===p.as_of);
+  const h=fullRecord?deep:w;
   const cards=new Map();for(const r of [...h.cards,...p.cards])cards.set(r.fxid,r);
   const leagues={},archive={},cloudFix={};
   for(const r of cards.values()){
@@ -3704,7 +3802,9 @@ async function loadFixturePresentation(){
   afState.leagues=leagues;afState.leagueOrder=Object.keys(leagues).map(Number);afState.archive=archive;afState.cloudFix=cloudFix;
   _boardRecord={state:p.board?'loaded':'empty',payload:p.board,computedAt:p.as_of,build:null,at:Date.now()};_boardIx=null;
   _leaguesLoadedAt=Date.now();_loadIssues=[];_bootRecoveryPasses=0;_bootReadErrors=[];_loadShort=0;_presentationUntil=Date.parse(p.expires_at)||0;_presentationAsOf=Date.parse(p.as_of)||0;
-  _archiveRead='loaded';   /* the archive above IS the accepted edition, so a missing row is a read result */
+  /* MM-PD - 'loaded' only when the full record was merged. A window-only archive is 'window', which no
+     publisher or raw-authority path accepts as a complete archive (they test for 'loaded'). */
+  _archiveRead=fullRecord?'loaded':'window';
   {const cl=_coldLoadState();cl.accepted=true;cl.retries=0;cl.last=null;cl.epoch++;cl.pending=false;clearTimeout(cl.timer);cl.timer=null;cl.token=null;}
   publicReadFinish('analysis',attempt,cards.size?'loaded':'empty',{asOf:_presentationAsOf,until:_presentationUntil});
    _presentationLeanSnapshot=_leans;
@@ -3924,10 +4024,10 @@ async function renderMatchContext(L,f,s){
  /* Goals Markets: the grid on the published expected goals, adjusted by 355's own rule to this
     competition's measured base rates (60 months, n >= 30). */
  const grid=publishedGrid(s.xh,s.xa,L,{rates:matchContextRates(C.matches)});
- if(!s.goalsFromCard){$('acc-goals').classList.remove('hidden');$('goalsRows').innerHTML=publishedGoals(grid)||note('Goals probabilities need the published expected goals, which this fixture does not have.');}
+ if(!s.goalsFromCard){$('acc-goals').classList.remove('hidden');$('goalsRows').innerHTML=publishedGoals(grid)||note(s.unread?'Goals figures could not load.':'Goals probabilities need the published expected goals, which this fixture does not have.');}
  /* Half-time / Full-time: 355 renderHTFT, unchanged. It hides itself when the competition has fewer
     than 30 matches with a half-time score, as 355 did. */
- if(!s.htftFromCard){renderHTFT(CL,{home,away});if(!$('acc-htft').classList.contains('hidden'))$('htftBox').insertAdjacentHTML('beforeend',note('Model information. Not an issued pick.'));}
+ if(!s.htftFromCard){renderHTFT(CL,{home,away});if(!$('acc-htft').classList.contains('hidden'))$('htftBox').insertAdjacentHTML('beforeend',note('From recent results. Separate from the published pick.')+note('Model information. Not an issued pick.'));}
  /* Form and head to head: 355 footballEngine.form/h2h on this competition's results, cut at this
     fixture when it has been played, so a played match never shows its own result as prior form. */
  const E=Object.create(footballEngine);E.matches=C.matches;
@@ -3946,7 +4046,7 @@ async function renderMatchContext(L,f,s){
   $('scorerRows').innerHTML=sc.length
    ?sc.map(x=>probRow(`${esc(x.name)} <span class="muted" style="font-size:.72rem">(${esc(x.team)})</span>`,x.prob)).join('')
     +note('Season goal share on the published expected goals. Model information, not an issued pick.')
-   :note(grid?'No goals recorded for these sides in this competition this season yet.':'Scorer probabilities need the published expected goals, which this fixture does not have.');
+   :note(grid?'No goals recorded for these sides in this competition this season yet.':s.unread?'Scorer figures could not load.':'Scorer probabilities need the published expected goals, which this fixture does not have.');
  }
  /* Written analysis: 355 showed its built-in analysis to everyone and asked the AI writer for signed-in
     readers. Same here, from the published numbers. */
@@ -3956,7 +4056,7 @@ async function renderMatchContext(L,f,s){
   const formOnly={home,away,formH,formA,h2h};
   $('analysisText').classList.remove('published-writeup');
   $('analysisText').textContent=publishedLocalAnalysis(formOnly,null);
-  $('verdictBox').textContent=(s.vector?'Goals model unavailable. ':'No published model probabilities. ')+publishedLocalVerdict(s.presentation);
+  $('verdictBox').textContent=(s.vector?'Goals model unavailable. ':s.unread?'Model probabilities could not load. ':'No published model probabilities. ')+publishedLocalVerdict(s.presentation);
   return;
  }
  const pred={pW:s.vector.pW,pD:s.vector.pD,pL:s.vector.pL,lambdaH:s.xh,lambdaA:s.xa,over:grid.over,btts:grid.btts,topByPick:grid.topByPick,topScores:grid.topScores};
@@ -4015,7 +4115,7 @@ function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
   const detailIssued=!!(fixturePrediction&&fixturePrediction.pick),detailRebuilt=!!(fixturePrediction&&fixturePrediction.build===RECONSTRUCTED);
   const _mps = _hps.issued===detailIssued&&_hps.rebuilt===detailRebuilt&&_hps.hasVector===!!v?_hps:presentationState(L, f, fixturePrediction,v); const _ln = _mps.lean;
   { const status=_mps.withheld?presentationStatusChip(_mps,true):_mps.exceptional||_mps.expired?'':_ln?leanDetailChip(f,_ln,_mps.cached):fixturePrediction&&fixturePrediction.pick?'':presentationStatusChip(_mps,true);
-    $('outcomeRows').innerHTML=(v||status?'<div style="margin:2px 0 10px">'+status+(v?fixtureBarHtml({pW:v.pW,pD:v.pD,pL:v.pL}):'')+'</div>':'')+(v?probRow(esc(fixturePrediction?fixturePrediction.home:f.home),v.pW)+probRow('Draw',v.pD)+probRow(esc(fixturePrediction?fixturePrediction.away:f.away),v.pL):empty('Result probabilities not published.')); }
+    $('outcomeRows').innerHTML=(v||status?'<div style="margin:2px 0 10px">'+status+(v?fixtureBarHtml({pW:v.pW,pD:v.pD,pL:v.pL}):'')+'</div>':'')+(v?probRow(esc(fixturePrediction?fixturePrediction.home:f.home),v.pW)+probRow('Draw',v.pD)+probRow(esc(fixturePrediction?fixturePrediction.away:f.away),v.pL):empty(f._pickUnavailable?'Result probabilities could not load.':'Result probabilities not published.')); }
  $('acc-result').classList.remove('hidden');
  $('resultSide').textContent='';$('formNote').classList.add('hidden');
  const xh=fixturePrediction&&typeof fixturePrediction.xg_home==='number'?fixturePrediction.xg_home:a.xg_home,xa=fixturePrediction&&typeof fixturePrediction.xg_away==='number'?fixturePrediction.xg_away:a.xg_away;
@@ -4027,11 +4127,12 @@ function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
     published base-rate counts (publishedRates). Without those counts the goals panel says unavailable rather
     than show an undamped number 355 would not. Model information only: it never replaces an issued pick. */
  const pubComp=publishedCompetition(f._displayCard?f._displayCard.lid:L.id),grid=publishedGrid(xh,xa,L,pubComp);
- const S={xh,xa,vector:v,code:fixturePrediction&&fixturePrediction.pick||null,presentation:_mps};
+ const S={xh,xa,vector:v,code:fixturePrediction&&fixturePrediction.pick||null,presentation:_mps,unread:!!f._pickUnavailable};
  const goalsCard=rows(a.goals)||publishedGoals(grid);S.goalsFromCard=!!goalsCard;
  panel('acc-goals','goalsRows',goalsCard,'Loading goals markets…');
  panel('acc-combo','comboRows',rows(a.combos)||publishedCombos(grid,f.home,f.away),'Combo probabilities unavailable for this fixture.');
  S.htftFromCard=!!rows(a.htft);panel('acc-htft','htftBox',rows(a.htft),'Loading half-time / full-time…');
+ if(S.htftFromCard)$('htftBox').insertAdjacentHTML('beforeend',empty('Published edition figures. Not an issued pick.'));
  panel('acc-score','scoreRows',rows(a.correct_scores)||publishedScores(grid,fixturePrediction&&fixturePrediction.pick,f.home,f.away),'Correct-score probabilities unavailable for this fixture.');
  S.scorersFromCard=!!rows(a.scorers);panel('acc-scorers','scorerRows',rows(a.scorers),'Loading likely scorers…');
  const form=a.form||null,formLine=(team,list)=>'<div class="published-form"><b>'+esc(team)+'</b><span>'+(Array.isArray(list)&&list.length?list.filter(x=>['W','D','L'].includes(x)).slice(-5).map(pill).join(''):'no earlier matches in this competition')+'</span></div>';
@@ -4112,7 +4213,7 @@ function showPublishedFixture(L,f){
  setHeroMeta({comp:L.name,country:L.country,date:f.date,time:f.time,fxid:f.fxid,home:f.home,away:f.away,status:f.status});
  const expired=forecastDisplayExpired(f);
  const v=probabilityVector(f.pW,f.pD,f.pL),issued=!!(p&&p.pick&&p.pick_prob!=null),available=issued&&!f.gated&&!expired&&!fixtureExceptionalStatus(f);
- $('heroPick').textContent=issued?pickLabel(p.pick,p.home,p.away):(p&&p.withheld_at&&!p.pick)?'No pick':'No qualifying pick';
+ $('heroPick').textContent=issued?pickLabel(p.pick,p.home,p.away):f._pickUnavailable?'Pick unavailable':(p&&p.withheld_at&&!p.pick)?'No pick':'No qualifying pick';
  $('heroConf').textContent=issued?pct(p.pick_prob)+' published probability':'';
  setHeroDnb(available?f.pick:null,v);
  renderPublishedAnalysis(L,f,issued?p:null);
@@ -4244,6 +4345,8 @@ function setDataChip(text){
     el.title = 'Edition published '+new Date(_presentationAsOf).toISOString().slice(0,16).replace('T',' ')+' UTC. '+Object.keys(afState.leagues||{}).length+' competitions in this edition.'+(expired?' Refresh required.':' Source freshness is shown in Scores.');
     return;
   }
+  /* PQC-20261207 D-05 - the same rule as publicDataChip: a failure verdict is never green. */
+  el.classList.toggle('chip-bad', /Unavailable|not accepted|No edition published/.test(text));
   el.innerHTML = '● <b>'+text+'</b>';
   el.removeAttribute('title');
 }
@@ -4509,6 +4612,15 @@ function kickoffUTC(dateStr, timeStr){
   if(!m || !dateStr) return null;
   const d = new Date(`${dateStr}T${m[1].padStart(2,'0')}:${m[2]}:00Z`);
   return isNaN(d) ? null : d;
+}
+/* PQC 2026-12-07 (D-19): slip and list dates read "7 Dec", not "12/07". Only the ISO date
+part is parsed, so no timezone can shift the day. Unparseable values keep the old shape. */
+const MM_DAYS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDayShort(dateStr){
+ const s=String(dateStr==null?'':dateStr);
+ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+ if(!m) return s.slice(5,10).replace('-','/');
+ return String(+m[3])+' '+MM_DAYS[+m[2]-1];
 }
 function localHM(dateStr, timeStr){
   const d = kickoffUTC(dateStr, timeStr);
@@ -6106,10 +6218,26 @@ function pickPhrase(code, home, away){
    (71 Brazil, 135 Italy) and the country is what tells them apart — the oldest standing trap in
    the roadmap. The country is appended only when present, not "World", and not already inside the
    competition name, so no label ever duplicates it. */
+/* PQC 2026-12-07 (D-19): provider country strings carry hyphens ("Saudi-Arabia") or the
+placeholder "World". Labels are cleaned here only; stored data is untouched. The Champions
+League is a European competition, so it is labelled "Europe"; other "World" rows read
+"International". */
+function countryLabel(country, compName){
+  let c = String(country==null?'':country).trim();
+  if(!c) return '';
+  c = c.replace(/-/g, ' ');
+  if(/^world$/i.test(c)){
+    const n = String(compName==null?'':compName).toLowerCase();
+    if(n.includes('champions league')) return 'Europe';
+    if(n.includes('libertadores')) return 'South America';
+    return 'International';
+  }
+  return c;
+}
 function leagueTitle(L){
-  const c = L && L.country ? String(L.country).trim() : '';
   const n = L && L.name ? String(L.name) : '';
-  return (c && c.toLowerCase() !== 'world' && !n.toLowerCase().includes(c.toLowerCase())) ? n + ' · ' + c : n;
+  const c = countryLabel(L && L.country, n);
+  return (c && !n.toLowerCase().includes(c.toLowerCase())) ? n + ' · ' + c : n;
 }
 
 function pickLabel(code, home, away){
@@ -6269,6 +6397,9 @@ const PICK_STATUS = {
 };
 function pickStatusCode(L, f){
   if(!f) return 'failed';
+  /* MM-PD - matchDetail sets _pickUnavailable only when the issued record could not be read and the card
+     itself carries no prediction. That is an unread record, so the status is unknown, not "no pick". */
+  if(f._pickUnavailable) return 'failed';
   /* A presentation row proves things only while the edition it came from is still live. An expired
      edition and a failed board read are both "unknown", and neither may pass for "no pick". */
   if(f._presentation && f._displayCard){
@@ -6580,9 +6711,72 @@ function fxCells(L,f,smap){
               : _void  ? expiredForecastChip()
               : f.pick ? `<span class="predchip">${chipCode(f.pick)} · ${probabilityPercent(f.prob,0)}</span>`
               : f._presentation||exceptional ? presentationStatusChip(_ps) : '';
+  /* PQC-20261207 D-14 - an in-play match shows the live chip (minute, HT, PEN) in the time cell,
+     not the kick-off time. liveChip answers '' for anything not in play, so this changes only the
+     live rows. Presentation only: the chip and the pick are untouched. */
+  if(!exceptional && typeof liveChip === 'function'){
+    const lc = liveChip(f.fxid);
+    if(lc) return {timeCell:`<span class="fxlive">${lc}</span>`, chip, finished:false};
+  }
   return {timeCell:`<span class="fxtime">${exceptional?fixtureExceptionalTime(f):localHM(f.date, f.time)}</span>`, chip, finished:false};
 }
 let _toastT=null;
+/* PQC-20261207 D-11 (Build 370) - the offline notice describes the ACTIVE screen only.
+   "Showing saved data" is claimed only when the screen on view is actually rendering a cached
+   corpus, and the age of that corpus is stated when it is known. Updates are event-driven:
+   offline/online events, tab changes, and at most one bounded re-check after going offline. */
+function offlineScreenData(){
+  const view=(typeof curView==="string")?curView:"";
+  const ageOf=ms=>Number.isFinite(ms)&&ms>0?Date.now()-ms:null;
+  try{
+    if(view==="scores"){
+      const s=afState.scores;
+      if(s&&Array.isArray(s.list)&&s.list.length) return {ok:true,age:ageOf(Date.parse(s.dataAt)||s.at)};
+      return {ok:false,age:null};
+    }
+    if(view==="predict"||view==="tips"||view==="detail"){
+      const has=Object.values(afState.leagues||{}).some(L=>L&&(L._presentation||(Array.isArray(L.upcoming)&&L.upcoming.length)));
+      return {ok:has,age:has?ageOf(_presentationAsOf):null};
+    }
+    if(view==="data"){
+      const r=_engineRecord;
+      const ok=!!(r&&r.state==="loaded");
+      return {ok,age:ok?ageOf(r.at):null};
+    }
+  }catch(e){}
+  return {ok:false,age:null};
+}
+function offlineAgeText(ms){
+  if(!Number.isFinite(ms)||ms<0) return "";
+  const m=Math.floor(ms/60000);
+  if(m<1) return "";
+  if(m<60) return m+"m";
+  const h=Math.floor(m/60);
+  if(h<24) return h+"h";
+  return Math.floor(h/24)+"d";
+}
+function offlineNoticeRefresh(){
+  const bar=document.getElementById("offlineBar"); if(!bar) return;
+  const off=(typeof navigator!=="undefined" && navigator.onLine===false);
+  bar.classList.toggle("hidden", !off);
+  if(!off) return;
+  const d=offlineScreenData();
+  if(!d.ok){ bar.textContent="You are offline."; return; }
+  const a=offlineAgeText(d.age);
+  bar.textContent=a?("You are offline. Saved data is "+a+" old."):"You are offline. Showing saved data.";
+}
+let _offlineRecheck=0;
+function offlineNoticeInit(){
+  window.addEventListener("offline", ()=>{
+    offlineNoticeRefresh();
+    /* One bounded re-check only: the recent-cache restore is async, so the claim may become
+       true shortly after the event. No polling loop. */
+    clearTimeout(_offlineRecheck);
+    _offlineRecheck=setTimeout(offlineNoticeRefresh, 2000);
+  });
+  window.addEventListener("online", ()=>{ clearTimeout(_offlineRecheck); offlineNoticeRefresh(); });
+  offlineNoticeRefresh();
+}
 function toast(msg){ const el=$('toast'); if(!el) return; el.textContent=msg; el.classList.add('show'); clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),1900); }
 
 // engine prediction for a loaded fixture (needs league history)
@@ -7120,7 +7314,8 @@ function setHeroMeta(meta){
   const box=$('heroMeta'); if(!box) return;
   if(!meta || (!meta.comp && !meta.date)){ box.classList.add('hidden'); box.innerHTML=''; return; }
   box.classList.remove('hidden');
-  const comp = meta.comp ? `${meta.comp}${meta.country && !(meta.comp||'').toLowerCase().includes((meta.country||'').toLowerCase()) ? ` · ${meta.country}` : ''}` : '';
+  const ctry = countryLabel(meta.country, meta.comp);
+ const comp = meta.comp ? `${meta.comp}${ctry && !(meta.comp||'').toLowerCase().includes(ctry.toLowerCase()) ? ` · ${ctry}` : ''}` : '';
   const exceptional=fixtureExceptionalStatus(meta);
   const dt = exceptional || (meta.date ? `${favDateHeader(meta.date)}${meta.time?` · ${localHM(meta.date, meta.time)}`:''}` : '');
   let sc='';
@@ -7380,7 +7575,7 @@ function toggleFavMatch(f,meta){
   else { favMark('M', f.fxid, true); afState.favM.push({fxid:f.fxid, date:f.date, time:f.time||'', home:f.home, away:f.away, lid:(meta&&meta.lid)||null, lname:(meta&&meta.lname)||'', pick:f.pick||null, prob:f.prob||null}); }
   saveState();
 }
-function starHtml(fxid){ return `<span class="mstar${isFavMatch(fxid)?'':' off'}">${isFavMatch(fxid)?'★':'☆'}</span>`; }
+function starHtml(fxid){ const on=isFavMatch(fxid); return `<span class="mstar${on?'':' off'}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${on?'Remove from favourites':'Add to favourites'}">${on?'★':'☆'}</span>`; }
 
 /* ---------- theme (#10) ---------- */
 let themeMode='dark';
@@ -7513,7 +7708,7 @@ function onBack(event){
   if(saved.tree && view)restoreNavigationTree(saved.tree);
   else if(curView==='data')renderMoreRecord();
   for(const v of NAV_VIEWS){const el=$('view-'+v);if(el)el.classList.toggle('hidden',v!==curView);}
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===curView));
+  document.querySelectorAll('.nav-btn').forEach(b=>{const on=b.dataset.view===curView;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   _navRestored=destination.id;
   scrollPos[curView]=saved.y;
   try{localStorage.setItem('mm_tab',lastTab);}catch{}
@@ -10868,7 +11063,8 @@ function renderDailySlips(){
       const census = dailyTodayCensus();
       const nx = (typeof nextMatchday === 'function') ? nextMatchday() : null;
       box.innerHTML = head + '<div class="card"><h2>\uD83D\uDCC5 Today\u2019s slips</h2><div class="subnote">'
-        + (census.total > 0 && census.done === census.total
+        + (census.total === 0 && presentationUnread() ? fixturesUnreadCopy().text
+          : census.total > 0 && census.done === census.total
             ? 'All ' + census.total + ' of today\u2019s fixtures have kicked off, so there is nothing '
               + 'left to recommend today.'
             : 'No fixtures kick off today in the competitions the engine covers.')
@@ -11194,7 +11390,7 @@ function renderBankerFrozen(row, label, box){
   box.innerHTML = '<div class="card" style="border:1px solid var(--gold)">'
     + '<h2>&#9889; ' + escapeHtml(String(label)) + ' — strongest read</h2>'
     + '<div class="frow"><span class="muted">' + (r ? escapeHtml(leagueTitle(r.L)) : '') + '</span>'
-    + '<span class="muted">' + escapeHtml(String(l.d||'').slice(5).replace('-','/')) + ' '
+    + '<span class="muted">' + escapeHtml(fmtDayShort(l.d)) + ' '
     + escapeHtml(String(localHM(l.d, l.t||'')))
     /* 🔑 BUILD 352 (WO-57) — THE LIVE MINUTE, WHICH THIS CARD HAS NEVER CARRIED. `renderBankerFrozen`
        has drawn its leg with no `liveChip` call since build 334, and WO-53 deliberately left the Tips
@@ -11245,6 +11441,10 @@ function renderBanker(){
   const b = (tipState.days === 0) ? bankerOf() : boardBankerOf(tipState.days);   // build 345 - the forward card is the board's
   /* build 241 — the slips are the Smart Bet tab's content now and render from the tab dispatch. */
 
+  if(!inWindow && presentationUnread()){
+    box.innerHTML = `<div class="card"><h2>\u26A1 ${escapeHtml(label)}</h2><div class="subnote" id="bankerUnread">${fixturesUnreadCopy().text}</div></div>`;
+    return;
+  }
   if(!inWindow){
     const nx = nextMatchday();
     box.innerHTML = `<div class="card"><h2>\u26A1 ${escapeHtml(label)}</h2>
@@ -11267,7 +11467,7 @@ function renderBanker(){
   box.innerHTML = `<div class="card" style="border:1px solid var(--gold)">
       <h2>\u26A1 ${escapeHtml(label)} \u2014 strongest read</h2>
       <div class="frow"><span class="muted">${escapeHtml(leagueTitle(L))}</span>
-        <span class="muted">${escapeHtml((f.date||'').slice(5).replace('-','/'))} ${escapeHtml(localHM(f.date,f.time))}</span></div>
+        <span class="muted">${escapeHtml(fmtDayShort(f.date))} ${escapeHtml(localHM(f.date,f.time))}</span></div>
       <div style="font-weight:700;margin:4px 0">${crest(f.home)}${escapeHtml(f.home)} v ${crest(f.away)}${escapeHtml(f.away)}</div>
       <div class="frow"><span>${escapeHtml(mk)}: <b style="color:var(--gold)">${escapeHtml(chipCode(b.pick))}</b></span>
         <span><span class="predchip sm">${(100*b.prob).toFixed(0)}%</span>
@@ -11284,6 +11484,19 @@ function renderTipTabs(){ const box=$('tipTabs'); if(!box) return;
    them cleared is a RANKING RESULT; a window holding no fixtures at all is a missing slate. The single
    old sentence said the missing-slate thing in both cases, so a day the engine priced and rejected
    read as a day the app had not looked at. Kept here, next to the list, so the two cannot drift. */
+/* MM-PD - WHETHER THE PUBLIC SLATE IS UNREAD, as distinct from read and empty. Null when there is a slate,
+   when this device holds raw authority (its own inventory speaks), or when there is no backend at all. */
+function presentationUnread(){
+  if(!supa || fixtureRawCurrent()) return null;
+  if(Object.values(afState.leagues||{}).some(L=>L&&L._presentation)) return null;
+  const s = publicReadState('analysis').state;
+  return s==='failed' ? 'failed' : (s==='loading'||s==='idle') ? 'loading' : null;
+}
+function fixturesUnreadCopy(){
+  return presentationUnread()==='failed'
+    ? { id: 'tipWindowUnread', text: 'Matches could not load. Try again shortly.' }
+    : { id: 'tipWindowLoading', text: 'Loading matches…' };
+}
 function tipEmptyCopy(days, inWindowCount){
   const n = Number.isFinite(inWindowCount) ? inWindowCount : 0;
   if(n > 0) return { id: 'tipRankedEmpty', text: n + ' fixtures in this window. None cleared the bar.' };
@@ -11621,9 +11834,9 @@ function renderTipListFrozen(market, legs, box, footer){
                : legNotGraded(g.grade, g.score) ? LEG_NOT_GRADED : '';
     const sc = g.score ? '<span class="muted" style="font-size:.66rem"> ' + escapeHtml(String(g.score)) + '</span>' : '';
     const on = refs[i] ? isFavMatch(refs[i].f.fxid) : false;
-    const star = refs[i] ? '<span class="mstar' + (on?'':' off') + '" data-star="' + i + '">' + (on?'★':'☆') + '</span>' : '';
-    return '<div class="fxrow favrow" data-i="' + i + '"><span class="fxtime">'
-      + escapeHtml(String(l.d||'').slice(5).replace('-','/')) + '<br>' + escapeHtml(String(localHM(l.d, l.t||''))) + live + '</span>'
+    const star = refs[i] ? '<span class="mstar' + (on?'':' off') + '" data-star="' + i + '" role="button" tabindex="0" aria-pressed="' + (on?'true':'false') + '" aria-label="' + escapeHtml('Star ' + String(l.h||'') + ' v ' + String(l.a||'')) + '">' + (on?'★':'☆') + '</span>' : '';
+    return '<div class="fxrow favrow" role="button" tabindex="0" data-i="' + i + '"><span class="fxtime">'
+      + escapeHtml(fmtDayShort(l.d)) + '<br>' + escapeHtml(String(localHM(l.d, l.t||''))) + live + '</span>'
       + '<span class="fxteams"><span class="tline">' + crest(l.h) + escapeHtml(String(l.h)) + '</span>'
       + '<span class="tline">' + crest(l.a) + escapeHtml(String(l.a)) + '</span>'
       + '<span class="lname">' + (l.market ? escapeHtml(String(l.market)) + ': ' : '')
@@ -11701,7 +11914,7 @@ function renderTipList(market){
        One sentence used to say the missing-slate thing in both cases, so a day the engine priced
        and rejected read as a day the app had not looked at. */
     const inWindow = (typeof collectUpcoming === 'function' ? collectUpcoming(tipState.days) : []) || [];
-    const copy = tipEmptyCopy(tipState.days, inWindow.length);
+    const copy = (!inWindow.length && presentationUnread()) ? fixturesUnreadCopy() : tipEmptyCopy(tipState.days, inWindow.length);
     box.innerHTML = `<div class="subnote" id="${copy.id}">${copy.text}</div>`;
     return; }
   const refs=[];
@@ -11712,10 +11925,10 @@ function renderTipList(market){
     const edgeTag = (market==='smart' && r.edge!=null)
       ? ` <span class="muted" style="font-size:.66rem">${r.edge>=0?'+':''}${(100*r.edge).toFixed(0)} vs avg</span>` : '';
     const on=isFavMatch(r.f.fxid);
-    return `<div class="fxrow favrow" data-i="${i}"><span class="fxtime">${(r.f.date||'').slice(5).replace('-','/')}<br>${localHM(r.f.date, r.f.time)}${live}</span>
+    return `<div class="fxrow favrow" role="button" tabindex="0" data-i="${i}"><span class="fxtime">${fmtDayShort(r.f.date)}<br>${localHM(r.f.date, r.f.time)}${live}</span>
       <span class="fxteams"><span class="tline">${crest(r.f.home)}${r.f.home}</span><span class="tline">${crest(r.f.away)}${r.f.away}</span>
       <span class="lname">${r.tag?r.tag+': ':''}<b style="color:var(--gold)">${r.sel}</b>${edgeTag}</span></span>
-      <span class="favright">${val}<span class="mstar${on?'':' off'}" data-star="${i}">${on?'★':'☆'}</span></span></div>`; }).join('');
+      <span class="favright">${val}<span class="mstar${on?'':' off'}" data-star="${i}" role="button" tabindex="0" aria-pressed="${on?'true':'false'}" aria-label="${escapeHtml('Star ' + r.f.home + ' v ' + r.f.away)}">${on?'★':'☆'}</span></span></div>`; }).join('');
   box.querySelectorAll('.fxrow.favrow').forEach(row=>row.addEventListener('click',()=>{ const r=refs[+row.dataset.i]; openFixture(r.L.id,r.f); }));
   box.querySelectorAll('.mstar[data-star]').forEach(st=>st.addEventListener('click',e=>{ e.stopPropagation(); const r=refs[+st.dataset.star]; toggleFavMatch(r.f,{lid:r.L.id,lname:r.L.name}); renderTipList(market); }));
 }
@@ -11775,7 +11988,7 @@ function renderTipListForward(market, box){
   so a reader and a test can tell it apart from a graded tip. The percentage is the engine's own, from
   `tipMarketPick`; nothing here is a price a reader could stake on. */
   box.innerHTML = info.map(x => { const i = refs.length; refs.push(x);
-    return '<div class="fxrow favrow" data-tip-info="1" data-i="' + i + '"><span class="fxtime">' + escapeHtml(String(x.f.date || '').slice(5).replace('-','/'))
+    return '<div class="fxrow favrow" role="button" tabindex="0" data-tip-info="1" data-i="' + i + '"><span class="fxtime">' + escapeHtml(fmtDayShort(x.f.date))
       + '<br>' + escapeHtml(String(localHM(x.f.date, x.f.time || ''))) + '</span>'
       + '<span class="fxteams"><span class="tline">' + crest(x.f.home) + escapeHtml(String(x.f.home)) + '</span>'
       + '<span class="tline">' + crest(x.f.away) + escapeHtml(String(x.f.away)) + '</span>'
@@ -12329,10 +12542,13 @@ function renderHTFT(L, f){
     /* BUILD 109 — the warning owed since §22c. These nine were being shown with fair odds beside
        them and a closing note calling them "good enough to price with", a claim from 192 matches in
        one league that three later and much larger measurements contradict. */
-    `<div class="subnote" style="color:var(--gold)">⚠ <b>These nine are the app's least reliable prices.</b> Across roughly 85,000 measured legs the HT/FT doubles won about 7% LESS often than they claimed (m = 0.93), and were over-confident at every confidence level tested. A separate 700-match check put <b>2/2 at 17.5% claimed against 13.9% real</b> and <b>X/X at 16.1% against 13.6%</b>. They are deliberately excluded from Smart Bet and from the bet slip. Treat them as a rough map of what is possible, not as prices to bet into.</div>` +
+    /* PQC 2026-12-07 (D-17): the measurement story above was engineering text on a user panel —
+χ² values, fixture counts and a pre-registration file name. The user-facing panel keeps one
+short honest line; the full measurements stay in the build notes and review evidence. */
+`<div class="subnote" style="color:var(--gold)">⚠ <b>Rough guide only. Least reliable market.</b> Excluded from Smart Bet and slips.</div>` +
     `<div class="sec-label">Half-time result on its own</div>` +
     probRow(f.home+' (1)', H.htRow[0]) + probRow('Draw (X)', H.htRow[1]) + probRow(f.away+' (2)', H.htRow[2]) +
-    `<div class="subnote" style="color:var(--gold)">⚠ <b>Re-measured 2026-09-06 on 2,013 walk-forward fixtures</b>, against the 192 this note used to quote. <b>The old claim is withdrawn: the half-time model is NOT worse than always backing the home side.</b> It scores <b>42.7%</b> to that rule's <b>32.6%</b> — ten points better, χ² 32.9. <b>What it cannot beat is the draw.</b> A first half is level more often than either side leads, and simply always calling a draw scores <b>42.1%</b>; the model's 42.7% is not a measured improvement on it (χ² 0.28, and it beat the draw rule in 0 of 6 competitions). So this stays context and not a tip — but for a better reason than before: not because the model is weak, because a first half sits close to its own base rate. <span class="muted">Pre-registered at MatchMind-HALFTIME-PREREG.md. The six competitions clearing the filed 300-fixture holdout floor were all English lower-league or non-league; the majors did not clear it and are not covered by this verdict.</span></div>` +
+    `<div class="subnote" style="color:var(--gold)">⚠ <b>A first half is often level.</b> Context only, not a tip.</div>` +
     `<div class="sec-label">Goals in the first half</div>` +
     probRow('Over 0.5', H.htOver[0.5]) + probRow('Over 1.5', H.htOver[1.5]) +
     /* BUILD 291 — these two rows shipped for a long time with NO measurement and NO caveat, while
@@ -12340,9 +12556,8 @@ function renderHTFT(L, f){
        and measured on 8,966 walk-forward fixtures across 38 competitions. Both claims fail, and the
        calibration failure has a SHAPE that matters: it is over-dispersion, not a flat bias, so a
        confidence floor could not fix it — build 284's finding on Under 3.5, in a new market. */
-    `<div class="subnote" style="color:var(--gold)">⚠ <b>Measured 2026-09-06 on 8,966 fixtures — these two numbers have no edge, and they are over-dispersed.</b> Against simply always calling the competition's usual outcome they are <b>measurably worse</b>: Over 0.5 lands 70.4% to the naive rule's 71.0% (χ² 14.2), Over 1.5 lands 64.4% to 65.2% (χ² 10.9), and <b>neither beat it in a single one of the 38 competitions tested.</b> The probabilities are also spread too wide — at the low end they badly UNDERSTATE (13% claimed, <b>25.9%</b> real) and at the high end they OVERSTATE (47% claimed, <b>37.8%</b> real), crossing over around 35%. <b>A threshold cannot correct that, because it is a slope and not a bias.</b> Shown for context; not a tip, and not a price to bet into.</div>` +
-    `<div class="subnote">Read <b>1/2</b> as "home leading at half-time, away winning at full-time". Two separate models — one fitted on first-half goals, one on second-half — trained on ${H.trainedOn} matches carrying half-time scores. Expected first-half goals ${H.lambdaHT.h.toFixed(2)} – ${H.lambdaHT.a.toFixed(2)}, second half ${H.lambda2H.h.toFixed(2)} – ${H.lambda2H.a.toFixed(2)}.</div>` +
-    `<div class="subnote"><b>Correction (build 109).</b> This note used to say these prices "land within a couple of points of reality — good enough to price with", on the strength of 192 matches in one competition. Three larger measurements have since disagreed, so the claim has been withdrawn rather than left standing: see the warning above. What the model still cannot do is tell you which particular match will produce a 1/1 — it knows the rates, not the fixture.</div>`;
+    `<div class="subnote" style="color:var(--gold)">⚠ <b>These numbers carry no edge.</b> Context only.</div>` +
+    `<div class="subnote">Read <b>1/2</b> as home leads at half-time. Away wins at full-time. Two separate models, trained on ${H.trainedOn} matches. Expected first-half goals ${H.lambdaHT.h.toFixed(2)} – ${H.lambdaHT.a.toFixed(2)}. Second half ${H.lambda2H.h.toFixed(2)} – ${H.lambda2H.a.toFixed(2)}.</div>`;
 }
 
 
@@ -13255,7 +13470,7 @@ async function renderLedger(){
                   /* build 349 - the WORDS, not only the chip. A reader must be able to tell a void
                      from a pending pick without hovering anything. */
                   + (x.vrd.voidLate ? ' <span class="muted" style="font-size:.68rem">' + escapeHtml(VOID_WORDS) + '</span>' : '');
-      html += `<div class="frow"><span class="muted" style="flex:1">${x.r.kickoff.slice(5)} · ${escapeHtml(x.r.lname||'')} · ${escapeHtml(x.r.home)} v ${escapeHtml(x.r.away)}<br>`
+      html += `<div class="frow"><span class="muted" style="flex:1">${fmtDayShort(x.r.kickoff)} · ${escapeHtml(x.r.lname||'')} · ${escapeHtml(x.r.home)} v ${escapeHtml(x.r.away)}<br>`
             + `<span style="font-size:.72rem">${escapeHtml(pickLabel(x.r.pick, x.r.home, x.r.away))} · ${probabilityPercent(x.r.pick_prob,0)}${flags}</span></span>${mark}</div>`;
     }
 
@@ -19299,14 +19514,14 @@ function regLogo(t){ if(t && t.name && t.logo) afState.logos[t.name] = t.logo; }
 function crest(name, big=false){
   const cls = 'crest' + (big ? ' big' : '');
   const u = THIRD_PARTY_BRANDING_ENABLED && afState.logos && afState.logos[name];
-  return u ? `<img class="${cls}" src="${escapeHtml(String(u))}" loading="lazy" onerror="this.style.visibility='hidden'">`
+  return u ? `<img class="${cls}" src="${escapeHtml(String(u))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`
            : `<span class="${cls} mono">${escapeHtml(String(name||'?').slice(0,2).toUpperCase())}</span>`;
 }
 function competitionBadge(L){
   if(!THIRD_PARTY_BRANDING_ENABLED) return '🏆';
   if(L.flag) return escapeHtml(String(L.flag));
   const u = L.logo || L.llogo;
-  return u ? `<img src="${escapeHtml(String(u))}" style="width:18px;height:18px;border-radius:4px;object-fit:contain" onerror="this.remove()">` : '🏆';
+  return u ? `<img src="${escapeHtml(String(u))}" alt="" style="width:18px;height:18px;border-radius:4px;object-fit:contain" onerror="this.remove()">` : '🏆';
 }
 function heroSide(name, label){
   return `${crest(name,true)}<div>${escapeHtml(String(name||''))}</div><div class="venue">${escapeHtml(String(label||''))}</div>`;
@@ -19540,7 +19755,7 @@ function navTo(t,options={}){
   if(t !== 'detail' && t !== 'legal'){ lastTab = t; try{ localStorage.setItem('mm_tab', t); }catch(e){} }   // remember tab so refresh stays put; build 354 - a legal page is not a tab
   if(t !== 'predict' && t !== 'detail' && t !== 'legal') discoverPinned = false;   // un-pin Discover when leaving Predict (#15); build 354 - reading the Terms is not leaving Predict
   for(const v of NAV_VIEWS){ const el = $('view-'+v); if(el) el.classList.toggle('hidden', v!==t); }
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===t));
+  document.querySelectorAll('.nav-btn').forEach(b=>{const on=b.dataset.view===t;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   if((t==='predict'||t==='tips') && supa) loadCloudLeagues();   // refresh fixtures+predictions from the cloud (throttled)
   if(t==='predict') renderFixtures();
   if(t==='tips') renderTips();
@@ -19553,6 +19768,7 @@ function navTo(t,options={}){
   const target = (t!=='detail' && (t in scrollPos)) ? scrollPos[t] : 0;
   curView = t;
   try{refreshDataChip();}catch{}
+  try{offlineNoticeRefresh();}catch{} /* PQC-20261207 D-11 - the notice follows the active screen */
   /* build 369: opening a public feed states its read, so the line never keeps a stale verdict. */
   try{if(t==='predict')publicReadPaint('analysis');else if(t==='scores')publicScoresStatus();}catch{}
   navigationScroll(target);
@@ -19728,7 +19944,7 @@ function favRow(L,f,i,smap){
   const {timeCell,chip}=fxCells(L,f,smap);
   const chipSmall = chip ? chip.replace('predchip','predchip sm') : '';
   const on=isFavMatch(f.fxid);
-  return `<div class="fxrow favrow" data-i="${i}">${timeCell}<span class="fxteams"><span class="tline">${crest(f.home)}${f.home}</span><span class="tline">${crest(f.away)}${f.away}</span><span class="lname">${(L&&L.name)||f.lname||''}</span></span><span class="favright">${chipSmall}<span class="mstar${on?'':' off'}" data-star="${i}">${on?'★':'☆'}</span></span></div>`;
+  return `<div class="fxrow favrow" role="button" tabindex="0" data-i="${i}">${timeCell}<span class="fxteams"><span class="tline">${crest(f.home)}${f.home}</span><span class="tline">${crest(f.away)}${f.away}</span><span class="lname">${(L&&L.name)||f.lname||''}</span></span><span class="favright">${chipSmall}<span class="mstar${on?'':' off'}" data-star="${i}" role="button" tabindex="0" aria-pressed="${on?'true':'false'}" aria-label="${escapeHtml('Star ' + f.home + ' v ' + f.away)}">${on?'★':'☆'}</span></span></div>`;
 }
 function wireFavRows(feed,refs,rerender,isMatches){
   bindStatusChips(feed);
@@ -19741,6 +19957,7 @@ function wireFavRows(feed,refs,rerender,isMatches){
     e.stopPropagation(); const r=refs[+st.dataset.star];
     if(isMatches) toggleFavMatch(r,{lid:r.lid,lname:r.lname}); else toggleFavMatch(r.f,{lid:r.L.id,lname:r.L.name});
     rerender();
+    refocusStar("#favFeed .mstar", st.dataset.star);
   }));
 }
 function renderFavMatches(){
@@ -19805,9 +20022,17 @@ async function matchDetail(s){
     const navigationTurn=typeof _navScrollEpoch==='number'?_navScrollEpoch:null;
     let {L,f}=ensureLeagueFromScore(s);
     try{
-      const selected=s._displayEdition,history=await fixtureDisplayLoad('history');
-      if(!selected||history.edition_id!==selected.edition_id||history.as_of!==selected.as_of)throw Error('Display edition changed');
-      const original=history.cards.find(c=>c.fxid===s.fxid);
+      /* MM-PD - the edition window first. It holds every issued prediction the edition carries. Only a
+         fixture the window lacks needs the full record, which is read once per edition and then held. */
+      const selected=s._displayEdition,sameEdition=x=>!!selected&&x.edition_id===selected.edition_id&&x.as_of===selected.as_of;
+      const win=await fixtureDisplayLoad('historyWindow');
+      if(!sameEdition(win))throw Error('Display edition changed');
+      let original=win.cards.find(c=>c.fxid===s.fxid);
+      if(!original){
+       const history=await fixtureDisplayLoad('history');
+       if(!sameEdition(history))throw Error('Display edition changed');
+       original=history.cards.find(c=>c.fxid===s.fxid);
+      }
       if(original){
         if(original.lid!==s.lid||original.home!==s.home||original.away!==s.away)throw Error('Display fixture identity changed');
         const current=f._displayCard||original;
@@ -19980,7 +20205,7 @@ function renderSlipUI(){
     lh+=`<div class="cgpanel"><div class="sfilters" style="margin:2px 0 6px"><button class="sfchip${!sel?' active':''}" data-allc="1">All leagues</button></div>`;
     groups.forEach((grp,gi)=>{
       const ids=grp.Ls.map(l=>l.id), cnt = sel ? ids.filter(id=>sel.has(id)).length : 0, open = slipState.openCountry===grp.country;
-      lh+=`<div class="cgroup"><button class="cghead sub${cnt?' has':''}" data-cg="${gi}"><span>${grp.country}${cnt?` · ${cnt}`:''}</span><span>${open?'▾':'▸'}</span></button>`;
+      lh+=`<div class="cgroup"><button class="cghead sub${cnt?' has':''}" data-cg="${gi}"><span>${grp.country==='World' ? (grp.Ls.every(l=>/champions league/i.test(String(l.name||''))) ? 'Europe' : 'International') : countryLabel(grp.country)}${cnt?` · ${cnt}`:''}</span><span>${open?'▾':'▸'}</span></button>`;
       if(open) lh+=`<div class="cgleagues">`+grp.Ls.map(l=>`<button class="sfchip${sel&&sel.has(l.id)?' active':''}" data-lid="${l.id}">${l.name}</button>`).join('')+`</div>`;
       lh+=`</div>`;
     });
@@ -20261,7 +20486,7 @@ function genSlip(){
      ${targetNote}` +
     legs.map((l,i)=>`<button class="slipleg" data-leg="${i}">
         <div class="lgtop"><span class="lgno">${i+1}</span><span class="lgcomp">${escapeHtml(leagueTitle(l.L))}</span>
-          <span>${localHM(l.f.date, l.f.time)} &middot; ${l.f.date.slice(5).replace('-','/')}</span></div>
+          <span>${localHM(l.f.date, l.f.time)} &middot; ${fmtDayShort(l.f.date)}</span></div>
         <div class="lgteams">${escapeHtml(l.f.home)}<span class="lgv">v</span>${escapeHtml(l.f.away)}</div>
         <div class="lgpick"><span class="lgsel">${escapeHtml(String((l.code && chipCode(l.code)) || l.sel || ''))}</span>
           <span class="lgmkt">${escapeHtml(String(l.market || ''))}</span>
@@ -22208,7 +22433,13 @@ async function loadCloudLeagues(force){
   _bootRecoveryPasses=0;_bootReadErrors=[];
   try{
   if(!(await fixtureAccess())){
-    if(fixtureDeliveryCurrent(fixtureSource)){loadSharedRecords();await loadFixturePresentation();}
+    if(fixtureDeliveryCurrent(fixtureSource)){loadSharedRecords();
+      /* MM-PD - the 800 ms boot pass follows the restored tab's own Analysis read. When that read accepted
+         an edition under FIXTURE_BOOT_REUSE_MS ago, the boot pass does not download it again. A user
+         refresh passes true, not 'boot', and still revalidates. */
+      const read=publicReadState('analysis');
+      if(force==='boot'&&read.accepted&&read.state!=='failed'&&Date.now()-(read.at||0)<FIXTURE_BOOT_REUSE_MS)return;
+      await loadFixturePresentation();}
     return;
   }
   if(!_leaguesLoadedAt){await restoreRecentCache();if(!fixtureDeliveryCurrent(fixtureSource)||!fixtureRawCurrent())return;void migrateRecentCache();}
@@ -23415,6 +23646,9 @@ function loadSharedRecords(){
   _engineRecord={state:'failed',payload:null,computedAt:null,build:null,at:Date.now()};_clvRecord={..._engineRecord};
   publicReadFinish('records',attempt,'failed');
  }
+ /* PQC-20261207 D-09 - placed after the catch, so BOTH the settled read and the failed read
+ repaint the intro line; the old one-shot could only ever show "has not loaded". */
+ try{introRecordRefresh();}catch{}
  try{renderStrongPicks();}catch{}try{renderMoreRecord();}catch{}return _engineRecord;
  })();attempt.promise=run;_engineRecordLoading=run;
  run.finally(()=>{if(_engineRecordLoading===run)_engineRecordLoading=null;if(publicReadCurrent('records',attempt))attempt.promise=null;}).catch(()=>{});return run;
@@ -23794,6 +24028,9 @@ async function afScoresFromCloud(){
     publicReadFinish('scores',attempt,rows.length?'loaded':'empty',{asOf:edition?Date.parse(edition.as_of):newest,until:edition?Date.parse(edition.expires_at):NaN});
     gradeRecord(afState.scores.list);   // a wider window also grades more of the record
     saveState(); renderScores();
+    /* PQC-20261207 D-14 (Build 370) - the Predict list classifies live rows from the scores feed.
+       When scores arrive after the list was painted, repaint it so the live chip and heading are true. */
+    try{ if(typeof curView==="string"&&curView==="predict"&&typeof renderFixtures==="function") renderFixtures(); }catch(e){}
     return true;
   }catch(e){if(!publicReadCurrent('scores',attempt))return false;try{return scoresReadFailed('unavailable',attempt);}catch{return true;}}
  })();attempt.promise=run;try{return await run;}finally{if(publicReadCurrent('scores',attempt))attempt.promise=null;}
@@ -23930,7 +24167,7 @@ function renderScoresRows(){
   for(const g of ordered){
     const s0 = g[0];
     const badge = competitionBadge(s0);
-    html += `<div class="lghead">${badge} ${escapeHtml(s0.lname)} <span class="muted" style="font-size:.7rem;font-weight:600">${escapeHtml(s0.lcountry)}</span></div>`;
+    html += `<div class="lghead">${badge} ${escapeHtml(s0.lname)}${countryLabel(s0.lcountry, s0.lname) ? ` <span class="muted" style="font-size:.7rem;font-weight:600">${escapeHtml(countryLabel(s0.lcountry, s0.lname))}</span>` : ''}</div>`;
     for(const s of g){
       const isLive = LIVE_CODES.includes(s.status);
       const done = ['FT','AET','PEN'].includes(s.status);
@@ -23942,8 +24179,8 @@ function renderScoresRows(){
         : (s.gh!=null && s.ga!=null && s.status!=='NS' && s.status!=='TBD') ? `${escapeHtml(s.gh)} – ${escapeHtml(s.ga)}${s.fgh!=null ? ' <span class="ftl">' + escapeHtml(aetText(s)) + '</span>' : ''}` : '–';
       const canOpen = true;
       const i = rowRefs.length; rowRefs.push(s);
-      html += `<div class="scrow favrow${isLive?' islive':''}" data-i="${i}">
-        <span class="mstar lft${isFavMatch(s.fxid)?'':' off'}" data-star="${i}">${isFavMatch(s.fxid)?'★':'☆'}</span>
+      html += `<div class="scrow favrow${isLive?' islive':''}" role="button" tabindex="0" data-i="${i}">
+        <span class="mstar lft${isFavMatch(s.fxid)?'':' off'}" data-star="${i}" role="button" tabindex="0" aria-pressed="${isFavMatch(s.fxid)?'true':'false'}" aria-label="${escapeHtml('Star ' + s.home + ' v ' + s.away)}">${isFavMatch(s.fxid)?'★':'☆'}</span>
         <span class="scstat">${stat}</span>
         <span class="fxteams"><span class="tline">${crest(s.home)}${escapeHtml(s.home)}</span><span class="tline">${crest(s.away)}${escapeHtml(s.away)}</span></span>
         <span class="scscore${done?' final':''}${isLive?' liven':''}${exceptional?' exceptional-status-slot':''}">${exceptional?exceptionalStatusChip(s):score}</span></div>`;
@@ -23964,6 +24201,7 @@ function renderScoresRows(){
     const s = rowRefs[+st.dataset.star];
     toggleFavMatch({fxid:s.fxid, date:s.date, time:s.time, home:s.home, away:s.away, pick:null, prob:null}, {lid:s.lid, lname:s.lname});
     renderScores();
+    refocusStar("#scoresList .mstar", st.dataset.star);
   }));
 }
 
@@ -24452,9 +24690,23 @@ function introMark(){
    percentage, not the date. */
 function introRecordLine(){
   const s = recordStats();
-  if(!s || !s.n) return 'The published record has not loaded on this device yet. It is on the More tab.';
+  if(!s || !s.n){
+    /* PQC-20261207 D-09 - while the shared record read is still running the line says so.
+       A settled read with nothing on it keeps the old, honest sentence. */
+    const st = (typeof publicReadState === 'function') ? publicReadState('records').state : 'idle';
+    if(st === 'loading' || st === 'idle') return 'Loading the record...';
+    return 'The published record has not loaded on this device yet. It is on the More tab.';
+  }
   return s.hits + ' of ' + s.n + ' published picks have landed since '
        + escapeHtml(recordFromText()) + ', ' + s.pct + '%.';
+}
+/* PQC-20261207 D-09 - the intro line is live, not a one-shot: every settled record read repaints
+   it while the intro screen is open, so the figure arrives instead of the "not loaded" sentence. */
+function introRecordRefresh(){
+  const el = document.getElementById('introScreen');
+  if(!el || el.hidden) return;
+  const r = document.getElementById('introRecord');
+  if(r) r.textContent = introRecordLine();
 }
 function introShow(){
   const el = document.getElementById('introScreen');
@@ -24576,7 +24828,7 @@ function buildCompsDrop(boxId){
    colour and nothing else. Same treatment .acc-head already takes. */
 const item = (val,label,count)=>`<div class="lgitem${String(afState.filter)===String(val)?' sel':''}" data-f="${val}" role="button" tabindex="0"${String(afState.filter)===String(val)?' aria-current="true"':''}><span>${label}</span><span class="muted">${count}</span></div>`;
   // show country next to the competition name so generic names ("Cup", "Super Cup"…) are identifiable (#19)
-  const lgLabel = (l, ic) => `${ic} ${isScores ? escapeHtml(l.name) : l.name}` + (l.country && !(l.name||'').toLowerCase().includes((l.country||'').toLowerCase()) ? ` <span class="muted" style="font-weight:500">· ${isScores ? escapeHtml(l.country) : l.country}</span>` : '');
+  const lgLabel = (l, ic) => { const c = countryLabel(l.country, l.name); return `${ic} ${isScores ? escapeHtml(l.name) : l.name}` + (c && !(l.name||'').toLowerCase().includes(c.toLowerCase()) ? ` <span class="muted" style="font-weight:500">· ${isScores ? escapeHtml(c) : c}</span>` : ''); };
   let html = item('all','🌍 All competitions', cnt(all));
   if(fb.length){
     html += `<div class="sec-label" style="margin:10px 4px 4px">⚽ Football</div>` + item('football','All football', cnt(fb))
@@ -24605,7 +24857,8 @@ const item = (val,label,count)=>`<div class="lgitem${String(afState.filter)===St
     const v = it.dataset.f;
     afState.filter = (v==='all'||v==='football'||v==='basketball') ? v : +v;
     for(const id of ['compsDrop','compsDropS']){ const b=$(id); if(b) b.classList.add('hidden'); }
-    syncCompsChips(); renderCompsDrop(); saveState();
+
+for(const t of ['segComps','segCompsS']){ const b=$(t); if(b) b.setAttribute('aria-expanded','false'); } syncCompsChips(); renderCompsDrop(); saveState();
     // stay where you are — changing competition shouldn't throw you into another tab
     if(lastTab==='scores') renderScores(); else { navTo('predict'); renderFixtures(); }
   }));
@@ -24674,7 +24927,7 @@ function renderFixtures(){
        form is worth cannot be pinned down, only that these picks did better. */
     const fm = (FORM_ADJ.ON && f.formM != null && f.formM >= FORM_ADJ.UP)
       ? `<span class="formflag" title="The side picked here is also ${f.formM} points better over its last ${FORM_ADJ.WIN} matches">🔥</span>` : '';
-    return `<div class="fxrow favrow" data-i="${i}"><span class="mstar lft${isFavMatch(f.fxid)?'':' off'}" data-star="${i}">${isFavMatch(f.fxid)?'★':'☆'}</span>${timeCell}<span class="fxteams"><span class="tline">${crest(f.home)}${f.home}</span><span class="tline">${crest(f.away)}${f.away}</span></span>${fm}${chip}</div>`;
+    return `<div class="fxrow favrow" role="button" tabindex="0" data-i="${i}"><span class="mstar lft${isFavMatch(f.fxid)?'':' off'}" data-star="${i}" role="button" tabindex="0" aria-pressed="${isFavMatch(f.fxid)?'true':'false'}" aria-label="${escapeHtml('Star ' + f.home + ' v ' + f.away)}">${isFavMatch(f.fxid)?'★':'☆'}</span>${timeCell}<span class="fxteams"><span class="tline">${crest(f.home)}${f.home}</span><span class="tline">${crest(f.away)}${f.away}</span></span>${fm}${chip}</div>`;
   };
 
   /* BUILD 129 — TOP MATCHES IS NOW RANKED BY EDGE, NOT BY FAME.
@@ -24765,7 +25018,7 @@ function renderFixtures(){
     });
     if(!todays.length) continue;
     const badge = competitionBadge(L);
-    html += `<div class="lghead">${badge} ${L.name || ''} <span class="muted" style="font-size:.7rem;font-weight:600">${L.country||''}</span>${skillBadge(L)}<span class="favstar" data-lid="${L.id}">${afState.favL.includes(L.id)?'★':'☆'}</span></div>`;
+    html += `<div class="lghead">${badge} ${L.name || ''}${countryLabel(L.country, L.name) ? ` <span class="muted" style="font-size:.7rem;font-weight:600">${escapeHtml(countryLabel(L.country, L.name))}</span>` : ''}${skillBadge(L)}${(()=>{const on=afState.favL.includes(L.id);return `<span class="favstar" data-lid="${L.id}" role="button" tabindex="0" aria-pressed="${on?'true':'false'}" aria-label="${escapeHtml((on?'Unstar ':'Star ')+(L.name||'competition'))}">${on?'★':'☆'}</span>`;})()}</div>`;
     for(const f of todays) html += rowHtml(L,f);
   }
   if(!html){
@@ -24820,6 +25073,15 @@ function renderFixtures(){
     html += `<div class="subnote" style="margin-top:12px"><b style="color:var(--red,#e56)">${_loadShort} competition${_loadShort===1?'':'s'} did not load</b> — a connection hiccup, not a competition change. <span id="reloadHint" style="color:var(--gold);font-weight:700;cursor:pointer;text-decoration:underline">Try again</span></div>`;
   }
   $('fixtureList').innerHTML = html;
+  /* PQC-20261207 D-14 - the heading describes the rows below it. While any fixture on the
+     selected day is in play, the list is not purely "upcoming"; the rows themselves carry the
+     live chip (see fxCells). Classification only - no prediction logic changes. */
+  { const head=$('fixturesHead');
+    if(head){
+      let anyLive=false;
+      for(const {f} of dayList){ if(typeof liveChip==='function' && liveChip(f.fxid)){ anyLive=true; break; } }
+      head.textContent = anyLive ? 'Live and upcoming' : 'Upcoming fixtures';
+    } }
   bindStatusChips($('fixtureList'));
   { const rh = $('reloadHint');
     if(rh) rh.addEventListener('click', ()=>{ toast('Reloading…'); loadCloudLeagues(true); });
@@ -24842,6 +25104,7 @@ function renderFixtures(){
     const L = afState.leagues[leagueId];
     toggleFavMatch(f, {lid:leagueId, lname:L?L.name:''});
     renderFixtures();
+    refocusStar("#fixtureList .mstar", st.dataset.star);
   }));
   document.querySelectorAll('#fixtureList .favstar, .lghead .favstar').forEach(st=>st.addEventListener('click', e=>{
     e.stopPropagation(); toggleFavLeague(+st.dataset.lid);
@@ -27357,10 +27620,41 @@ $('clearCacheBtn').addEventListener('click', async()=>{
 });
 // Sign out lives in the Account card only (build 91) — two log-out buttons is one too many.
 
-$('segComps').addEventListener('click', ()=>$('compsDrop').classList.toggle('hidden'));
+$('segComps').addEventListener('click', ()=>{ const box=$('compsDrop'); const willOpen=box.classList.contains('hidden'); box.classList.toggle('hidden'); $('segComps').setAttribute('aria-expanded',String(willOpen)); });
 /* renderCompsDrop() is reached only from renderFixtures(), so on a fresh load with Scores as the
    retained tab this control opened with nothing in it at all. Build it before showing it. */
-$('segCompsS').addEventListener('click', ()=>{ buildCompsDrop('compsDropS'); $('compsDropS').classList.toggle('hidden'); });
+$('segCompsS').addEventListener('click', ()=>{ buildCompsDrop('compsDropS'); const box=$('compsDropS'); const willOpen=box.classList.contains('hidden'); box.classList.toggle('hidden'); $('segCompsS').setAttribute('aria-expanded',String(willOpen)); });
+/* PQC 2026-12-07 (D-12): Escape closes the competition picker and focus returns to its
+trigger button. Acts only while a picker is open, so the search and intro Escape handlers
+keep their own behaviour. */
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape')return;
+  for(const [boxId,trigId] of [['compsDrop','segComps'],['compsDropS','segCompsS']]){
+    const b=$(boxId);
+    if(!b || b.classList.contains('hidden')) continue;
+    b.classList.add('hidden');
+    const t=$(trigId);
+    if(t){ t.setAttribute('aria-expanded','false'); t.focus(); }
+    return;
+  }
+});
+/* PQC-20261207 D-08 (Build 370) - a star toggle re-renders its list, which replaces the
+   focused element. Focus is handed back to the matching star in the new DOM. */
+function refocusStar(sel, idx){
+  try{ const el=document.querySelector(sel+'[data-star="'+idx+'"]'); if(el) el.focus(); }catch(e){}
+}
+/* PQC 2026-12-07 (D-08): match rows, match stars and league stars are clickable divs and
+spans. One delegated handler gives Enter and Space to whichever of them holds focus; the
+existing click handlers do the work. Inner controls keep their own behaviour because this
+fires only when the row or star itself is the focused element. */
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ')return;
+  const t=e.target;
+  if(!t || !t.classList)return;
+  if(t.classList.contains('mstar') && t.hasAttribute('data-star')){ e.preventDefault(); t.click(); return; }
+  if(t.classList.contains('favstar')){ e.preventDefault(); t.click(); return; }
+  if(t.classList.contains('favrow')){ e.preventDefault(); t.click(); }
+});
 syncCompsChips();
 $('backToFeed').addEventListener('click', showFeed);
 $('shareCardBtn').addEventListener('click', shareCard);
@@ -27468,7 +27762,7 @@ loadAISettings(); personalSelect(null); renderAISettings();   // keys remain dev
 loadAFExtras();                         // API-Football extras opt-in (build 40)
 if(supa) refreshServerProviders();      // ask the proxy which writers it has keys for (build 39)
 initSupabase();                          // accounts + sync (guest mode until configured)
-try{ if($('verLabel')) $('verLabel').textContent = 'App v0.9 · build '+APP_BUILD; }catch(e){}   // visible version
+try{ if($('verLabel')) $('verLabel').textContent = 'App v0.9'; }catch(e){} // visible version; build number kept out of user-facing text (PQC 2026-12-07)
 /* BUILD 194 — KEN, 2026-08-20: "I WILL BE ADDING MORE LEAGUES. MANY MORE." Anything built from now
    on has to survive that without an edit, so a count that is TYPED is a count that goes stale the
    first time a competition is added. This one is read from COMP_IDS, which is the single list that
@@ -27536,7 +27830,7 @@ setTimeout(()=>{
      is the honest half of the truth to tell. If the SDK did load and there is still no client, the
      configuration is what is missing, not the network. */
   else if(!k && !supa) scoresReadFailed(window.supabase ? 'no data source' : 'cannot reach the server');
-  if(supa) loadCloudLeagues(true);   // build Predict feed + predictions from the cloud (API-Football Pro since build 158)
+  if(supa) loadCloudLeagues('boot');   // build Predict feed + predictions from the cloud (API-Football Pro since build 158). MM-PD: 'boot' is truthy, so every forced path is unchanged
   if(k) reconcilePastScores();   // update finished scores for any past-dated fixtures (#17)
 }, 800);
 // keep things fresh on their own (reads the DB only — no API cost): recent results every 2 min,
@@ -27558,6 +27852,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
    than the one it found. Neither can affect what the reader sees if it fails. */
 mmCacheSweep().then(() => mmStoreCountLabel()).catch(() => {});
 introBoot();
+try{ offlineNoticeInit(); }catch(e){} /* PQC-20261207 D-11 */
 /* end of app */
 
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
