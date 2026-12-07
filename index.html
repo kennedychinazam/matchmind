@@ -6095,14 +6095,16 @@ function pickPhrase(code, home, away){
        : code==='2D' ? away+' to win, stake back on a draw' : 'the pick';
 }
 /* BUILD 216 — Ken: "put the name of the country before the league. eg Spain ; La Liga".
-   One helper rather than the same concatenation at each call site, because there are already two
-   competitions called "Serie A" (71 Brazil, 135 Italy) and the country is what tells them apart —
-   the oldest standing trap in the roadmap. Degrades to the bare name when the country is absent or
-   reads "World", which is what the Champions League and Libertadores carry. */
+   STANDARDISED 2026-12-07 (Director): the app-wide label is now "Competition · Country", matching
+   the hero, search, selects, share text and filter menu. One helper rather than the same
+   concatenation at each call site, because there are already two competitions called "Serie A"
+   (71 Brazil, 135 Italy) and the country is what tells them apart — the oldest standing trap in
+   the roadmap. The country is appended only when present, not "World", and not already inside the
+   competition name, so no label ever duplicates it. */
 function leagueTitle(L){
   const c = L && L.country ? String(L.country).trim() : '';
   const n = L && L.name ? String(L.name) : '';
-  return (c && c.toLowerCase() !== 'world') ? c + ' · ' + n : n;
+  return (c && c.toLowerCase() !== 'world' && !n.toLowerCase().includes(c.toLowerCase())) ? n + ' · ' + c : n;
 }
 
 function pickLabel(code, home, away){
@@ -12303,7 +12305,7 @@ function renderHTFT(L, f){
   box.innerHTML =
     `<div class="sec-label" style="margin-top:0">Half-time / full-time double</div>` +
     `<div class="frow" style="font-size:.66rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase">
-       <b style="width:46px">Bet</b><span style="flex:1">Meaning</span><span style="width:52px;text-align:right">Chance</span><span style="width:46px;text-align:right">Fair</span></div>` +
+       <b style="width:46px">Bet</b><span style="flex:1">Meaning</span><span style="width:52px;text-align:right">Chance</span></div>` +
     rows +
     /* BUILD 109 — the warning owed since §22c. These nine were being shown with fair odds beside
        them and a closing note calling them "good enough to price with", a claim from 192 matches in
