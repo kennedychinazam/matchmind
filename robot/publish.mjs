@@ -108,6 +108,9 @@ function readState() {
     signedIn: !!authUser,
     archiveFailed: archiveFailed || null,
     archiveDenied: !!archiveDenied,
+ loadIssues: (typeof _loadIssues !== 'undefined' && Array.isArray(_loadIssues)) ? _loadIssues.slice(0, 12) : null, // PROPOSAL 2026-12-07: name the failed boot reads in the timeout report
+ bootRecoveryPasses: (typeof _bootRecoveryPasses !== 'undefined') ? _bootRecoveryPasses : null, // BOOT RECOVERY 2026-12-07: bounded pass counter
+ bootReadErrors: (typeof _bootReadErrors !== 'undefined' && Array.isArray(_bootReadErrors)) ? _bootReadErrors.slice(0, 12) : null, // BOOT RECOVERY 2026-12-07: bounded failed-read ids
     archiveRows: afState.archive ? Object.keys(afState.archive).length : null,
     // build 324 — the shared bars
     sharedBars: shared,
@@ -145,9 +148,17 @@ async function waitSlips(page) {
 
 async function waitSettled(page, label) {
   const t0 = Date.now();
-  let quietSince = null, s = null;
+ let quietSince = null, s = null, lastLog = 0; // PROPOSAL 2026-12-07: heartbeat
   while (Date.now() - t0 < LOAD_TIMEOUT_MS) {
     s = await page.evaluate(readState);
+ /* PROPOSAL 2026-12-07 — HEARTBEAT. The 2026-12-05 incident (GitHub run 47530611184) waited the
+ full 20 minutes in total silence: the only record was the final throw. One line a minute turns
+ the wait into evidence and names the failed boot reads through the app's own _loadIssues. */
+ if (Date.now() - lastLog > 60000) {
+ lastLog = Date.now();
+ log(`${label}: waiting`, { secs: Math.round((Date.now() - t0) / 1000), competitions: s.competitions,
+ matches: s.matches, loadedAt: s.loadedAt, queued: s.queued, drift: s.drift, loadIssues: s.loadIssues });
+ }
     /* A REFUSED ARCHIVE ENDS THE WAIT. Once the database refuses a write, the app stops flushing for the
        session (`archiveWritable()` is false) and its queue never drains, so waiting for an empty queue
        would sit out the whole timeout and then fail with the wrong reason. Found by the signed-out dry
@@ -224,6 +235,58 @@ async function ensureSignedIn(page, label) {
   }
 }
 
+/* ══ PROPOSAL 2026-12-07 — THE BOOT ATTEMPT JOURNAL (Agent A specialist package) ═══════════════
+ backend/publication-recovery/RECOVERY-up.sql journals publication attempts; its attempts table
+ accepts kind 'boot' (RECOVERY-up.sql:94) and the public wrappers matchmind_publication_begin_attempt,
+ matchmind_publication_finish_attempt and matchmind_publication_status_v1 are granted to authenticated
+ (RECOVERY-up.sql:371-409). Nothing in this robot called them, so the 2026-12-05 boot timeout (GitHub
+ run 47530611184) left no record anywhere — see work/evidence/MM11-final-completion-20261205/
+ 03-publisher-boot-perf.md §1 and the 6 December development report, item "Agent B's follow-up".
+ FAIL-SAFE BY CONSTRUCTION: every call is wrapped, a journal failure is logged and never gates or
+ fails the run, and the exit code is untouched. A begin declined by IN_PROGRESS or BACKOFF is logged
+ and the run continues exactly as before, so no scheduling behaviour changes here. Wiring the
+ journal as a GATE (refusing to publish while an earlier attempt is live) is a separate authorised
+ decision and is deliberately not part of this proposal. */
+async function journalBootBegin(page) {
+ try {
+ const r = await page.evaluate(async () => {
+ if (typeof supa === 'undefined' || !supa) return null;
+ const { data, error } = await supa.rpc('matchmind_publication_begin_attempt', { p_kind: 'boot' });
+ return error ? { error: String(error.message) } : data;
+ });
+ if (!r) { log('boot journal: no app client; the attempt is not journaled'); return null; }
+ if (r.error) { log('boot journal: begin refused by the database; the run continues', { error: r.error }); return null; }
+ if (r.allowed) { log('boot journal: attempt started', { attemptNo: r.attempt_no }); return r.attempt_id || null; }
+ log('boot journal: begin declined; the run continues unchanged', { reason: r.reason, nextRetryAt: r.next_retry_at });
+ return null;
+ } catch (e) { log('boot journal: begin failed; the run continues', { error: String((e && e.message) || e).slice(0, 200) }); return null; }
+}
+/* The current live display edition id, for the journal's succeeded requirement. Null when the RPC is
+ unavailable or no edition is live. */
+async function publicationEditionId(page) {
+ try {
+ return await page.evaluate(async () => {
+ const { data, error } = await supa.rpc('matchmind_publication_status_v1', {});
+ if (error || !data) return null;
+ return data.current_edition_id || null;
+ });
+ } catch (e) { return null; }
+}
+async function journalBootFinish(page, attemptId, outcome, message, editionId) {
+ if (!attemptId) return;
+ try {
+ const r = await page.evaluate(async ([id, oc, msg, ed]) => {
+ const args = oc === 'succeeded'
+ ? { p_attempt_id: id, p_outcome: 'succeeded', p_edition_id: ed }
+ : { p_attempt_id: id, p_outcome: 'failed', p_sqlstate: 'XX000', p_message: String(msg || '').slice(0, 500) };
+ const { data, error } = await supa.rpc('matchmind_publication_finish_attempt', args);
+ return error ? { error: String(error.message) } : data;
+ }, [attemptId, outcome, message || null, editionId || null]);
+ if (!r || r.error) { log('boot journal: finish not recorded', { error: (r && r.error) || 'no result' }); return; }
+ log('boot journal: attempt finished', { outcome: r.outcome });
+ } catch (e) { log('boot journal: finish failed', { error: String((e && e.message) || e).slice(0, 200) }); }
+}
+
 /* BUILD 326 FIX, CORRECTED BY THE RUN LOG (Ken pasted it 2026-09-16). The 2026-09-15 20:17 UTC run did NOT fail waiting
    for the session: its reopen's `page.goto` never reached `domcontentloaded` in 120 s. The app has no `beforeunload`
    handler, so the cause is not a blocked unload; the same reopen worked in the next two runs, so it is intermittent (a
@@ -260,8 +323,11 @@ async function main() {
 
   const {browser,context:ctx} = await openPublisherBrowser(chromium,CHANNEL,TIMEZONE);
   let code = 0;
+/* PROPOSAL 2026-12-07 — page, the boot attempt id and the failure text must survive into `finally`,
+ so they are declared beside `code` instead of inside the try. */
+let page = null, bootAttempt = null, bootJournalFailure = null;
   try {
-    let page = watchPage(ctx.pages()[0] || await ctx.newPage());
+page = watchPage(ctx.pages()[0] || await ctx.newPage());
     await openApp(page);
 
     if (!DRY_RUN) {
@@ -279,6 +345,9 @@ async function main() {
         await openApp(page);
       }
       await ensureSignedIn(page, 'boot');
+ /* PROPOSAL 2026-12-07 — journal the boot attempt. Fail-safe: a refusal or a journal error is logged
+ and the run proceeds exactly as before. */
+ bootAttempt = DRY_RUN ? null : await journalBootBegin(page);
       before = await publisherCounts(page, today);
       log('authorized count baseline', before);
     }
@@ -387,12 +456,26 @@ async function main() {
       if (end.archiveFailed) problems.push('the app reported an archive failure');
       if (end.archiveDenied) problems.push('the database refused the archive write');
       if (end.duplicates) problems.push(end.duplicates + ' duplicate matches in memory');
-      if (problems.length) { log('FAILED: ' + problems.join('; ')); code = 1; }
+ if (problems.length) { log('FAILED: ' + problems.join('; ')); bootJournalFailure = problems.join('; ').slice(0, 500); code = 1; }
       else log('OK');
     } else {
       log('DRY RUN complete (signed out: nothing is expected to publish)');
     }
+} catch (e) {
+ /* PROPOSAL 2026-12-07 — keep the failure text for the journal, then rethrow unchanged. */
+ bootJournalFailure = String((e && e.message) || e).slice(0, 500);
+ throw e;
   } finally {
+ /* PROPOSAL 2026-12-07 — finish the boot journal entry before the browser closes. Every helper is
+ fail-safe; none of this can change the run's exit code. */
+ if (!DRY_RUN && bootAttempt) {
+ if (bootJournalFailure != null) await journalBootFinish(page, bootAttempt, 'failed', bootJournalFailure);
+ else if (code === 0) {
+ const ed = await publicationEditionId(page);
+ if (ed) await journalBootFinish(page, bootAttempt, 'succeeded', null, ed);
+ else log('boot journal: the run passed but no current edition exists to reference; the attempt is left open');
+ } else await journalBootFinish(page, bootAttempt, 'failed', bootJournalFailure || 'the run finished with problems');
+ }
     await browser.close(); // Destroy the whole per-run context, including its authentication state.
   }
   return code;

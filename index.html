@@ -3698,7 +3698,7 @@ async function loadFixturePresentation(){
   }
   afState.leagues=leagues;afState.leagueOrder=Object.keys(leagues).map(Number);afState.archive=archive;afState.cloudFix=cloudFix;
   _boardRecord={state:p.board?'loaded':'empty',payload:p.board,computedAt:p.as_of,build:null,at:Date.now()};_boardIx=null;
-  _leaguesLoadedAt=Date.now();_loadIssues=[];_loadShort=0;_presentationUntil=Date.parse(p.expires_at)||0;_presentationAsOf=Date.parse(p.as_of)||0;
+  _leaguesLoadedAt=Date.now();_loadIssues=[];_bootRecoveryPasses=0;_bootReadErrors=[];_loadShort=0;_presentationUntil=Date.parse(p.expires_at)||0;_presentationAsOf=Date.parse(p.as_of)||0;
   _archiveRead='loaded';   /* the archive above IS the accepted edition, so a missing row is a read result */
   {const cl=_coldLoadState();cl.accepted=true;cl.retries=0;cl.last=null;cl.epoch++;cl.pending=false;clearTimeout(cl.timer);cl.timer=null;cl.token=null;}
   publicReadFinish('analysis',attempt,cards.size?'loaded':'empty',{asOf:_presentationAsOf,until:_presentationUntil});
@@ -9931,6 +9931,11 @@ function tipsFrozenEnsure(){
   const day = todayStrLocal();
   if(_tipsSeedTried === day) return;
   if(!_sharedSlips.loaded || _sharedSlips.day !== day) return;
+  /* BOOT RECOVERY 2026-12-07 — AN INCOMPLETE INVENTORY IS NOT A SLATE. tipsFrozenEnsure is the
+     issuance line for the day; if any competition read still errored after bounded recovery, the
+     inventory is incomplete and the day must NOT be issued from it. _tipsSeedTried is deliberately
+     NOT set here, so a later load with a complete inventory can still issue the day. */
+  if(_loadIssues.length || _loadShort > 0) return;
   if(!cloudEnabled() || !supa || !authUser || !isPublisher() || !_leaguesLoadedAt) return;
   const needTips = !tipsSharedRow('tips'), needBanker = !tipsSharedRow('banker');
   if(!needTips && !needBanker) return;
@@ -20951,6 +20956,15 @@ function dedupeProviders(rows){
 }
 let _leaguesLoadedAt = 0;
 let _loadIssues = [];   // build 123 — competitions that failed to load even after a retry
+/* BOOT RECOVERY 2026-12-07 — bounded recovery of transient fixture-read failures. One re-read pass
+   existed; incident day (2026-12-05) proved one is not enough when the provider returns 500s for a
+   whole window. The bound is a CAP, not a promise: at most 2 extra passes, 2 s apart, ERROR reads
+   only — an empty result is never re-read, so an out-of-season competition is not hammered. The
+   counter is diagnostics only; it never gates issuance by itself. Inventory validation (_loadIssues,
+   _loadShort) is unchanged, and issuance refuses an incomplete inventory separately in
+   tipsFrozenEnsure/bankerFrozenSeed. */
+let _bootRecoveryPasses = 0; // how many extra recovery passes the last loadCloudLeagues ran
+let _bootReadErrors = []; // bounded: ids of competitions whose reads still errored after recovery
 let _loadShort = 0;     // build 215 — how many of COMP_IDS are simply not here, whatever the reason
 let _loadKept  = 0;     // build 222 — how many were carried over from the previous load rather than refetched
 let _truncated = [];    // build 123 — anything that came back at the row cap and had to be paged
@@ -21301,8 +21315,14 @@ let COMP_META = {};                    // lid -> { lname, lcountry, llogo }, fet
 
    THE FALLBACK READS WHAT THE VIEW READS, ONE COMPETITION AT A TIME. Any id still unnamed after the view
    is asked for its most recently updated `fixtures` row — the view's own rule — four columns, limit 1, on
-   the (lid, updated_at desc nulls last) index added the same day, ~120 bytes each. It only runs when the
+the (lid, updated_at desc nulls last) index, ~120 bytes each. It only runs when the
    view fails, and a working view costs nothing extra.
+view fails, and a working view costs nothing extra. PROVENANCE CORRECTED 2026-12-07: this comment
+claimed the index was added the same day, in build 323. No CREATE INDEX for it exists anywhere in
+this repository; production was directly observed to hold fixtures_lid_updated_idx on 6 December
+2026 (work/evidence/MM11-final-completion-20261205/06-production-evidence-and-qualified-lineage.md
+§1). The unsupported provenance claim fed the retracted release/publisher-boot diagnosis; the
+index itself is present in production and must not be recreated.
    ⚠ THE FIRST DRAFT ORDERED BY fxid, AND ITS OWN VERIFICATION CAUGHT IT: with the view forced to fail,
    Brazil's heading read "Serie A", because its highest-fxid row still carries the old name, where the view
    and the collector say "Brasileirao Serie A". Two competitions called "Serie A" is exactly the collision
@@ -22211,6 +22231,22 @@ async function loadCloudLeagues(force){
       const retried = await Promise.all(retryIdx.map(i => fetchLeagueFixtures(COMP_IDS[i])));
       retryIdx.forEach((i,k)=>{ results[i] = retried[k]; });
     }
+    /* BOOT RECOVERY 2026-12-07 — BOUNDED RE-READ OF ERRORED READS ONLY. `bad()` above also catches
+       legitimately empty results and that single pass stays untouched; this loop re-reads only reads
+       that ERRORED, at most 2 extra passes, 2 s apart, re-checking delivery currency between passes.
+       The counter is bounded diagnostics (readState surfaces it), never a gate. */
+    _bootRecoveryPasses = 0;
+    for(;;){
+      const errIdx = results.map((r,i)=> (r && r.error) ? i : -1).filter(i=>i>=0);
+      if(!errIdx.length || _bootRecoveryPasses >= 2) break;
+      _bootRecoveryPasses++;
+      await new Promise(r => setTimeout(r, 2000));
+      if(!fixtureDeliveryCurrent(fixtureSource))return;
+      if(!fixtureRawCurrent()){fixtureDetachRaw(_fixtureDelivery);await loadFixturePresentation();return;}
+      const re = await Promise.all(errIdx.map(i => fetchLeagueFixtures(COMP_IDS[i])));
+      errIdx.forEach((i,k)=>{ results[i] = re[k]; });
+    }
+    _bootReadErrors = COMP_IDS.map((id,i)=> (results[i] && results[i].error) ? id : null).filter(v=>v!==null).slice(0,12);
     if(!fixtureDeliveryCurrent(fixtureSource))return;
     if(!fixtureRawCurrent()){fixtureDetachRaw(_fixtureDelivery);await loadFixturePresentation();return;}
     /* build 344 — a competition whose read FAILED did not receive [cache end, settleAt), so its cache is not
