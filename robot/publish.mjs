@@ -31,13 +31,13 @@
    app reported an archive failure. MM_DRY_RUN=1 runs signed out for local testing and fails only if the
    app does not load. */
 import { chromium } from 'playwright-core';
+import { openPublisherBrowser } from './session.mjs';
 
 const APP_URL  = process.env.MM_APP_URL || 'https://kennedychinazam.github.io/matchmind/';
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';   // the public key the app itself ships
 const EMAIL    = process.env.MM_PUBLISHER_EMAIL || '';
 const PASSWORD = process.env.MM_PUBLISHER_PASSWORD || '';
-const PROFILE  = process.env.MM_PROFILE_DIR || './mm-profile';
 const CHANNEL  = process.env.MM_CHANNEL || 'chrome';
 const DRY_RUN  = process.env.MM_DRY_RUN === '1';
 const TIMEZONE = 'Africa/Lagos';               // the day the app computes is the day its readers live in
@@ -108,6 +108,15 @@ function readState() {
     signedIn: !!authUser,
     archiveFailed: archiveFailed || null,
     archiveDenied: !!archiveDenied,
+    loadIssues: (typeof _loadIssues !== 'undefined' && Array.isArray(_loadIssues)) ? _loadIssues.slice(0, 12) : null, // PROPOSAL 2026-12-07: name the failed boot reads in the timeout report
+    bootRecoveryPasses: (typeof _bootRecoveryPasses !== 'undefined') ? _bootRecoveryPasses : null, // BOOT RECOVERY 2026-12-07: bounded pass counter
+    bootReadErrors: (typeof _bootReadErrors !== 'undefined' && Array.isArray(_bootReadErrors)) ? _bootReadErrors.slice(0, 12) : null, // BOOT RECOVERY 2026-12-07: bounded failed-read ids
+    inventory: typeof _fixtureInventory === 'undefined' ? 'unsupported'
+      : typeof fixtureInventoryCurrent === 'function' && fixtureInventoryCurrent() ? 'ready'
+      : typeof fixtureDeliveryCurrent === 'function' && _fixtureInventory && fixtureDeliveryCurrent(_fixtureInventory)
+        ? (_fixtureInventory.state === 'ready' ? 'stale' : _fixtureInventory.state) : 'pending',
+    inventoryError: typeof _fixtureInventory !== 'undefined' && _fixtureInventory ? _fixtureInventory.error || null : null,
+    loadShort: typeof _loadShort === 'undefined' ? null : _loadShort,
     archiveRows: afState.archive ? Object.keys(afState.archive).length : null,
     // build 324 — the shared bars
     sharedBars: shared,
@@ -137,27 +146,44 @@ async function waitSlips(page) {
   const t0 = Date.now();
   while (Date.now() - t0 < SLIPS_TIMEOUT_MS) {
     const s = await page.evaluate(readState);
-    if (s.slipsReady) { log('slips: ready', { secs: Math.round((Date.now() - t0) / 1000), issuedRowsToday: s.issuedRowsToday }); return s; }
+    checkInventory(s, 'slips', t0);
+    if (s.slipsReady && (DRY_RUN || s.inventory === 'ready')) { log('slips: ready', { secs: Math.round((Date.now() - t0) / 1000), issuedRowsToday: s.issuedRowsToday }); return s; }
     await sleep(POLL_MS);
   }
   throw new Error(`the Smart Bet tab did not finish loading within ${SLIPS_TIMEOUT_MS / 60000} minutes`);
 }
 
+function checkInventory(state, label, started) {
+  if (DRY_RUN) return;
+  if (['failed', 'stale', 'unsupported'].includes(state.inventory)
+      || (state.inventory !== 'ready' && Date.now() - started >= 120000)) {
+    throw new Error(`${label}: fixture inventory unavailable: ` + JSON.stringify(state));
+  }
+}
+
 async function waitSettled(page, label) {
   const t0 = Date.now();
-  let quietSince = null, s = null;
+  let quietSince = null, s = null, lastLog = 0;
   while (Date.now() - t0 < LOAD_TIMEOUT_MS) {
     s = await page.evaluate(readState);
+    if (Date.now() - lastLog >= 60000) {
+      lastLog = Date.now();
+      log(`${label}: waiting`, { inventory: s.inventory, competitions: s.competitions,
+        matches: s.matches, queued: s.queued, drift: s.drift, loadIssues: s.loadIssues,
+        recoveryPasses: s.bootRecoveryPasses, readErrors: s.bootReadErrors });
+    }
+    checkInventory(s, label, t0);
     /* A REFUSED ARCHIVE ENDS THE WAIT. Once the database refuses a write, the app stops flushing for the
        session (`archiveWritable()` is false) and its queue never drains, so waiting for an empty queue
        would sit out the whole timeout and then fail with the wrong reason. Found by the signed-out dry
        run, 2026-09-14. The caller reports `archiveDenied` as the failure. */
     if (s.archiveDenied) {
+      if (!DRY_RUN) throw new Error(`${label}: archive write refused`);
       log(`${label}: the database refused the archive write; not waiting for the queue`, { queued: s.queued });
       return s;
     }
     const settled = s.loadedAt > 0 && !s.backfillRunning && s.queued === 0 && s.drift === 0
-      && s.competitions >= Math.floor(s.expected * 0.9);
+      && (DRY_RUN ? s.competitions >= Math.floor(s.expected * 0.9) : s.inventory === 'ready');
     if (settled) {
       if (quietSince == null) quietSince = Date.now();
       if (Date.now() - quietSince >= QUIET_MS) {
@@ -184,7 +210,8 @@ async function waitMeasured(page) {
       log('measures: in progress', { written: s.measuresWritten, failed: s.measuresWriteFailed, running: s.skillRunning });
       lastLog = Date.now();
     }
-    const done = s.measuresPassDone > 0 && !s.skillRunning;
+    checkInventory(s, 'measures', t0);
+    const done = (DRY_RUN || s.inventory === 'ready') && s.measuresPassDone > 0 && !s.skillRunning;
     if (done) {
       if (quietSince == null) quietSince = Date.now();
       if (Date.now() - quietSince >= QUIET_MS) {
@@ -258,9 +285,7 @@ async function main() {
   let before = { predictions:null, slipsToday:null, sharedBars:null };
   log('start', { app: APP_URL, dryRun: DRY_RUN, channel: CHANNEL, today, before });
 
-  const ctx = await chromium.launchPersistentContext(PROFILE, {
-    channel: CHANNEL, headless: true, timezoneId: TIMEZONE, viewport: { width: 412, height: 915 },
-  });
+  const {browser,context:ctx} = await openPublisherBrowser(chromium,CHANNEL,TIMEZONE);
   let code = 0;
   try {
     let page = watchPage(ctx.pages()[0] || await ctx.newPage());
@@ -395,7 +420,7 @@ async function main() {
       log('DRY RUN complete (signed out: nothing is expected to publish)');
     }
   } finally {
-    await ctx.close();
+    await browser.close(); // Destroy the whole per-run context, including its authentication state.
   }
   return code;
 }
