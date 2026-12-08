@@ -402,12 +402,18 @@ tabindex target (match rows, stars, picker rows, date pill). */
   .predchip.lean-long{display:inline-block; max-width:58vw; overflow:hidden; text-overflow:ellipsis;}
   .predchip.nopick{flex:0 0 auto; white-space:normal;}
   #view-predict .fxrow>.fxteams .tline{white-space:normal; overflow:visible; text-overflow:clip;}   /* build 366 - team names wrap, never "..." */
-  .match-odds{margin:10px 0 2px; padding:8px 10px; border:1px solid var(--border); border-radius:10px;}
-  .match-odds .mo-h{font-size:.72rem; font-weight:800; color:var(--muted); margin-bottom:4px;}
-  .match-odds .mo-row{display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:3px 0; font-size:.78rem;}
-  .match-odds .mo-t{min-width:92px; color:var(--muted);}
-  .match-odds .mo-cell{display:inline-flex; gap:4px; padding:2px 7px; border-radius:7px; background:rgba(148,163,184,.10);}
-  .match-odds .mo-k{color:var(--muted);}
+  /* BUILD 371 - odds panel (Codex UI-polish patch, reviewed). A fixed label column and three equal
+     price columns, so every market lines up at 320 px, 390 px and desktop. The selection sits above
+     its price: small and muted, then the price in full text colour. Theme variables only. */
+  .match-odds{margin:12px 0 2px; padding:10px 12px 8px; border:1px solid var(--border); border-radius:12px; background:var(--card2);}
+  .match-odds .mo-h{font-size:.68rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-bottom:4px;}
+  .match-odds .mo-row{display:grid; grid-template-columns:minmax(58px,88px) repeat(3,minmax(0,1fr)); align-items:center; gap:6px; padding:6px 0; border-top:1px solid var(--border);}
+  .match-odds .mo-h+.mo-row{border-top:0;}
+  .match-odds .mo-t{font-size:.72rem; font-weight:600; line-height:1.2; color:var(--muted);}
+  .match-odds .mo-cell{display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; padding:4px 2px; border:1px solid var(--border2); border-radius:8px; background:var(--card3); line-height:1.15; font-variant-numeric:tabular-nums;}
+  .match-odds .mo-k{font-size:.64rem; font-weight:600; color:var(--muted);}
+  .match-odds .mo-cell b{font-size:.86rem; font-weight:700; color:var(--text);}
+  .match-odds .published-note{margin-top:6px;}
   .fxrow>.predchip,.favrow .favright .predchip{flex:0 0 auto;}
   .predchip.tossup{background:transparent; border-color:var(--border); color:var(--muted);}
   .fxbar{display:flex; height:4px; border-radius:2px; overflow:hidden; margin-top:4px; max-width:220px; background:var(--border);}
@@ -1229,7 +1235,7 @@ tabindex target (match rows, stars, picker rows, date pill). */
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 370;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 371;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -3311,8 +3317,8 @@ function publicReadPaint(name){
    const cl=_coldLoadState(), owed=!cl.accepted&&cl.pending===true;
    /* build 369: a supervised retry is a progress line; a spent, disowned one is not this screen's to narrate.
       Before any read is asked for, the public screen still says what it is about to do. */
-   const busy=(s.state==='loading'||owed)&&!(owed&&s.state==='failed'&&!cl.pending&&!cl.timer);
-   el.textContent=busy?'Loading matches…':s.state==='idle'?'No matches yet. Add a competition to start.':s.state==='failed'?(s.accepted&&_presentationUntil>Date.now()?'Refresh failed. Showing the last loaded edition.':'Matches temporarily unavailable.') : s.state==='empty'?'No published matches right now.':'';}   /* MM-PD: empty is a read result, not a blank screen */
+   const busy=(s.state==='loading'||owed)&&!(owed&&s.state==='failed'&&!cl.pending&&!cl.timer)&&!(typeof _pubSilent!=='undefined'&&_pubSilent&&s.accepted);   // build 371 final: a silent refresh keeps the screen as it is
+   el.textContent=busy?'Loading matches…':s.state==='idle'?'No matches yet. Add a competition to start.':s.state==='failed'?(s.accepted&&_presentationUntil>Date.now()?'Refresh failed. Showing the last loaded edition.':'Matches temporarily unavailable.') : s.state==='empty'?'No published matches right now.':typeof _presentationExpiredCopy!=='undefined'&&_presentationExpiredCopy?'Saved edition expired. Reconnect to refresh.':'';}   /* MM-PD: empty is a read result, not a blank screen */
  }
  try{refreshDataChip();}catch{}
 }
@@ -3356,7 +3362,8 @@ function publicDataChip(){
  state, not the red failure verdict, because the cause is known and not a read fault. A device
  with no configured backend still says Unavailable. Everything else waiting says Loading. */
 const offlineNow=(typeof navigator!=='undefined'&&navigator.onLine===false);
-const text=expired?'Unavailable':owed?'Loading':offlineNow?'Offline':failed?'Unavailable':accepted?(hours>=7?'Edition · '+hours+'h old':'Published'):!supa?'Unavailable':'Loading';
+const expiredCopy=name==='analysis'?!tips&&typeof _presentationExpiredCopy!=='undefined'&&_presentationExpiredCopy:name==='scores'?!!(afState.scores&&afState.scores.expiredCopy):false;   // build 371 final
+const text=expired?(expiredCopy?'Expired copy':'Unavailable'):owed?'Loading':offlineNow?'Offline':failed?'Unavailable':accepted?(hours>=7?'Edition · '+hours+'h old':'Published'):!supa?'Unavailable':'Loading';
  /* PQC-20261207 D-05 - a failure verdict is painted neutral/red, never green. 'Loading' and a
  loaded state keep the default styling; every failure verdict carries the chip-bad class. */
  el.classList.toggle('chip-bad', text==='Unavailable'||text==='Edition not accepted'||text==='No edition published'); /* PQC-20261207 D-05 */
@@ -3496,7 +3503,7 @@ function fixtureProjection(value,s,path='display',depth=0){
  if(keys.some(k=>!Object.hasOwn(s.properties,k))||s.required.some(k=>!Object.hasOwn(value,k)))throw Error(path+': unsupported or missing field');
  for(const k of keys)fixtureProjection(value[k],s.properties[k],path+'.'+k,depth+1);
 }
-function fixtureEnvelope(value,screen){
+function fixtureEnvelope(value,screen,allowExpired=false){
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).filter(k=>k!=='competitions').sort().join(',')!=='as_of,board,cards,edition_id,expires_at,records,screen,slips,version')throw Error('Invalid display envelope');
  const from=Date.parse(value.as_of),until=Date.parse(value.expires_at),now=Date.now();
  /* BUILD 358 - THE EDITION IS A ROLLING 24-HOUR WINDOW, NOT A CALENDAR DAY.
@@ -3510,7 +3517,7 @@ function fixtureEnvelope(value,screen){
     life longer than 24 hours, and by `from>now+30000` if it is stamped in the future. The rolling
     rule is now exactly those terms: accept while `as_of <= now` (+30s skew) and `now < expires_at`,
     with a hard 24-hour ceiling on the window. Fails closed on any unparseable timestamp. */
- if(value.version!=='matchmind-display/1'||value.screen!==screen||!fixtureText(value.edition_id,80)||!fixtureTimestamp(value.as_of)||!fixtureTimestamp(value.expires_at)||!Number.isFinite(from)||!Number.isFinite(until)||from>now+30000||until<=now||until<=from||until-from>86400000)throw Error('Display edition expired or unavailable');
+ if(value.version!=='matchmind-display/1'||value.screen!==screen||!fixtureText(value.edition_id,80)||!fixtureTimestamp(value.as_of)||!fixtureTimestamp(value.expires_at)||!Number.isFinite(from)||!Number.isFinite(until)||from>now+30000||(!allowExpired&&until<=now)||until<=from||until-from>86400000)throw Error('Display edition expired or unavailable');
  if(!Array.isArray(value.cards)||value.cards.length>3000||!Array.isArray(value.slips)||value.slips.length>128||new TextEncoder().encode(JSON.stringify(value)).byteLength>4194304)throw Error('Display inventory exceeds limit');
  fixtureProjection({cards:value.cards,board:value.board,records:value.records,slips:value.slips,...(Object.hasOwn(value,'competitions')?{competitions:value.competitions}:{})},FIXTURE_DISPLAY_SCHEMA);
  if(value.competitions){const seen=new Set();for(const c of value.competitions){if(seen.has(c.lid))throw Error('Duplicate published competition');seen.add(c.lid);const r=c.rates;if(r&&(r.btts>r.n||r.o15>r.n||r.o25>r.o15||r.o35>r.o25))throw Error('Inconsistent competition rates');}}
@@ -3553,6 +3560,145 @@ function publishedCompetitionsAccept(value){
  for(const c of value.competitions||[])_publishedCompetitions.byLid.set(c.lid,c);
 }
 function publishedCompetition(lid){return _publishedCompetitions.byLid.get(lid)||null;}
+/* ══ BUILD 371 FINAL - ONE PERSISTENT CACHE FOR PUBLIC READS (owner requirement B, 2026-12-08) ════
+   Resumed from the interrupted owner-addendum work (stash "b371-cache-addendum-wip (interrupted)"),
+   inspected and rebuilt. The stash opened a SECOND database, `mm_public_v1`. This keeps ONE: the
+   existing `mm_recent_v1` database (version 2) holds `public` and `public_meta` beside `slots`.
+   `slots` keeps its rule (raw-source and personal snapshots, one per owner). `public` holds only the
+   exact server bodies of the public read calls: the display screens (predictions, history window,
+   scores, records, Tips and published slips), Leans, odds and match context.
+   RULES
+   1. A cached body is re-admitted through the SAME validator as a fresh one, every time.
+   2. The first read of a display screen in a delivery context answers from a valid cached edition at
+      once and reads the network silently behind it. A newer edition repaints its screen; the same
+      edition changes nothing on screen.
+   3. A screen with no network answer yet in this context falls back to a cached copy when the read
+      fails. A copy past its own expires_at is admitted ONLY there, is marked, and is labelled
+      "Expired copy"; every pick status on an expired edition already reads as unknown.
+   4. A cached edition older than one already accepted in this context is refused.
+   5. Off for raw-source, publisher and explicit-data sessions. A cached body never touches
+      `_fixtureInventory`, so `fixtureInventoryCurrent()`, and so issuance, can never read one.
+   6. Nothing personal: public RPC bodies only, refused outright if one names the signed-in account.
+   7. Bounded: 4.5 MiB an entry, 24 MiB and 120 entries in all, 7 days at most, oldest evicted first.
+      Concurrent reads of one key share one request. */
+const PUB_CACHE_ENTRY_MAX=4718592,PUB_CACHE_TOTAL_MAX=25165824,PUB_CACHE_ENTRIES_MAX=120,PUB_CACHE_AGE_MAX=7*86400000;
+const PUB_CACHED=new WeakSet(),PUB_EXPIRED=new WeakSet(),_pubCacheFirstUsed=new Set();
+var _pubSilent=0;
+function pubCacheEnabled(){
+ try{return typeof indexedDB!=='undefined'&&!!supa&&!fixtureRawCurrent()&&!isPublisher()&&!_dataSourceExplicit;}catch(e){return false;}
+}
+async function pubTx(mode,action){
+ const db=await recentCacheOpen();
+ try{return await new Promise((resolve,reject)=>{
+  let result,error;const tx=db.transaction(['public','public_meta'],mode);
+  const timer=setTimeout(()=>fail(new DOMException('Cache transaction timed out','TimeoutError')),3000);
+  const fail=e=>{error=e;try{tx.abort();}catch(_){}};
+  tx.oncomplete=()=>{clearTimeout(timer);resolve(result);};tx.onerror=()=>{};
+  tx.onabort=()=>{clearTimeout(timer);reject(error||tx.error||new DOMException('Cache transaction aborted','AbortError'));};
+  try{action(tx.objectStore('public'),tx.objectStore('public_meta'),v=>{result=v;},fail);}catch(e){fail(e);}
+ });}finally{db.close();}
+}
+async function pubCacheGet(k,maxAge=PUB_CACHE_AGE_MAX){
+ if(!pubCacheEnabled())return null;
+ try{
+  const row=await pubTx('readonly',(data,meta,done,fail)=>{const r=data.get(k);r.onerror=()=>fail(r.error);r.onsuccess=()=>done(r.result||null);});
+  const now=Date.now();
+  if(!row||row.v!==1||row.k!==k||typeof row.raw!=='string'||!Number.isFinite(row.at)||row.at>now+60000||
+    now-row.at>Math.min(maxAge,PUB_CACHE_AGE_MAX)||new TextEncoder().encode(row.raw).length!==row.bytes)return null;
+  if(!pubCacheEnabled())return null;
+  return {data:JSON.parse(row.raw),at:row.at};
+ }catch(e){return null;}
+}
+function pubCachePut(k,data,asOf=0){
+ if(!pubCacheEnabled())return Promise.resolve(false);
+ let raw,bytes;try{raw=JSON.stringify(data);bytes=new TextEncoder().encode(raw).length;}catch(e){return Promise.resolve(false);}
+ if(!bytes||bytes>PUB_CACHE_ENTRY_MAX)return Promise.resolve(false);
+ try{const id=authUser&&authUser.id,mail=authUser&&authUser.email;
+  if(id&&raw.includes(String(id))||mail&&raw.includes(String(mail)))return Promise.resolve(false);}catch(e){return Promise.resolve(false);}
+ const at=Date.now(),client=supa,epoch=_cloudAccountEpoch;
+ return pubTx('readwrite',(data,meta,done,fail)=>{
+  const all=meta.getAll();all.onerror=()=>fail(all.error);
+  all.onsuccess=()=>{try{
+   if(client!==supa||epoch!==_cloudAccountEpoch||!pubCacheEnabled())throw new DOMException('Cache context changed','AbortError');
+   const same=all.result.find(m=>m.k===k);
+   if(same&&asOf&&(same.asOf||0)>asOf){done(false);return;}   // a saved edition is never replaced by an older one
+   const rows=all.result.filter(m=>m.k!==k).sort((a,b)=>(a.at||0)-(b.at||0));
+   let total=rows.reduce((n,m)=>n+(m.bytes||0),0)+bytes,count=rows.length+1;
+   for(const m of rows){
+    if(at-(m.at||0)<=PUB_CACHE_AGE_MAX&&total<=PUB_CACHE_TOTAL_MAX&&count<=PUB_CACHE_ENTRIES_MAX)break;
+    data.delete(m.k);meta.delete(m.k);total-=m.bytes||0;count--;
+   }
+   data.put({v:1,k,at,bytes,raw});meta.put({k,at,bytes,asOf:asOf||0});done(true);
+  }catch(e){fail(e);}};
+ }).catch(()=>false);
+}
+async function pubCacheClear(){
+ let n=0;
+ await pubTx('readwrite',(data,meta,done,fail)=>{const c=meta.count();c.onerror=()=>fail(c.error);c.onsuccess=()=>{n=c.result;data.clear();meta.clear();done(n);};});
+ return n;
+}
+async function pubCacheStats(){
+ try{return await pubTx('readonly',(data,meta,done,fail)=>{const a=meta.getAll();a.onerror=()=>fail(a.error);
+  a.onsuccess=()=>done({entries:a.result.length,bytes:a.result.reduce((n,m)=>n+(m.bytes||0),0),keys:a.result.map(m=>m.k).sort()});});}
+ catch(e){return {entries:0,bytes:0,keys:[],error:String(e&&e.name||e)};}
+}
+/* The display body exactly as the server sent it, through the one closed envelope check. */
+function fixtureDisplayParse(data,screen,allowExpired=false){
+ const paged=screen==='historyWindow'&&!!data&&typeof data==='object'&&data.history_paged===true;
+ let body=data;if(paged){body={...data};delete body.history_paged;}
+ const payload=fixtureEnvelope(body,screen==='historyWindow'?'history':screen,allowExpired);
+ if(paged)FIXTURE_HISTORY_PAGED.add(payload);
+ return payload;
+}
+async function fixtureDisplayCached(c,screen,allowExpired=false){
+ const hit=await pubCacheGet('display:'+screen);
+ if(!hit||c!==_fixtureDelivery||!fixtureDeliveryCurrent(c))return null;
+ let p;
+ try{p=fixtureDisplayParse(hit.data,screen,false);}
+ catch(e){
+  if(!allowExpired)return null;
+  try{p=fixtureDisplayParse(hit.data,screen,true);PUB_EXPIRED.add(p);}catch(_){return null;}
+ }
+ if(c.newestAsOf&&Date.parse(p.as_of)<c.newestAsOf)return null;   // never older than an edition this context accepted
+ PUB_CACHED.add(p);return p;
+}
+/* After a cache-first answer, the network is read once, silently. */
+function fixtureDisplayRevalidate(c,screen,cached){
+ setTimeout(async()=>{
+  if(c!==_fixtureDelivery||!fixtureDeliveryCurrent(c))return;
+  let fresh;try{fresh=await fixtureDisplayLoad(screen);}catch(e){return;}
+  if(!fresh||PUB_CACHED.has(fresh)||c!==_fixtureDelivery)return;
+  if(!c.revalidated)c.revalidated=new Map();
+  c.revalidated.set(screen,{payload:fresh,at:Date.now()});
+  if(cached.edition_id!==fresh.edition_id||cached.as_of!==fresh.as_of||PUB_EXPIRED.has(cached))pubRevalidated(screen);
+ },0);
+}
+function pubRevalidated(screen){
+ _pubSilent++;
+ const done=()=>{_pubSilent=Math.max(0,_pubSilent-1);try{publicReadPaint('analysis');}catch(_){}};
+ let job;
+ try{
+  job=screen==='predictions'||screen==='historyWindow'?loadFixturePresentation()
+   :screen==='scores'?afScoresFromCloud()
+   :screen==='records'?loadSharedRecords()
+   :screen==='slips'?dailySharedLoad((typeof _sharedSlips!=='undefined'&&_sharedSlips.day)||todayStrLocal(),true).then(()=>{if(curView==='tips')renderTips();})
+   :null;
+ }catch(e){job=null;}
+ Promise.resolve(job).catch(()=>{}).then(done);
+}
+/* A device that comes back online replaces any copy it fell back to. */
+function pubOnline(){
+ try{
+  if(!supa)return;
+  const a=publicReadState('analysis');
+  if(_presentationExpiredCopy||a.state==='failed')pubRevalidated('predictions');
+  const s=publicReadState('scores');
+  if(afState.scores&&afState.scores.expiredCopy||s.state==='failed')pubRevalidated('scores');
+  if(_leans&&(_leans.cached||_leans.state==='failed'))loadLeans();
+  if(_publicOdds&&(_publicOdds.cached||_publicOdds.state==='failed')&&!_publicOdds.refreshing){_publicOdds.refreshing=true;_publicOdds.p=null;publicOddsEnsure();}
+ }catch(e){}
+}
+try{window.addEventListener('online',pubOnline);}catch(e){}
 async function fixtureDisplayLoad(screen){
  const deadline=arguments[1]||Date.now()+PUBLIC_READ_BUDGET_MS;
  if(!['scores','predictions','history','historyWindow','records','slips'].includes(screen))throw Error('Unsupported display screen');
@@ -3563,6 +3709,10 @@ async function fixtureDisplayLoad(screen){
  // not permission to hide newer collector updates until that expiry.
  if(!c.screenPending)c.screenPending=new Map();
  if(c.screenPending.has(screen))return c.screenPending.get(screen);
+ /* Build 371 final: the payload a silent revalidation has just read is used once, within 15 s, so
+    the repaint it triggers does not download the same edition a second time. */
+ {const rv=c.revalidated&&c.revalidated.get(screen);if(rv){c.revalidated.delete(screen);
+  if(Date.now()-rv.at<15000&&c.screens.get(screen)===rv.payload)return rv.payload;}}
  const pending=(async()=>{
   /* A new edition is published every few minutes. When one lands while this screen (or its history
      pages) is being read, the read is restarted on the newer edition instead of failing the screen. */
@@ -3582,7 +3732,7 @@ async function fixtureDisplayAttempt(c,screen,deadline){
      'history' is the full record: the same window plus every keyset page, read to the end or failed as
      a whole (fixtureHistoryPages is unchanged). It is read only by callers that need older fixtures,
      and a failure here never touches the window or the current predictions. */
-  let payload;
+  let payload,cacheBody=null;
   if(screen==='history'){
    const win=await fixtureDisplayLoad('historyWindow',deadline);
    if(c!==_fixtureDelivery||!fixtureDeliveryCurrent(c))throw Error('Account changed during display read');
@@ -3601,6 +3751,19 @@ async function fixtureDisplayAttempt(c,screen,deadline){
     catch(e){if(!/Display edition changed/.test(String(e&&e.message)))c.historyFailed={edition_id:win.edition_id,as_of:win.as_of,at:Date.now()};throw e;}
    }
   }else{
+  /* Build 371 final - public cache (rules above fixtureDisplayLoad). */
+  const useCache=typeof pubCacheEnabled==='function'&&pubCacheEnabled();cacheBody=null;
+  if(!c.cacheFirstDone)c.cacheFirstDone=new Set();
+  if(!c.netScreens)c.netScreens=new Set();
+  /* Cache first only for the first read of a screen in this page: that is the reopen. A later
+     delivery context (an account change, a reset) reads the network first. */
+  if(useCache&&!c.cacheFirstDone.has(screen)&&!_pubCacheFirstUsed.has(screen)){
+   c.cacheFirstDone.add(screen);_pubCacheFirstUsed.add(screen);
+   const cached=await fixtureDisplayCached(c,screen,false);
+   if(cached){payload=cached;fixtureDisplayRevalidate(c,screen,cached);}
+  }
+  c.cacheFirstDone.add(screen);
+  if(!payload)try{
   const r=await publicReadRequest(()=>c.client.rpc('matchmind_display_v1',{screen:screen==='historyWindow'?'history':screen}),c,deadline);
   if(c!==_fixtureDelivery||!fixtureDeliveryCurrent(c))throw Error('Account changed during display read');
   if(r.error)throw Error('Bounded display unavailable');
@@ -3610,6 +3773,14 @@ async function fixtureDisplayAttempt(c,screen,deadline){
   let body=r.data;if(paged){body={...r.data};delete body.history_paged;}
   payload=fixtureEnvelope(body,screen==='historyWindow'?'history':screen);
   if(paged)FIXTURE_HISTORY_PAGED.add(payload);
+  c.netScreens.add(screen);
+  if(useCache)cacheBody=r.data;   // saved below, only once the edition has passed the order check
+  }catch(e){
+   if(!useCache||c.netScreens.has(screen)||/Account changed|context changed/.test(String(e&&e.message)))throw e;
+   const cached=await fixtureDisplayCached(c,screen,true);
+   if(!cached)throw e;
+   payload=cached;
+  }
   }
   const prior=c.screens.values().next().value;
   if(c.newestAsOf&&Date.parse(payload.as_of)<c.newestAsOf)throw Error('Obsolete display edition');
@@ -3618,7 +3789,9 @@ async function fixtureDisplayAttempt(c,screen,deadline){
    c.screens.clear();
   }
   c.newestAsOf=Math.max(c.newestAsOf||0,Date.parse(payload.as_of)||0);
-  c.screens.set(screen,payload);return payload;
+  c.screens.set(screen,payload);
+  if(cacheBody&&typeof pubCacheEnabled==='function'&&pubCacheEnabled())pubCachePut('display:'+screen,cacheBody,Date.parse(payload.as_of)||0);
+  return payload;
  }
 }
 /* Two screens that must come from one edition: if an edition lands between the two reads, read
@@ -3758,6 +3931,7 @@ function fixturePresentationRow(r,board){
    actually accepted, and read by its catch below to decide between keeping the screen and
    clearing it. Zero means nothing has ever been accepted. */
 let _presentationUntil = 0;
+var _presentationExpiredCopy = false;   // build 371 final - the Analysis edition on screen is an expired saved copy
 let _presentationAsOf = 0;   // as_of of the accepted edition; the header chip states its age once it is old
 let _presentationLeanSnapshot = null; // cache present when a display edition was accepted
 /* BUILD 369 (MM09) - A COLD LOAD IS NOT A FAILURE YET. The first read of the session races edition
@@ -3801,7 +3975,7 @@ async function loadFixturePresentation(){
   if(fixtureInventoryCurrent())return;
   afState.leagues=leagues;afState.leagueOrder=Object.keys(leagues).map(Number);afState.archive=archive;afState.cloudFix=cloudFix;
   _boardRecord={state:p.board?'loaded':'empty',payload:p.board,computedAt:p.as_of,build:null,at:Date.now()};_boardIx=null;
-  _leaguesLoadedAt=Date.now();_loadIssues=[];_bootRecoveryPasses=0;_bootReadErrors=[];_loadShort=0;_presentationUntil=Date.parse(p.expires_at)||0;_presentationAsOf=Date.parse(p.as_of)||0;
+  _leaguesLoadedAt=Date.now();_loadIssues=[];_bootRecoveryPasses=0;_bootReadErrors=[];_loadShort=0;_presentationUntil=Date.parse(p.expires_at)||0;_presentationAsOf=Date.parse(p.as_of)||0;if(typeof PUB_EXPIRED!=='undefined')_presentationExpiredCopy=PUB_EXPIRED.has(p)||PUB_EXPIRED.has(w);
   /* MM-PD - 'loaded' only when the full record was merged. A window-only archive is 'window', which no
      publisher or raw-authority path accepts as a complete archive (they test for 'loaded'). */
   _archiveRead=fullRecord?'loaded':'window';
@@ -3830,7 +4004,7 @@ async function loadFixturePresentation(){
      cleared rather than showing an edition past its life. */
   const keep = _presentationUntil > Date.now()
     && Object.values(afState.leagues||{}).some(L=>L&&L._presentation);
-  if(!keep){afState.leagues={};afState.leagueOrder=[];_presentationUntil=0;_presentationAsOf=0;
+  if(!keep){afState.leagues={};afState.leagueOrder=[];_presentationUntil=0;_presentationAsOf=0;if(typeof _presentationExpiredCopy!=='undefined')_presentationExpiredCopy=false;
    /* BUILD 369 (MM09) - one bounded retry before the word 'Unavailable' is used on a cold screen. */
    const cl=_coldLoadState(),why=_coldLoadWhy(e);cl.last=why;cl.owner='analysis';cl.request=attempt.generation;
    /* build 369 (MM09): a cold retry is for a screen that has nothing to show. A refresh of an edition
@@ -3963,14 +4137,30 @@ function matchContextDecode(c,fxid){
   scorers:[...side(sc.home,c.home),...side(sc.away,c.away)]};
 }
 const _matchContextCache=new Map();   // fxid -> {at, value}; a few minutes only, the collector refreshes results
+const _matchContextInflight=new Map();   // build 371 final - one request per fixture at a time
+/* Build 371 final - match context is kept in the public cache: a copy under 30 minutes old answers at
+   once; otherwise the network answers and a copy under 24 hours old covers a failed read. */
 async function matchContextLoad(fxid){
  const hit=_matchContextCache.get(fxid);if(hit&&Date.now()-hit.at<5*60000)return hit.value;
- const client=_fixtureDelivery&&_fixtureDelivery.client||supa;if(!client)throw Error('Match context unavailable');
- const r=await client.rpc('matchmind_match_context_v1',{fxid});
- if(r.error||!r.data)throw Error('Match context unavailable');
- const value=matchContextDecode(r.data,fxid);
- _matchContextCache.set(fxid,{at:Date.now(),value});if(_matchContextCache.size>40)_matchContextCache.delete(_matchContextCache.keys().next().value);
- return value;
+ if(_matchContextInflight.has(fxid))return _matchContextInflight.get(fxid);
+ const keep=value=>{_matchContextCache.set(fxid,{at:Date.now(),value});if(_matchContextCache.size>40)_matchContextCache.delete(_matchContextCache.keys().next().value);return value;};
+ const job=(async()=>{
+  const key='context:'+fxid,saved=typeof pubCacheGet==='function'?await pubCacheGet(key,86400000):null;
+  if(saved&&Date.now()-saved.at<30*60000){try{return keep(matchContextDecode(saved.data,fxid));}catch(_){}}
+  try{
+   const client=_fixtureDelivery&&_fixtureDelivery.client||supa;if(!client)throw Error('Match context unavailable');
+   const r=await client.rpc('matchmind_match_context_v1',{fxid});
+   if(r.error||!r.data)throw Error('Match context unavailable');
+   const value=matchContextDecode(r.data,fxid);
+   if(typeof pubCacheEnabled==='function'&&pubCacheEnabled())pubCachePut(key,r.data);
+   return keep(value);
+  }catch(e){
+   if(saved){try{return keep(matchContextDecode(saved.data,fxid));}catch(_){}}
+   throw e;
+  }
+ })();
+ _matchContextInflight.set(fxid,job);
+ try{return await job;}finally{if(_matchContextInflight.get(fxid)===job)_matchContextInflight.delete(fxid);}
 }
 /* 355 rates(): BTTS and over-line counts over the competition's finished matches, n >= 30 to be used. */
 function matchContextRates(matches){
@@ -4100,6 +4290,39 @@ function matchDetailStranded(gen){
  text.textContent='The written analysis is unavailable right now. Reopen the match to try again.';
  return true;
 }
+/* BUILD 371 - ONE STATUS, PAINTED AGAIN WHEN THE LEANS ARRIVE. Leans load after the edition, on their
+   own call. A match page opened before they landed kept "Checking…" in its hero and verdict while the
+   list, repainted on arrival, showed the Lean: two answers for one match. The page now remembers what
+   it rendered and repaints exactly the lean-dependent parts (status chip, hero, verdict) from the same
+   presentationState the list reads. A Lean stays a Lean at any probability: no tier is computed here. */
+let _publishedDetail = null;
+function publishedStatusChip(f,_mps,fixturePrediction){
+  const _ln=_mps.lean;
+  return _mps.withheld?presentationStatusChip(_mps,true):_mps.exceptional||_mps.expired?'':_ln?leanDetailChip(f,_ln,_mps.cached):fixturePrediction&&fixturePrediction.pick?'':presentationStatusChip(_mps,true);
+}
+function publishedLeanRepaint(){
+  const d=_publishedDetail;
+  if(!d||d.gen!==_analysisGeneration||curView!=='detail'||d.kind!=='prediction')return false;
+  const {L,f,p,fixturePrediction,v}=d;
+  const _hps=presentationState(L,f);
+  const detailIssued=!!(fixturePrediction&&fixturePrediction.pick),detailRebuilt=!!(fixturePrediction&&fixturePrediction.build===RECONSTRUCTED);
+  const _mps=_hps.issued===detailIssued&&_hps.rebuilt===detailRebuilt&&_hps.hasVector===!!v?_hps:presentationState(L,f,fixturePrediction,v);
+  const before=d.summary,after=publishedLocalVerdict(_mps);
+  const chip=document.querySelector('#outcomeRows .pub-status');if(chip)chip.innerHTML=publishedStatusChip(f,_mps,fixturePrediction);
+  if(!_mps.issued&&!_mps.exceptional&&!_mps.expired)publishedHeroPaint(f,p,_mps);
+  $('heroStrong').textContent=p&&p.withheld_at?('This published pick is no longer backed.'+(_mps.reason?' '+_mps.reason:'')):(_mps.reason||'');$('heroStrong').classList.toggle('hidden',!$('heroStrong').textContent);
+  const vb=$('verdictBox');
+  if(vb&&before&&after!==before){
+    if(vb.textContent.includes(before))vb.textContent=vb.textContent.split(before).join(after);
+    for(const k of ['title','aria-label']){const t=vb.getAttribute(k);if(t&&t.includes(before))vb.setAttribute(k,t.split(before).join(after));}
+  }
+  if(d.S)d.S.presentation=_mps;
+  d.summary=after;return true;
+}
+function publishedHeroPaint(f,p,_mps){
+  if(_mps.lean){$('heroPick').textContent=(_mps.cached?'Cached Lean: ':'Lean: ')+leanSelection(_mps.lean.c,f.home,f.away);$('heroConf').textContent=Math.round(_mps.lean.q*100)+'% Lean probability';}
+  else{$('heroPick').textContent=_mps.withheld&&!(p&&p.pick)?'No pick':_mps.withheld?'Withheld':(p&&!p.pick)||(f&&f.gated==='withheld')?'No pick':_mps.code==='nostub'?'No qualifying pick':_mps.provenanceUnavailable?'Published pick unavailable':_mps.archiveStatus?PICK_STATUS[_mps.code].label:_mps.specific?absenceLabel(_mps):_mps.availability==='checking'?'Checking…':_mps.availability!=='loaded'?'No qualifying pick':(_mps.gate==='low'||_mps.gate==='nobase')?absenceLabel(_mps):_mps.informational?'Informational':'No pick';$('heroConf').textContent='';}
+}
 function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
  const a=f._displayCard&&f._displayCard.analysis||{},same=kind==='prediction';
  const fixturePrediction=same?p:f._displayCard&&f._displayCard.prediction;
@@ -4114,8 +4337,8 @@ function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
   const _hps = presentationState(L, f); const why=kind==='prediction'?_hps.reason:'';
   const detailIssued=!!(fixturePrediction&&fixturePrediction.pick),detailRebuilt=!!(fixturePrediction&&fixturePrediction.build===RECONSTRUCTED);
   const _mps = _hps.issued===detailIssued&&_hps.rebuilt===detailRebuilt&&_hps.hasVector===!!v?_hps:presentationState(L, f, fixturePrediction,v); const _ln = _mps.lean;
-  { const status=_mps.withheld?presentationStatusChip(_mps,true):_mps.exceptional||_mps.expired?'':_ln?leanDetailChip(f,_ln,_mps.cached):fixturePrediction&&fixturePrediction.pick?'':presentationStatusChip(_mps,true);
-    $('outcomeRows').innerHTML=(v||status?'<div style="margin:2px 0 10px">'+status+(v?fixtureBarHtml({pW:v.pW,pD:v.pD,pL:v.pL}):'')+'</div>':'')+(v?probRow(esc(fixturePrediction?fixturePrediction.home:f.home),v.pW)+probRow('Draw',v.pD)+probRow(esc(fixturePrediction?fixturePrediction.away:f.away),v.pL):empty(f._pickUnavailable?'Result probabilities could not load.':'Result probabilities not published.')); }
+  { const status=publishedStatusChip(f,_mps,fixturePrediction);
+    $('outcomeRows').innerHTML=(v||status?'<div style="margin:2px 0 10px"><span class="pub-status">'+status+'</span>'+(v?fixtureBarHtml({pW:v.pW,pD:v.pD,pL:v.pL}):'')+'</div>':'')+(v?probRow(esc(fixturePrediction?fixturePrediction.home:f.home),v.pW)+probRow('Draw',v.pD)+probRow(esc(fixturePrediction?fixturePrediction.away:f.away),v.pL):empty(f._pickUnavailable?'Result probabilities could not load.':'Result probabilities not published.')); }
  $('acc-result').classList.remove('hidden');
  $('resultSide').textContent='';$('formNote').classList.add('hidden');
  const xh=fixturePrediction&&typeof fixturePrediction.xg_home==='number'?fixturePrediction.xg_home:a.xg_home,xa=fixturePrediction&&typeof fixturePrediction.xg_away==='number'?fixturePrediction.xg_away:a.xg_away;
@@ -4151,12 +4374,12 @@ function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
  $('verdictBox').textContent=publishedLocalVerdict(_mps);$('verdictBox').removeAttribute('title');$('verdictBox').removeAttribute('aria-label');
  if(a.writeup&&a.writeup.source_at){$('verdictBox').textContent='Published '+a.writeup.source_at.slice(0,10)+' · '+publishedLocalVerdict(_mps);$('verdictBox').title='Source: '+a.writeup.source;$('verdictBox').setAttribute('aria-label','Published '+a.writeup.source_at+' · Source '+a.writeup.source+' · '+publishedLocalVerdict(_mps));}
  const detailGen=_analysisGeneration; // captured now, so a late failure cannot repair a later match
+ _publishedDetail={L,f,p,kind,fixturePrediction,v,S,gen:detailGen,summary:publishedLocalVerdict(_mps)};
 _matchContextPending=f&&Number.isSafeInteger(f.fxid)&&f.fxid>0?renderMatchContext(L,f,S).catch(()=>matchDetailStranded(detailGen)):null;
  renderMatchOdds(f);
    { const heroReason=p&&p.withheld_at?('This published pick is no longer backed.'+(_mps.reason||why?' '+(_mps.reason||why):'')):(_mps===_hps?why:kind==='prediction'?_mps.reason:'');
     if(kind==='prediction'&&!_mps.issued&&!_mps.exceptional&&!_mps.expired){
-      if(_mps.lean){$('heroPick').textContent=(_mps.cached?'Cached Lean: ':'Lean: ')+leanSelection(_mps.lean.c,f.home,f.away);$('heroConf').textContent=Math.round(_mps.lean.q*100)+'% Lean probability';}
-      else{$('heroPick').textContent=_mps.withheld&&!(p&&p.pick)?'No pick':_mps.withheld?'Withheld':(p&&!p.pick)||(f&&f.gated==='withheld')?'No pick':_mps.code==='nostub'?'No qualifying pick':_mps.provenanceUnavailable?'Published pick unavailable':_mps.archiveStatus?PICK_STATUS[_mps.code].label:_mps.specific?'No pick':_mps.availability==='checking'?'Checking…':_mps.availability!=='loaded'?'No qualifying pick':_mps.informational?'Informational':'No pick';$('heroConf').textContent='';}
+      publishedHeroPaint(f,p,_mps);
     }
     $('heroStrong').textContent=heroReason; }
  $('heroStrong').classList.toggle('hidden',!$('heroStrong').textContent);
@@ -6488,21 +6711,45 @@ function presentationState(L, f, prediction, vector){
     :state.lean?(state.cached?'Cached Lean. '+state.reason:'Lean. Not an issued Strong pick.')
     :state.boardOnly?'Board prediction. Published pick not verified.'
     :state.archiveStatus?PICK_STATUS[state.code].label+'.'
-    :state.specific?state.restriction
+    :state.specific?absenceLabel(state)+'. No pick issued.'
     :state.availability!=='loaded'?state.reason
+    :state.gate==='low'||state.gate==='nobase'?'Below threshold. No pick issued.'
     :state.informational?'No published pick. Probabilities are informational only.'
     :state.code==='boardgate'?PICK_STATUS.boardgate.label:'No published pick.';
   return state;
 }
+/* BUILD 371 - WHY THERE IS NO PICK, IN TWO WORDS, ON EVERY SURFACE. The list used to print "No pick"
+   for a withdrawal, an excluded competition, a call under the bar and a missing record alike, which
+   read as a wall of identical gaps. One short label per published reason, shared by the list chip,
+   the match-page chip, the hero and the verdict. The full reason stays one tap away. Nothing here
+   creates, reads or implies a forecast record that was not published. */
+const ABSENCE_LABEL = {outofscope:'Not predicted', low:'Below threshold', nobase:'Below threshold',
+  unpriced:'No model baseline', newteam:'No model baseline', notyet:'Not priced yet', unmeasured:'Unavailable'};
+function absenceLabel(state){
+  if(!state) return 'No pick';
+  if(state.withheld) return 'Withheld';
+  if(state.code==='outofscope') return ABSENCE_LABEL.outofscope;
+  return (state.gate && ABSENCE_LABEL[state.gate]) || 'No pick';
+}
+/* The short chip keeps the build 366 shape (class nopick, two words at most); its reason is a tap away. */
+function absenceChip(label,why){
+  return forecastStatusChip(label,why).replace('class="predchip muted-chip statuschip"','class="predchip muted-chip statuschip nopick"');
+}
+function absenceGateChip(g){
+  return absenceChip(ABSENCE_LABEL[g]||(g==='withheld'?'Withheld':'No pick'),(GATE_TEXT[g]||GATE_TEXT.low)+'.');
+}
 /* Status-only chip. Preserve the compact list label for established decisions. */
 function presentationStatusChip(state,detail=false){
   const status=(label,why)=>detail?'<span class="predchip muted-chip" title="'+escapeHtml(why)+'">'+escapeHtml(label)+'</span>':forecastStatusChip(label,why);
-  if(state.withheld)return detail?status('Withheld',state.reason):NO_PICK_CHIP;
+  const absent=(label,why)=>detail?status(label,why):absenceChip(label,why);
+  if(state.withheld)return absent('Withheld',state.reason||PICK_STATUS.withheld.why);
   if(state.provenanceUnavailable)return status(PICK_STATUS[state.code].label,state.why);
-  if(state.archiveStatus)return detail||state.code==='norecord'?status(PICK_STATUS[state.code].label,state.reason):NO_PICK_CHIP;
-  if(state.specific)return detail?'<span class="predchip muted-chip">'+escapeHtml(state.restriction)+'</span>':NO_PICK_CHIP;
+  if(state.archiveStatus)return detail||state.code==='norecord'?status(PICK_STATUS[state.code].label,state.reason):absent(absenceLabel(state),state.reason||state.why);
+  if(state.specific)return absent(absenceLabel(state),state.reason||state.restriction);
   if(state.availability!=='loaded')return status(state.availability==='checking'?'Checking…':'Unavailable',state.reason);
-  return detail&&state.informational?TOSSUP_CHIP:NO_PICK_CHIP;
+  if(state.gate==='low'||state.gate==='nobase')return absent(absenceLabel(state),state.reason||GATE_TEXT[state.gate]);
+  if(detail&&state.informational)return TOSSUP_CHIP;
+  return detail?NO_PICK_CHIP:absenceChip('No pick',state.reason||state.why||PICK_STATUS.norow.why);
 }
 function pickStatusChip(L, f){
   const code = pickStatusCode(L, f), s = PICK_STATUS[code] || PICK_STATUS.failed;
@@ -6707,7 +6954,7 @@ function fxCells(L,f,smap){
               : _ps.withheld ? (_void?expiredForecastChip():presentationStatusChip(_ps))
               : _tier  ? _tier
               : !f.pick&&f._presentation ? presentationStatusChip(_ps)
-              : _g     ? NO_PICK_CHIP
+              : _g     ? absenceGateChip(_g)
               : _void  ? expiredForecastChip()
               : f.pick ? `<span class="predchip">${chipCode(f.pick)} · ${probabilityPercent(f.prob,0)}</span>`
               : f._presentation||exceptional ? presentationStatusChip(_ps) : '';
@@ -7597,13 +7844,15 @@ const NAV_STATE_FIELDS = ['selectedDate','scoresDate','archiveDate','filter','sc
 function navigationOwner(){ return authUser && authUser.id || null; }
 function navigationProvenance(){
   const screen=_fixtureDelivery.screens.get('predictions')||_fixtureDelivery.screens.get('scores');
+  let leans=null;try{leans=_leans.state+'|'+(_leans.edition||'');}catch(_){}
   return {epoch:_cloudAccountEpoch,edition:screen&&screen.edition_id||null,
-    asof:screen&&screen.as_of||null,until:screen?Date.parse(screen.expires_at):null};
+    asof:screen&&screen.as_of||null,until:screen?Date.parse(screen.expires_at):null,leans};
 }
 function navigationProvenanceCurrent(saved){
   const current=navigationProvenance();
   return saved && saved.epoch===current.epoch && saved.edition===current.edition
-    && saved.asof===current.asof && (saved.until===null||saved.until>Date.now());
+    && saved.asof===current.asof && (saved.until===null||saved.until>Date.now())
+    && (saved.leans===undefined||saved.leans===current.leans);   // build 371 - Lean arrival invalidates a retained list
 }
 function navigationTree(root){
   const tree=[];
@@ -9131,17 +9380,31 @@ function publicOddsRow(o){
   for(const k of PUBLIC_ODDS_KEYS){ const v = o[k]; sn[k] = (typeof v === 'number' && isFinite(v) && v > 1) ? v : null; }
   return sn.h == null && sn.o25 == null && sn.bttsy == null ? null : sn;
 }
+/* Build 371 final - the edition's odds are kept in the public cache: a copy under 30 minutes old
+   answers at once; otherwise the network answers and a copy under 24 hours old covers a failed read.
+   Prices older than that are not shown. Every row passes publicOddsRow either way. */
 function publicOddsEnsure(){
   if(_publicOdds.p) return _publicOdds.p;
   const p = (async () => {
+    const take = (data, cached) => {
+      if(!data || data.version !== 'matchmind-odds/1' || !Array.isArray(data.odds)) throw Error('Odds unavailable');
+      const m = new Map();
+      for(const o of data.odds){ const sn = publicOddsRow(o); if(sn) m.set(sn.fxid, sn); }
+      _publicOdds = { state: 'loaded', byFx: m, p, cached };
+    };
+    const hit = typeof pubCacheGet === 'function' ? await pubCacheGet('odds', 86400000) : null;
+    if(hit && Date.now() - hit.at < 30 * 60000){ try{ take(hit.data, true); return _publicOdds; }catch(_){} }
     try{
       if(!supa) throw Error('no client');
       const r = await supa.rpc('matchmind_odds_v1', {});
-      if(r.error || !r.data || r.data.version !== 'matchmind-odds/1' || !Array.isArray(r.data.odds)) throw Error('Odds unavailable');
-      const m = new Map();
-      for(const o of r.data.odds){ const sn = publicOddsRow(o); if(sn) m.set(sn.fxid, sn); }
-      _publicOdds = { state: 'loaded', byFx: m, p };
-    }catch(e){ _publicOdds = { state: 'failed', byFx: _publicOdds.byFx, p }; }
+      if(r.error) throw Error('Odds unavailable');
+      take(r.data, false);
+      if(typeof pubCacheEnabled === 'function' && pubCacheEnabled()) pubCachePut('odds', r.data);
+    }catch(e){
+      let kept = false;
+      if(hit){ try{ take(hit.data, true); kept = true; }catch(_){} }
+      if(!kept) _publicOdds = { state: 'failed', byFx: _publicOdds.byFx, p };
+    }
     return _publicOdds;
   })();
   _publicOdds.p = p;
@@ -13785,12 +14048,34 @@ const LEAN_CODES = {'1':1,'X':1,'2':1,'1X':1,'X2':1,'1D':1,'2D':1,'O25':1,'U25':
 let _leanRequest = null;
 let _leanSeq = 0;
 function leanStatus(){ return _leans.state; }
+/* Build 371 final - the Leans of the last edition read are kept in the public cache. The first read of
+   a page answers from that copy at once; the network read behind it replaces it. A copy under 24 hours
+   old reads as loaded; an older one keeps its Leans but reads as cached ("Cached Lean"). */
+let _leanCacheTried = false;
+function leanRepaint(){
+  try{ renderLeanRecord(); }catch(_){}
+  try{ if(!navigationRetains('predict')) renderFixtures(); }catch(_){}
+  try{ if(curView==='favs') renderFavs(); }catch(_){}   // build 371 - favourites show the same Lean chip
+  try{ publishedLeanRepaint(); }catch(_){}             // build 371 - an open match page agrees with the list
+}
 async function loadLeans(){
   if(!supa) return;
   if(_leanRequest) return _leanRequest;
   const seq = ++_leanSeq;
   _leans = { state: 'loading', byFx: _leans.byFx, record: _leans.record, edition: _leans.edition };
   _leanRequest = Promise.resolve().then(async () => {
+    if(!_leanCacheTried && typeof pubCacheEnabled === 'function' && pubCacheEnabled()){
+      _leanCacheTried = true;
+      const hit = await pubCacheGet('leans');
+      if(hit && seq === _leanSeq && _leans.state === 'loading'){
+        try{
+          const v = leansEnvelope(hit.data), m = new Map(); for(const x of v.leans) m.set(x.f, x);
+          const live = Date.now() - Date.parse(v.as_of) < 86400000;
+          _leans = { state: live ? 'loaded' : 'failed', byFx: m, record: v.record, edition: v.edition_id, cached: true };
+          leanRepaint();
+        }catch(_){}
+      }
+    }
     try{
       const r = await supa.rpc('matchmind_leans_v1', {});
       if(seq !== _leanSeq) return _leans;
@@ -13798,13 +14083,14 @@ async function loadLeans(){
       const v = leansEnvelope(r.data);
       const m = new Map(); for(const x of v.leans) m.set(x.f, x);
       _leans = { state: 'loaded', byFx: m, record: v.record, edition: v.edition_id };
+      if(typeof pubCacheEnabled === 'function' && pubCacheEnabled()) pubCachePut('leans', r.data, Date.parse(v.as_of) || 0);
     }catch(e){
       if(seq !== _leanSeq) return _leans;
-      _leans = { state: 'failed', byFx: _leans.byFx, record: _leans.record, edition: _leans.edition };
+      if(!(_leans.cached && _leans.state === 'loaded'))
+        _leans = { state: 'failed', byFx: _leans.byFx, record: _leans.record, edition: _leans.edition, cached: !!_leans.cached };
     }
     if(seq === _leanSeq) _leanRequest = null;
-    try{ renderLeanRecord(); }catch(_){}
-    try{ if(!navigationRetains('predict')) renderFixtures(); }catch(_){}
+    if(typeof leanRepaint === 'function') leanRepaint();
     return _leans;
   });
   return _leanRequest;
@@ -19506,22 +19792,66 @@ async function renderArchiveDay(){
 }
 
 /* ---------- crests & hero helpers ---------- */
-/* Release default: provider correspondence does not clear third-party visual rights.
-   This source-only option has no URL/localStorage override. Keep logo metadata for
-   numeric team-id model inputs; never pass its cached URLs to a rendering sink. */
-const THIRD_PARTY_BRANDING_ENABLED = false;
+/* Release default until Build 371: provider correspondence did not clear third-party visual rights.
+   This source-only option has no URL/localStorage override. */
+/* BUILD 371 FINAL - LOGOS ON, WITHIN THE OWNER'S API-FOOTBALL APPROVAL (owner, 2026-12-08: "The owner
+   explicitly confirms API-Football approval. Restore logo rendering within that approval's scope.").
+   The scope is the provider's own images and nothing else: only the published card fields
+   (`home_logo`, `away_logo`, `llogo`), only in the provider's documented form
+   https://media.api-sports.io/football/teams/<id>.png and /football/leagues/<id>.png (the form
+   release/STAGING-ORIGINAL-LOGOS.md, LOGOS-up.sql and the collector's validator carry; `.svg`, query
+   strings, other hosts, paths and schemes are refused), and never a blank space: an image that fails
+   is replaced by its monogram or the trophy. The service worker keeps each fetched logo in its own
+   bounded store (`matchmind-logos-v1`, sw.js), so a logo seen once renders at once on the next open,
+   offline included. The share canvas still draws no third-party image. */
+const THIRD_PARTY_BRANDING_ENABLED = true;
+const BRAND_LOGO_RE = /^https:\/\/media\.api-sports\.io\/football\/(teams|leagues)\/[1-9][0-9]{0,8}\.png$/;
+function brandLogoUrl(u, kind){
+  if(!THIRD_PARTY_BRANDING_ENABLED || typeof u !== 'string') return '';
+  const m = BRAND_LOGO_RE.exec(u);
+  return m && m[1] === kind ? u : '';
+}
+function crestMono(name){ return escapeHtml(String(name||'?').slice(0,2).toUpperCase()); }
+/* Build 371 correction: a provider image that failed to render is reported to the service worker,
+   which drops its kept copy and waits before asking again (sw.js, logoBroken). Exact allowlisted URLs
+   only, once per URL per page, so a redraw of the same failed logo never repeats the report. */
+const _logoReported = new Set();
+function logoReportBroken(img){
+  try{
+    const u = img && img.getAttribute('src');
+    if(!u || !BRAND_LOGO_RE.test(u) || _logoReported.has(u)) return;
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if(!sw) return;
+    _logoReported.add(u); sw.postMessage({ mm:'logo-broken', url:u });
+  }catch(_){}
+}
+function leagueFallback(img){
+  logoReportBroken(img);
+  try{ img.replaceWith(document.createTextNode('🏆')); }catch(_){ try{ img.remove(); }catch(__){} }
+}
+/* A failed crest becomes the monogram span the same call would have drawn without a logo. */
+function crestFallback(img){
+  logoReportBroken(img);
+  try{
+    const s = document.createElement('span');
+    s.className = String(img.className || 'crest') + ' mono';
+    s.textContent = String(img.dataset.mono || '?');
+    img.replaceWith(s);
+  }catch(_){ try{ img.remove(); }catch(__){} }
+}
 function regLogo(t){ if(t && t.name && t.logo) afState.logos[t.name] = t.logo; }
 function crest(name, big=false){
   const cls = 'crest' + (big ? ' big' : '');
-  const u = THIRD_PARTY_BRANDING_ENABLED && afState.logos && afState.logos[name];
-  return u ? `<img class="${cls}" src="${escapeHtml(String(u))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`
-           : `<span class="${cls} mono">${escapeHtml(String(name||'?').slice(0,2).toUpperCase())}</span>`;
+  const u = brandLogoUrl(afState.logos && afState.logos[name], 'teams');
+  return u ? `<img class="${cls}" src="${escapeHtml(u)}" data-mono="${crestMono(name)}" alt="" loading="lazy" decoding="async" onerror="crestFallback(this)">`
+           : `<span class="${cls} mono">${crestMono(name)}</span>`;
 }
 function competitionBadge(L){
   if(!THIRD_PARTY_BRANDING_ENABLED) return '🏆';
-  if(L.flag) return escapeHtml(String(L.flag));
-  const u = L.logo || L.llogo;
-  return u ? `<img src="${escapeHtml(String(u))}" alt="" style="width:18px;height:18px;border-radius:4px;object-fit:contain" onerror="this.remove()">` : '🏆';
+  /* A flag here is a short emoji from COMP_META, never a provider URL or markup. */
+  if(L.flag && typeof L.flag === 'string' && L.flag.length <= 16 && !/[<>\/:]/.test(L.flag)) return escapeHtml(L.flag);
+  const u = brandLogoUrl(L.logo || L.llogo, 'leagues');
+  return u ? `<img src="${escapeHtml(u)}" alt="" loading="lazy" decoding="async" style="width:18px;height:18px;border-radius:4px;object-fit:contain" onerror="leagueFallback(this)">` : '🏆';
 }
 function heroSide(name, label){
   return `${crest(name,true)}<div>${escapeHtml(String(name||''))}</div><div class="venue">${escapeHtml(String(label||''))}</div>`;
@@ -24016,7 +24346,7 @@ async function afScoresFromCloud(){
     let newest = 0;
     for(const r of rows){ const u = Date.parse(r.updated_at||''); if(u > newest) newest = u; }
     const publicCards=new Map((edition&&edition.cards||[]).map(c=>[c.fxid,c]));
-    afState.scores = { at: Date.now(), dataAt: newest || null, editionAsOf:edition?edition.as_of:null, editionUntil:edition?edition.expires_at:null, v: SCORES_CACHE_V, source:'cloud', list: rows.map(r=>Object.assign({
+    afState.scores = { at: Date.now(), dataAt: newest || null, editionAsOf:edition?edition.as_of:null, editionUntil:edition?edition.expires_at:null, expiredCopy:!!(edition&&typeof PUB_EXPIRED!=='undefined'&&PUB_EXPIRED.has(edition)), v: SCORES_CACHE_V, source:'cloud', list: rows.map(r=>Object.assign({
       fxid:r.fxid, lid:r.lid, lname:r.lname, lcountry:r.lcountry||'', llogo:r.llogo||'', season:r.season,
       _presentation:!!edition,_displayCard:publicCards.get(r.fxid)||null,
       _displayEdition:edition?Object.freeze({edition_id:edition.edition_id,as_of:edition.as_of}):null,
@@ -25986,16 +26316,55 @@ function recentCacheShape(s){
 }
 function recentCacheProtected(s){return s.footballSource==='custom-csv'||
   !!s.scorerText&&s.scorerText!==SAMPLE_SCORERS||!!s.bb.length&&JSON.stringify(s.bb)!==_recentCacheSampleBasketball;}
+/* BUILD 371 FINAL - "Offline cache could not be saved", diagnosed. Every cache write called
+   `crypto.randomUUID()` and `crypto.subtle.digest()`. Both exist only in a SECURE context (HTTPS or
+   localhost) and only in browsers from 2021-22 on (randomUUID: Chrome 92, Safari 15.4, Firefox 95).
+   On a plain-http origin or an older browser the first write threw a TypeError, the write was
+   abandoned and the toast fired: nothing was ever cached there. The integrity rule is unchanged
+   (a SHA-256 of the exact bytes, verified on every read); only its implementation now has a
+   portable fallback with the identical output, and the generation id falls back to
+   `crypto.getRandomValues`, which every context has. */
+const SHA256_K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+ 0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+ 0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+ 0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256HexPortable(raw){
+ const b=new TextEncoder().encode(raw),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;
+ const dv=new DataView(m.buffer);dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l/0x20000000));
+ const w=new Int32Array(64),r=(x,k)=>x>>>k|x<<(32-k);
+ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ for(let o=0;o<n;o+=64){
+  for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);
+  for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(c,17)^r(c,19)^(c>>>10))+w[i-16]|0;}
+  let [A,B,C,D,E,F,G,J]=H;
+  for(let i=0;i<64;i++){
+   const t1=J+(r(E,6)^r(E,11)^r(E,25))+(E&F^~E&G)+SHA256_K[i]+w[i]|0,t2=(r(A,2)^r(A,13)^r(A,22))+(A&B^A&C^B&C)|0;
+   J=G;G=F;F=E;E=D+t1|0;D=C;C=B;B=A;A=t1+t2|0;
+  }
+  H=[H[0]+A|0,H[1]+B|0,H[2]+C|0,H[3]+D|0,H[4]+E|0,H[5]+F|0,H[6]+G|0,H[7]+J|0];
+ }
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+function cacheGenerationId(){
+  try{if(typeof crypto.randomUUID==='function')return crypto.randomUUID();}catch(_){}
+  const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+  const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
 async function recentCacheDigest(raw){
-  if(!crypto.subtle)throw new DOMException('Cache integrity unavailable','NotSupportedError');
+  if(!crypto.subtle||typeof crypto.subtle.digest!=='function')return sha256HexPortable(raw);
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),n=>n.toString(16).padStart(2,'0')).join('');
 }
 function recentCacheOpen(){return new Promise((resolve,reject)=>{
   let done=false,request;
   const finish=(error,db)=>{if(done){if(db)db.close();return;}done=true;clearTimeout(timer);error?reject(error):resolve(db);};
   const timer=setTimeout(()=>finish(new DOMException('Cache open timed out','TimeoutError')),2000);
-  try{request=indexedDB.open(RECENT_CACHE_DB,1);}catch(e){finish(e);return;}
-  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('slots'))request.result.createObjectStore('slots',{keyPath:'slot'});};
+  /* Build 371 final: version 2 adds the public-read stores to this same database (one cache, not two). */
+  try{request=indexedDB.open(RECENT_CACHE_DB,2);}catch(e){finish(e);return;}
+  request.onupgradeneeded=()=>{const db=request.result;
+    if(!db.objectStoreNames.contains('slots'))db.createObjectStore('slots',{keyPath:'slot'});
+    if(!db.objectStoreNames.contains('public'))db.createObjectStore('public',{keyPath:'k'});
+    if(!db.objectStoreNames.contains('public_meta'))db.createObjectStore('public_meta',{keyPath:'k'});};
   request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>db.close();finish(null,db);};
   request.onerror=()=>finish(request.error||new Error('Cache open failed'));
   request.onblocked=()=>finish(new DOMException('Cache upgrade blocked','InvalidStateError'));
@@ -26030,7 +26399,7 @@ async function recentCacheWrite(raw,c,current=()=>recentCacheCurrent(c),{onlyIfE
   if(s.footballSource==='provider'&&!fixtureRawCurrent())throw new DOMException('Provider cache is not authorized','AbortError');
   const bytes=new TextEncoder().encode(raw).length;if(bytes>RECENT_CACHE_MAX_BYTES)throw new DOMException('Recent cache exceeds application bound','QuotaExceededError');
   const slot=recentCacheSlot(c.owner),protectedData=recentCacheProtected(s),createdAt=Date.now();
-  const g={v:1,slot,id:crypto.randomUUID(),at:createdAt,expires:protectedData?null:createdAt+86400000,protected:protectedData,bytes,sha:await recentCacheDigest(raw),raw};
+  const g={v:1,slot,id:cacheGenerationId(),at:createdAt,expires:protectedData?null:createdAt+86400000,protected:protectedData,bytes,sha:await recentCacheDigest(raw),raw};
   const before=await recentCacheReadSlot(slot);
   if(onlyIfEmpty&&before)throw new DOMException('A cache generation already exists','AbortError');
   if(before?.active){await recentCacheVerify(before.active,slot,true);if(before.active.at>g.at)throw new DOMException('A newer cache is already committed','AbortError');}
@@ -26138,6 +26507,8 @@ async function clearRecentCache(){
   });
   if(result==='removed'){if(await recentCacheReadSlot(slot))throw Error('Cache removal not confirmed');removed++;}
   if(result==='retained')retained++;
+  /* Build 371 final: the public-read copies are regenerable by definition. */
+  try{if(await pubCacheClear())removed++;}catch(_){}
   // Only current, explicitly nonpersonal cache formats are regenerable. Legacy, credentials,
   // custom input, malformed data and all owner partitions remain untouched, including on failure.
   for(const key of ['mm_public_state_v1','mm_state_cache_v2']){
@@ -27857,6 +28228,18 @@ try{ offlineNoticeInit(); }catch(e){} /* PQC-20261207 D-11 */
 
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  /* Build 371 final - logos drawn before the service worker took control were fetched past it, so the
+     first visit kept none of them. Once it controls the page it is handed the provider logos on
+     screen (the validated form only, 200 at most) and keeps them; it fetches only what it lacks. */
+  const logoWarm=()=>{try{
+    const sw=navigator.serviceWorker.controller;if(!sw||!THIRD_PARTY_BRANDING_ENABLED)return;
+    /* Build 371 correction: only logos that rendered. An undrawn lazy image is never handed over, so the
+       worker never keeps an opaque copy the page has not shown to be an image. */
+    const urls=[...new Set([...document.querySelectorAll('img')].filter(i=>i.complete&&i.naturalWidth>0).map(i=>i.src).filter(u=>BRAND_LOGO_RE.test(u)))].slice(0,200);
+    if(urls.length)sw.postMessage({mm:'logos',urls});
+  }catch(_){}};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(logoWarm,800));
+  navigator.serviceWorker.ready.then(()=>setTimeout(logoWarm,2500)).catch(()=>{});
 }
 </script>
 </body>
