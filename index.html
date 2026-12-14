@@ -155,12 +155,12 @@ tabindex target (match rows, stars, picker rows, date pill). */
      than ragged-right. The last line stays ragged, as normal typesetting does. Only PARAGRAPHS and
      the page's lead notice are justified - headings, lists, the version footer and the dashed gap
      blocks keep their own alignment, per the amendment. */
-  .lbody p, .lbody .notice{text-align:justify; text-align-last:left;
+  .lbody p, .lbody .notice{text-align:justify; text-align-last:start;
                            hyphens:auto; -webkit-hyphens:auto;}
   .lbody p{margin:0 0 9px;}
   .lbody ul{margin:0 0 9px; padding-left:18px;}
-  .lbody li{margin-bottom:5px; text-align:justify; text-align-last:left; hyphens:auto; -webkit-hyphens:auto;}
-  #analysisText, #verdictBox{text-align:justify; text-align-last:left; hyphens:auto; -webkit-hyphens:auto;} /* build 374 C1 */
+  .lbody li{margin-bottom:5px; text-align:justify; text-align-last:start; hyphens:auto; -webkit-hyphens:auto;}
+  #analysisText, #verdictBox{text-align:justify; text-align-last:start; hyphens:auto; -webkit-hyphens:auto;} /* build 374 C1 */
   .lbody a{color:var(--gold); text-decoration:underline; overflow-wrap:anywhere;} /* build 374 B9 */
 
   /* ---------- form pills / tables ---------- */
@@ -203,10 +203,10 @@ tabindex target (match rows, stars, picker rows, date pill). */
    two-line label, so 44px fits inside the row it sits in and changes no row height. */
 .setrow>select{min-height:44px;}
   .analysis{line-height:1.75; font-size:.92rem; white-space:pre-wrap; padding-top:10px;
-    text-align:justify; text-align-last:left; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:break-word;}
+    text-align:justify; text-align-last:start; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:break-word;}
   .analysis.published{text-align:left; text-align-last:auto; hyphens:none; -webkit-hyphens:none;}
   html[dir="rtl"] .analysis.published{text-align:right;}
-  .ctxprose{text-align:justify; text-align-last:left; hyphens:auto; -webkit-hyphens:auto;}
+  .ctxprose{text-align:justify; text-align-last:start; hyphens:auto; -webkit-hyphens:auto;}
   .verdict{border-left:3px solid var(--gold); background:var(--card2); padding:12px 14px; border-radius:0 12px 12px 0; margin-top:12px; font-size:.9rem;}
   .spinner{display:inline-block; width:13px; height:13px; border:2px solid var(--border2); border-top-color:var(--gold); border-radius:50%; animation:spin .8s linear infinite; vertical-align:middle; margin-right:7px;}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -659,7 +659,7 @@ The prototype (mm-b372d proto/prototype.html, section A) is the layout reference
   .hm-comp{font-size:.8rem; font-weight:800; color:var(--gold);}
   .hm-dt{font-size:.72rem; color:var(--muted); margin-top:2px;}
   /* AI compare blocks (#20) */
-  .cmp{border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px; white-space:pre-wrap; text-align:justify; text-align-last:left; hyphens:auto; -webkit-hyphens:auto;}
+  .cmp{border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px; white-space:pre-wrap; text-align:justify; text-align-last:start; hyphens:auto; -webkit-hyphens:auto;}
   .cmp-h{font-size:.72rem; font-weight:800; letter-spacing:.08em; color:var(--gold); text-transform:uppercase; margin-bottom:6px;}
 
   /* risk slider */
@@ -1396,7 +1396,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
         <button class="btn" id="goFavs">Open</button>
       </div>
       <div class="setrow aboutrow">
-        <div class="setleft"><span class="setico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11.5v4.5"/><circle cx="12" cy="7.8" r="0.9" fill="var(--gold)" stroke="none"/></svg></span><div><div class="sl" data-i18n="About">About</div><div class="sd"><span id="aboutName"></span> · <span id="verLabel">App v0.9</span></div></div></div>
+        <div class="setleft"><span class="setico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11.5v4.5"/><circle cx="12" cy="7.8" r="0.9" fill="var(--gold)" stroke="none"/></svg></span><div><div class="sl" data-i18n="About">About</div><div class="sd"><span id="aboutName"></span> · <span id="verLabel">App v1.0</span></div></div></div>
         <span class="muted" style="font-size:.72rem">Statistical football forecasts</span>
       </div>
     </div>
@@ -1572,7 +1572,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 374;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 375;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -20908,8 +20908,8 @@ function renderFavMatches(){
     /* Ties MUST return 0. This used to answer `ka<kb?-1:1`, which says "b first" for (a,b) AND for
        (b,a) when two matches share a kick-off: an inconsistent comparator, whose result the
        language leaves to the engine. Chromium kept the starred order; Firefox permuted it, so the
-       same Favourites list read in a different order per browser. With 0 the stable sort keeps
-       same-kick-off matches in the order they were starred, everywhere. */
+       same Favourites list read in a different order per browser. Since build 374 (C2 B3) a shared
+       kick-off is settled by home team name, so the list reads the same in every browser. */
     const ka=a.date+(a.time||''), kb=b.date+(b.time||''); /* build 374 C2 B3 - same kick-off: home team name. */ if(ka===kb) return a.home<b.home ? -1 : a.home>b.home ? 1 : 0; return fin.get(a) ? (ka<kb?1:-1) : (ka<kb?-1:1); });
   if(!list.length){ feed.innerHTML='<div class="subnote">No starred matches yet. Tap the ☆ on any fixture to follow it here — played matches stay for 7 days.</div>'; return; }
   const refs=[]; let html='', cur=null;
@@ -29004,7 +29004,7 @@ loadAISettings(); personalSelect(null); renderAISettings();   // keys remain dev
 loadAFExtras();                         // API-Football extras opt-in (build 40)
 if(supa) refreshServerProviders();      // ask the proxy which writers it has keys for (build 39)
 initSupabase();                          // accounts + sync (guest mode until configured)
-try{ if($('verLabel')) $('verLabel').textContent = 'App v0.9'; }catch(e){} // visible version; build number kept out of user-facing text (PQC 2026-12-07)
+try{ if($('verLabel')) $('verLabel').textContent = 'App v1.0'; }catch(e){} // visible version; build number kept out of user-facing text (PQC 2026-12-07)
 /* BUILD 194 — KEN, 2026-08-20: "I WILL BE ADDING MORE LEAGUES. MANY MORE." Anything built from now
    on has to survive that without an edit, so a count that is TYPED is a count that goes stale the
    first time a competition is added. This one is read from COMP_IDS, which is the single list that

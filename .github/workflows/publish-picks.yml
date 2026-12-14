@@ -18,7 +18,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # ON-TIME START (Director, 2026-12-12). The database timer starts this workflow on time at each slot
+  # (workflow_dispatch). GitHub's own schedule stays as a backup, but it fires 3 to 9.5 hours late, so when
+  # it arrives after an on-time run already passed for the same slot, it does nothing. A manual Run and the
+  # database's dispatch always run. If the database timer missed a slot, the late scheduled run still runs.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # The slot this late run belongs to: today at the cron's hour:minute (UTC), or yesterday if that is still ahead.
+          MIN=$(echo "$CRON" | awk '{print $1}'); HOUR=$(echo "$CRON" | awk '{print $2}')
+          SLOT=$(date -u -d "$(date -u +%F) ${HOUR}:${MIN}:00" +%s)
+          if [ "$SLOT" -gt "$(date -u +%s)" ]; then SLOT=$((SLOT - 86400)); fi
+          SINCE=$(date -u -d "@$SLOT" +%Y-%m-%dT%H:%M:%SZ)
+          N=$(gh api "repos/$REPO/actions/workflows/publish-picks.yml/runs?event=workflow_dispatch&status=success&created=%3E%3D$SINCE&per_page=1" --jq '.total_count')
+          if [ "${N:-0}" -gt 0 ]; then
+            echo "An on-time run already passed for the $SINCE slot; this late scheduled run does nothing."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "No on-time run passed since $SINCE; running as the backup."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
   publish:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     # The script's OWN budget is larger than this job used to allow, so a slow run was cancelled
     # by the runner instead of failing with its own diagnosis. Measured from robot/publish.mjs:
