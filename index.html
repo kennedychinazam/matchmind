@@ -41,7 +41,8 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   /* BUILD 376 J1 - owner's word (15 Dec 2026): justify every text in the app. Set once on body so every block
      inherits it; anything with its own alignment (centred cards and buttons, right-aligned numbers, tables)
      keeps it. Last lines stay at the start, so one-line text looks as before. */
-  body{text-align:justify; text-align-last:start;}
+  body{text-align:justify;}   /* BUILD 377 hotfix: no text-align-last on body. It is inherited and overrode
+     every centred one-line text (buttons, chips, hero pick), pulling it to the left. */
   p, li{hyphens:auto; -webkit-hyphens:auto;}
   html{scroll-padding-bottom:calc(var(--mm-navh, max(84px, calc(61px + .75rem))) + 8px);} /* MM-E4C H2/H3 - focus and AT scrolling stop above the nav */
   .app{padding-bottom:max(84px, calc(var(--mm-navh, max(84px, calc(61px + .75rem))) + 8px)) !important;} /* MM-E4C - page end clears the nav at any text size */
@@ -1579,7 +1580,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 376;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 377;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
