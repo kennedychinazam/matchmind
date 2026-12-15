@@ -38,6 +38,11 @@ document.title = APP_NAME_FULL + ': Statistical Football Forecasts';
   *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
   html,body{background:var(--bg);}
   body{color:var(--text); font-family:'Inter','Segoe UI',Roboto,system-ui,sans-serif; display:flex; justify-content:center; min-height:100vh;}
+  /* BUILD 376 J1 - owner's word (15 Dec 2026): justify every text in the app. Set once on body so every block
+     inherits it; anything with its own alignment (centred cards and buttons, right-aligned numbers, tables)
+     keeps it. Last lines stay at the start, so one-line text looks as before. */
+  body{text-align:justify; text-align-last:start;}
+  p, li{hyphens:auto; -webkit-hyphens:auto;}
   html{scroll-padding-bottom:calc(var(--mm-navh, max(84px, calc(61px + .75rem))) + 8px);} /* MM-E4C H2/H3 - focus and AT scrolling stop above the nav */
   .app{padding-bottom:max(84px, calc(var(--mm-navh, max(84px, calc(61px + .75rem))) + 8px)) !important;} /* MM-E4C - page end clears the nav at any text size */
   .app{width:100%; max-width:520px; min-height:100vh; background:linear-gradient(180deg,var(--bg2),var(--bg) 30%); position:relative; padding-bottom:84px;}
@@ -204,7 +209,7 @@ tabindex target (match rows, stars, picker rows, date pill). */
 .setrow>select{min-height:44px;}
   .analysis{line-height:1.75; font-size:.92rem; white-space:pre-wrap; padding-top:10px;
     text-align:justify; text-align-last:start; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:break-word;}
-  .analysis.published{text-align:left; text-align-last:auto; hyphens:none; -webkit-hyphens:none;}
+  .analysis.published{text-align:justify; text-align-last:start; hyphens:none; -webkit-hyphens:none;}
   html[dir="rtl"] .analysis.published{text-align:right;}
   .ctxprose{text-align:justify; text-align-last:start; hyphens:auto; -webkit-hyphens:auto;}
   .verdict{border-left:3px solid var(--gold); background:var(--card2); padding:12px 14px; border-radius:0 12px 12px 0; margin-top:12px; font-size:.9rem;}
@@ -424,7 +429,7 @@ tabindex target (match rows, stars, picker rows, date pill). */
   .predchip.lean.early{background:rgba(234,179,8,.10); border-color:var(--gold); color:var(--gold);}   /* build 374 C12 */
   .early-bang{display:inline-flex; align-items:center; justify-content:center; width:1.15em; height:1.15em; margin-left:.3em; vertical-align:.08em; border:0; border-radius:50%; background:var(--gold); color:#1a1405; font-weight:900; font-size:.8em; line-height:1; font-family:inherit; cursor:pointer; padding:0;}
   #heroPick.early-hero,#heroConf.early-hero{color:var(--gold);}
-  .early-pop{position:relative; margin:12px auto 0; max-width:340px; text-align:left; background:var(--card2,#1e2a42); border:2px solid var(--gold); border-radius:14px; padding:12px 14px; font-size:.86rem; line-height:1.4; color:var(--text);}
+  .early-pop{position:relative; margin:12px auto 0; max-width:340px; text-align:justify; text-align-last:start; background:var(--card2,#1e2a42); border:2px solid var(--gold); border-radius:14px; padding:12px 14px; font-size:.86rem; line-height:1.4; color:var(--text);}
   .early-pop b{display:block; color:var(--gold); font-size:.95rem; margin-bottom:4px;}
   .early-pop button{display:block; margin:8px 0 0 auto; border:0; border-radius:8px; background:var(--gold); color:#1a1405; font-weight:800; padding:6px 14px; cursor:pointer;}
   .predchip.lean-long{display:inline-block; max-width:58vw; overflow:hidden; text-overflow:ellipsis;}
@@ -1051,9 +1056,10 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
   <!-- ================= GUEST GATE (build 374 B7) ================= -->
   <div class="view hidden" id="view-guestgate" role="region" aria-labelledby="guestGateTitle">
     <div class="card" style="text-align:center;padding:22px 16px">
-      <div class="sl" id="guestGateTitle">Sign in to see <span id="guestGateWhat">this page</span></div>
-      <div class="subnote" style="margin:8px 0 14px">Scores and More are open to everyone. Analysis, Tips and Favourites need an account.</div>
+      <div class="sl" id="guestGateTitle"><span id="guestGateLead">Sign in to see </span><span id="guestGateWhat">this page</span></div>
+      <div class="subnote" id="guestGateNote" style="margin:8px 0 14px">Scores and More are open to everyone. Analysis, Tips and Favourites need an account.</div>
       <button type="button" class="btn gold" id="guestGateSignIn" style="width:100%;min-height:44px">Log in or sign up</button>
+      <div id="guestGateAge"></div><!-- build 376 - the 18+ check for a signed-in account that has not confirmed its age -->
     </div>
   </div>
 
@@ -1199,9 +1205,10 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
 
       <!-- build 374 C2 B4 - signed-out match pages (the published path and the live/finished Scores path alike) swap the pick hero and the prediction panels for this one guest-gate-style card. Teams, score/state and bookmaker odds stay visible. -->
 <div class="card hidden" id="heroGuestCard" style="text-align:center;padding:22px 16px;margin:0 0 12px">
-<div class="sl">Sign in to see the pick and analysis</div>
-<div class="subnote" style="margin:8px 0 14px">Analysis, Tips and Favourites need an account.</div>
+<div class="sl" id="heroGuestTitle">Sign in to see the pick and analysis</div>
+<div class="subnote" id="heroGuestNote" style="margin:8px 0 14px">Analysis, Tips and Favourites need an account.</div>
 <button type="button" class="btn gold" id="heroGuestSignIn" style="width:100%;min-height:44px">Log in or sign up</button>
+<div id="heroGuestAge"></div><!-- build 376 -->
 </div>
 <div id="heroGuestOdds" style="margin:0 0 12px"></div><!-- build 374 C3 - bookmaker odds for signed-out readers -->
 
@@ -1572,7 +1579,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 375;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 376;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -8131,6 +8138,52 @@ function realOddsChip(fxid, code){
 function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ---------- detail-header meta: competition + date/time + score (#16) ---------- */
+/* BUILD 376 - DATES ON ANALYSIS AND THE MATCH PAGE. Ken, 14 Dec 2026: "Put date in that analysis
+   page of matches." Fixed English words, the same way favDateHeader does it. */
+function dayRel(ds){
+  const t=new Date();t.setHours(0,0,0,0);const today=ageYmd(t);
+  const tm=new Date(t);tm.setDate(tm.getDate()+1);const yd=new Date(t);yd.setDate(yd.getDate()-1);
+  return ds===today?'Today':ds===ageYmd(tm)?'Tomorrow':ds===ageYmd(yd)?'Yesterday':'';
+}
+function analysisDateHead(ds){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds||''));if(!m)return '';
+  const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const d=new Date(+m[1],+m[2]-1,+m[3]);if(isNaN(d))return '';
+  const yr=d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'',rel=dayRel(ds);
+  return `${rel?rel+', ':''}${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}${yr}`;
+}
+function heroDateLine(ds){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds||''));if(!m)return favDateHeader(ds);
+  const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const d=new Date(+m[1],+m[2]-1,+m[3]);if(isNaN(d))return favDateHeader(ds);
+  const s=`${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}`,rel=dayRel(ds);
+  return rel?`${rel} · ${s}`:s;
+}
+/* BUILD 376 - THE ROBOT GUARD. Saudi Pro League Round 18 sat on 14 Dec from September because the
+   provider row was never refreshed, and picks were issued for it. A fixture still marked not started
+   whose row has not been refreshed for STALE_FIXTURE_H hours now gets no new pick, Lean or board row,
+   and an unpicked one leaves the Analysis list. If the freshness read fails, the guard steps aside
+   and only logs, so a read problem never stops a publication. */
+const STALE_FIXTURE_H=36;
+async function staleFixtureSet(ids){
+  const out=new Set();
+  try{
+    const list=[...new Set((ids||[]).map(Number).filter(n=>Number.isSafeInteger(n)&&n>0))];
+    const cut=Date.now()-STALE_FIXTURE_H*3600000;
+    for(let i=0;i<list.length;i+=100){
+      const q=await fixtureTable('fixtures').select('fxid,status,updated_at').in('fxid',list.slice(i,i+100));
+      if(q.error||!Array.isArray(q.data))throw q.error||Error('fixture freshness unavailable');
+      for(const r of q.data){const st=normStatus(r.status),u=Date.parse(r.updated_at||'');
+        if((st==='NS'||st==='TBD')&&Number.isFinite(u)&&u<cut)out.add(+r.fxid);}
+    }
+  }catch(e){try{console.warn('MatchMind: fixture freshness not read, guard skipped -',(e&&e.message)||e);}catch(_){}return new Set();}
+  if(out.size){try{console.warn('MatchMind: '+out.size+' fixture(s) not refreshed in '+STALE_FIXTURE_H+' h are skipped');}catch(_){}}
+  return out;
+}
+function staleCard(f){
+  try{const c=f&&f._displayCard;if(!c||f.frozen)return false;const st=normStatus(f.status);if(st!=='NS'&&st!=='TBD')return false;
+    const u=Date.parse(c.updated_at||'');return Number.isFinite(u)&&u<Date.now()-STALE_FIXTURE_H*3600000;}catch(e){return false;}
+}
 function setHeroMeta(meta){
   const box=$('heroMeta'); if(!box) return;
   if(!meta || (!meta.comp && !meta.date)){ box.classList.add('hidden'); box.innerHTML=''; return; }
@@ -8138,7 +8191,7 @@ function setHeroMeta(meta){
   const ctry = countryLabel(meta.country, meta.comp);
  const comp = meta.comp ? `${meta.comp}${ctry && !(meta.comp||'').toLowerCase().includes(ctry.toLowerCase()) ? ` · ${ctry}` : ''}` : '';
   const exceptional=fixtureExceptionalStatus(meta);
-  const dt = exceptional || (meta.date ? `${favDateHeader(meta.date)}${meta.time?` · ${localHM(meta.date, meta.time)}`:''}` : '');
+  const dt = exceptional || (meta.date ? `${heroDateLine(meta.date)}${meta.time?` · ${localHM(meta.date, meta.time)}`:''}` : '');
   let sc='';
   if(meta.score) sc = meta.live ? ` · <b style="color:var(--green2)">● ${meta.score}</b>` : ` · <b style="color:var(--text)">${meta.score} ${meta.aet ? meta.aet : 'FT'}</b>`;
   box.innerHTML = `${comp?`<div class="hm-comp">🏆 ${comp}</div>`:''}${(dt||sc)?`<div class="hm-dt">${dt}${sc}</div>`:''}`;
@@ -14427,6 +14480,9 @@ async function flushPredictionArchive(){
       // must still own dispatch; server admission remains authoritative at the actual insert.
       if(!predictionWriteCurrent(context) || !archiveWritable()) return;
       fresh=fresh.filter(predictionQueuedBeforeKickoff);
+      if(fresh.length){const stale=await staleFixtureSet(fresh.map(r=>r.fxid));   // build 376 - robot guard
+        if(!predictionWriteCurrent(context) || !archiveWritable()) return;
+        if(stale.size)fresh=fresh.filter(r=>!stale.has(+r.fxid));}
       const ins = fresh.length ? await fixtureTable('predictions').upsert(fresh, { onConflict:'fxid', ignoreDuplicates:true }) : null;
       if(!predictionWriteCurrent(context)) return;
       /* THE LINE WHOSE ABSENCE COST EIGHT DAYS. A denied insert comes back as `{ error }`, not as a
@@ -14515,8 +14571,10 @@ function archiveLean(L, f, p, lean){
 async function flushLeans(){
   const inventory=_fixtureInventory;
   if(!fixtureInventoryCurrent(inventory) || !_leanQueue.size || !archiveWritable()) return;
-  const rows = [..._leanQueue.values()]; _leanQueue.clear();
+  let rows = [..._leanQueue.values()]; _leanQueue.clear();
   try{
+    { const stale=await staleFixtureSet(rows.map(r=>r.fxid));   // build 376 - robot guard
+      if(stale.size){for(const r of rows)if(stale.has(+r.fxid))_leanSent.delete(r.fxid);rows=rows.filter(r=>!stale.has(+r.fxid));} }
     for(let i = 0; i < rows.length; i += 100){
       if(!fixtureInventoryCurrent(inventory)){
         for(const row of rows.slice(i))_leanSent.delete(row.fxid);
@@ -20656,14 +20714,117 @@ guest gate (which hid the whole page), it shows the teams, score/state and bookm
 guest card in place of the pick hero and the prediction panels (guestMatchCardApply). */
 const GUEST_GATED=['predict','tips','favs'];
 let _authKnown=false,_guestGateWas=null;
-function guestLocked(){try{return !!supa&&_authKnown&&!authUser;}catch(e){return false;}}
+function guestLocked(){try{return !!supa&&_authKnown&&(!authUser||ageNeeded());}catch(e){return false;}}   // build 376 - or an account that has not confirmed its age
+/* BUILD 376 - THE 18+ CHECK. Ken, 14 Dec 2026: Google sign-in and an 18+ check at sign-up.
+   Email sign-up asks for the date of birth and refuses under 18 before any account is made. Every
+   signed-in account (Google, or an older email account) is asked once, on the server:
+   matchmind_confirm_age_v1 keeps only the birth year and the pass, and a refusal keeps no date.
+   The robot is exempt. Until the server answers, nobody is locked, and a failed read never locks
+   anyone: the server (matchmind_display_v1, part B) is the rule, this gate is the courtesy. */
+const AGE_NOTE='MatchMind is for adults 18 and over. Enter your date of birth once. It is checked on our server, and only the year is kept.';
+const AGE_PENDING_KEY='mm_age_pending_v1';
+let _ageState=null,_ageOwner=null,_ageBusy=null,_ageRefusedNote=false;
+function ageCacheKey(id){return 'mm_age_ok_v1_'+id;}
+function ageNeeded(){try{return !!authUser&&_ageOwner===authUser.id&&(_ageState==='need'||_ageState==='refused')&&!isPublisher();}catch(e){return false;}}
+function ageYmd(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function ageYears(dob){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dob||''));if(!m)return null;
+  const y=+m[1],mo=+m[2],d=+m[3],t=new Date();if(y<1900)return null;
+  const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d||dt>t)return null;
+  let a=t.getFullYear()-y;if(t.getMonth()+1<mo||(t.getMonth()+1===mo&&t.getDate()<d))a--;return a;
+}
+function agePendingRead(email){
+  try{const v=JSON.parse(localStorage.getItem(AGE_PENDING_KEY)||'null');if(!v||typeof v!=='object')return null;
+    if(!(Date.now()-(+v.t||0)<7*86400000)){localStorage.removeItem(AGE_PENDING_KEY);return null;}
+    return email&&v.e===String(email).toLowerCase()&&ageYears(v.d)!=null?v.d:null;}catch(e){return null;}
+}
+function agePendingClear(){try{localStorage.removeItem(AGE_PENDING_KEY);}catch(e){}}
+function ageSet(owner,state){
+  if(!authUser||authUser.id!==owner)return;
+  _ageOwner=owner;_ageState=state;
+  try{if(state==='ok')localStorage.setItem(ageCacheKey(owner),'1');else localStorage.removeItem(ageCacheKey(owner));}catch(e){}
+  _guestGateWas=null;renderAccount();
+  try{if(curView==='detail')guestMatchCardApply();}catch(e){}
+}
+function ageIdentity(user){
+  _ageOwner=user?user.id:null;_ageBusy=null;
+  let cached=false;try{cached=!!user&&localStorage.getItem(ageCacheKey(user.id))==='1';}catch(e){}
+  _ageState=user?(cached?'ok':null):null;
+  if(user){_ageRefusedNote=false;void ageRefresh();}
+}
+function ageRefresh(){
+  if(!supa||!authUser)return Promise.resolve();
+  const owner=authUser.id;
+  if(_ageBusy&&_ageBusy.owner===owner)return _ageBusy.p;
+  const p=(async()=>{
+    let state='ok';
+    try{
+      const r=await supa.rpc('matchmind_age_status_v1',{});
+      if(r.error||!r.data||typeof r.data.state!=='string')throw r.error||Error('age status unavailable');
+      const s=r.data.state;
+      if(s==='refused')state='refused';
+      else if(s==='none'){
+        const dob=agePendingRead(authUser&&authUser.id===owner?authUser.email:null);
+        state='need';
+        if(dob){const c=await supa.rpc('matchmind_confirm_age_v1',{dob});
+          if(!c.error&&c.data&&typeof c.data.passed==='boolean'){agePendingClear();state=c.data.passed?'ok':'refused';}}
+      }
+    }catch(e){state='ok';try{console.warn('MatchMind: age status not read -',(e&&e.message)||e);}catch(_){}}
+    if(_ageBusy&&_ageBusy.owner===owner)_ageBusy=null;
+    if(!authUser||authUser.id!==owner)return;
+    ageSet(owner,state);
+    if(state==='refused')ageRefusedSignOut();
+  })();
+  _ageBusy={owner,p};
+  return p;
+}
+function ageRefusedSignOut(){
+  _ageRefusedNote=true;
+  toast('MatchMind is for adults 18 and over, so this account can’t use it.');
+  void authLogout();
+}
+function ageFormHtml(id){
+  return `<div class="field" style="text-align:left;margin-top:12px"><label for="${id}Dob">Date of birth</label><input id="${id}Dob" type="date" min="1900-01-01" max="${todayStrLocal()}" autocomplete="bday"></div>`
+    +`<button type="button" class="btn gold" id="${id}Btn" style="width:100%;min-height:44px">Confirm my age</button>`
+    +`<div class="status" id="${id}Status" role="status" aria-live="polite"></div>`;
+}
+function ageFormBind(id){const b=$(id+'Btn');if(b)b.addEventListener('click',()=>ageConfirm(id));}
+async function ageConfirm(id){
+  const inp=$(id+'Dob'),st=$(id+'Status'),btn=$(id+'Btn');
+  if(!supa||!authUser||!inp)return;
+  const dob=inp.value||'';
+  if(ageYears(dob)==null){if(st)st.textContent='Enter your real date of birth.';return;}
+  const owner=authUser.id;
+  if(btn)btn.disabled=true;if(st)st.textContent='Checking…';
+  try{
+    const r=await supa.rpc('matchmind_confirm_age_v1',{dob});
+    if(!authUser||authUser.id!==owner)return;
+    if(r.error||!r.data||typeof r.data.passed!=='boolean')throw r.error||Error('no answer');
+    agePendingClear();
+    if(r.data.passed){ageSet(owner,'ok');toast('Thanks, you’re all set.');setTimeout(()=>{try{location.reload();}catch(e){}},700);}
+    else{ageSet(owner,'refused');ageRefusedSignOut();}
+  }catch(e){if(st)st.textContent='Could not check right now. Please try again.';}
+  finally{if(btn)btn.disabled=false;}
+}
+/* Dresses the guest gate ('guestGate') or the match-page guest card ('heroGuest') for a signed-in
+   account that still has to confirm its age, and back again for a signed-out visitor. */
+function ageGateDress(p){
+  const age=!!authUser&&ageNeeded(),refused=_ageState==='refused';
+  const lead=$(p+'Lead'),title=$(p+'Title'),note=$(p+'Note'),btn=$(p+'SignIn'),box=$(p+'Age');
+  if(p==='guestGate'){if(lead)lead.textContent=age?'Confirm your age to see ':'Sign in to see ';}
+  else if(title)title.textContent=age?'Confirm your age to see the pick and analysis':'Sign in to see the pick and analysis';
+  if(note)note.textContent=age?AGE_NOTE:(p==='guestGate'?'Scores and More are open to everyone. Analysis, Tips and Favourites need an account.':'Analysis, Tips and Favourites need an account.');
+  if(btn)btn.classList.toggle('hidden',age);
+  if(box){if(age&&!refused){if(!$(p+'AgeDob')){box.innerHTML=ageFormHtml(p+'Age');ageFormBind(p+'Age');}}else box.innerHTML='';}
+}
 function guestGateApply(t){
   const g=$('view-guestgate');if(!g)return false;
   const lock=GUEST_GATED.includes(t)&&guestLocked();
   g.classList.toggle('hidden',!lock);
   if(lock){const el=$('view-'+t);if(el)el.classList.add('hidden');
     const names={predict:'Analysis',tips:'Tips',favs:'Favourites',detail:'match analysis'};
-    const w=$('guestGateWhat');if(w)w.textContent=names[t]||'this page';}
+    const w=$('guestGateWhat');if(w)w.textContent=names[t]||'this page';
+    try{ageGateDress('guestGate');}catch(e){}}   // build 376
   return lock;
 }
 function guestGateSync(){
@@ -24220,6 +24381,10 @@ async function boardPublish(){
   try{
     clearTimeout(_leanTimer); await flushLeans();   // build 362 - this run's Leans are frozen before the edition is built
     const payload = boardBuild();
+    let staleRows = 0;   // build 376 - robot guard: no board row for a fixture not refreshed recently
+    { const now=Date.now(),fut=payload.rows.filter(r=>{const kd=kickoffUTC(r.d,r.t);const k=kd?kd.getTime():Date.parse((r.d||'')+'T00:00:00Z');return Number.isFinite(k)&&k>=now;}).map(r=>r.f);
+      const stale=await staleFixtureSet(fut);
+      if(stale.size){const before=payload.rows.length;payload.rows=payload.rows.filter(r=>!stale.has(+r.f));staleRows=before-payload.rows.length;payload.n=payload.rows.length;} }
     if(!fixtureInventoryCurrent(inventory))throw Error('Fixture inventory changed');
     const w = await fixtureTable(RECORDS_TABLE).upsert(
       { key: BOARD_RECORD_KEY, payload: payload, build: APP_BUILD,
@@ -24232,7 +24397,7 @@ async function boardPublish(){
     if(edition.error||!edition.data||edition.data.version!=='matchmind-display/1'||!fixtureText(edition.data.edition_id,80)||!Number.isFinite(Date.parse(edition.data.as_of)))throw Error('Bounded public display publication failed');
     await loadLeans();   // build 362
     return { ok: _boardRecord.state === 'loaded', rows: payload.n, ahead: payload.ahead, kept: _boardKept,
-             notPassed: payload.notPassed, noBars: payload.noBars };
+             notPassed: payload.notPassed, noBars: payload.noBars, stale: staleRows };
   }catch(e){
     return { ok: false, error: String((e && e.message) || e) };
   }
@@ -25554,8 +25719,8 @@ function recordMarketsHtml(){
    The EU representative question is NOT RAISED on any page: Ken has ruled out a caveat either way
    and no name or address exists to print, so the honest position is silence rather than a sentence
    in either direction. */
-const LEGAL_VERSION = '1.2';
-const LEGAL_UPDATED = '12 December 2026';
+const LEGAL_VERSION = '1.3';
+const LEGAL_UPDATED = '15 December 2026';
 /* THE THREE FIGURES, MEASURED AND DATED. `wo13-gap.js`, run 2026-10-17 20:28 UTC, GET only, over
    the record's own population: `engineRecordPayload`'s rows from the record's own start, graded by
    the app's own `pickVerdict`, voids out of the denominator. 1,654 graded picks, 133 voids excluded.
@@ -25599,7 +25764,7 @@ const LEGAL_PAGES = {
 <p>${APP_NAME} is not a bookmaker, a betting exchange or a betting intermediary. It accepts no bets, takes no stake, holds no customer money, pays out nothing, and places no bet for you.</p>
 <p>The app offers no gambling facility of any kind. There is nothing in it to stake money on, no account to fund and no payment of any sort. Nothing in the app is a recommendation to place a bet. Nothing in it is financial, investment, tax or legal advice.</p>
 <h3>3. Who may use it</h3>
-<p>You must be 18 or over to use ${APP_NAME}. The app does not check your age, and by using it you confirm that you are 18 or over. We don’t offer the app to anyone under 18. If we find that an account belongs to someone under 18, we close it and delete its data.</p>
+<p>You must be 18 or over to use ${APP_NAME}. Analysis, Tips and Favourites need an account, and every account confirms a date of birth once. By using the app you confirm that you are 18 or over and that the date you give is true. We don’t offer the app to anyone under 18. If we find that an account belongs to someone under 18, we close it and delete its data.</p>
 <h3>4. The forecasts, and the rules they are published under</h3>
 <p>These are the rules the app runs on. They are the same for every match and every user, and we don’t vary them case by case.</p>
 <ul>
@@ -25613,7 +25778,7 @@ const LEGAL_PAGES = {
 <p>${APP_NAME} is provided on an “as is” and “as available” basis. A forecast is a statement of probability, not a statement of fact, and forecasts are often wrong.</p>
 <p>The app’s own published record is the only representation we make about accuracy, and it includes the shortfall. Across the picks in that record the engine’s average stated confidence was ${LEGAL_CLAIMED.toFixed(1)}% while ${LEGAL_LANDED.toFixed(1)}% actually landed, an over-statement of ${LEGAL_GAP.toFixed(1)} points. The current figures, and the test that tracks them, are on the Responsible play page. We give no other representation or warranty about accuracy, availability, continuity or results, and none is to be implied, except where one cannot lawfully be excluded.</p>
 <h3>6. Your account</h3>
-<p>An account is an email address and a password. It exists so that your favourites and your copy of the record reach your other devices. Keep your password confidential: you are responsible for what is done through your account. Accounts are personal, and you may not share or transfer one.</p>
+<p>An account is an email address and a password, or a Google account you choose to sign in with. It exists so that your favourites and your copy of the record reach your other devices. Keep your password confidential: you are responsible for what is done through your account. Accounts are personal, and you may not share or transfer one.</p>
 <p>You can request account deletion in More → Your data → Delete my account. The app reports the server’s acknowledgement; it does not independently verify completed server-side erasure or device sign-out. Device copies and backups are retained for separate review.</p>
 <h3>7. Acceptable use</h3>
 <p>${APP_NAME} is for your own personal, non-commercial use. You must not:</p>
@@ -25654,17 +25819,20 @@ const LEGAL_PAGES = {
 <h3>3. What is held if you do have an account, and why</h3>
 <ul>
 <li><b>Your email address and password</b>, to create your account and sign you in. Basis: performance of our contract with you (GDPR and UK GDPR Article 6(1)(b), and the equivalent basis under the Nigeria Data Protection Act 2023). Supabase operates authentication. The app sends your password to that service and does not store it. <b>Account-deletion requests</b> and their verification limits are described in clause 8.</li>
+<li><b>If you sign in with Google</b>, the name, email address, profile picture and Google account identifier that Google shares with us, to create your account and sign you in. Basis: performance of our contract with you. Google handles the sign-in on its own pages, under its own terms and privacy policy.</li>
+<li><b>Your year of birth and whether you passed the 18+ check</b>, so that only adults can use Analysis, Tips and Favourites. The full date of birth is checked on our server and not kept. If the check is not passed, only that fact is kept, with no date, so that the account cannot try again. Basis: our legitimate interest in keeping the app for adults. <b>Retained</b> while the account exists.</li>
 <li><b>Your favourites and your own copy of the prediction record</b>, so that they appear on your other devices. Basis: performance of our contract with you. <b>Account-deletion requests</b> and their verification limits are described in clause 8; device copies are retained.</li>
 <li><b>Your notification registration</b>, only if you switch notifications on. That is the push address your browser issues, its two encryption keys, which of the three alert types you chose, and your time zone. Basis: your consent (Article 6(1)(a)), which you can withdraw at any time. <b>Retained</b> until you switch notifications off; account-deletion requests have the verification limits described in clause 8. A record of which alerts have already been sent is kept for 7 days to prevent a repeat, then deleted.</li>
 <li><b>A count of AI write-ups you have requested</b>, only if you use that feature, to apply the shared allowance. Basis: your consent. <b>Account-deletion requests</b> and their verification limits are described in clause 8.</li>
 </ul>
 <h3>4. What is held on your device only</h3>
-<p>Whether or not you have an account, the app stores four things on your device:</p>
+<p>Whether or not you have an account, the app stores these things on your device:</p>
 <ul>
 <li>the match data it has loaded, including up to 60 months of completed matches;</li>
 <li>your theme, language and kick-off-time settings;</li>
 <li>the last 400 Smart Bet cards this device has shown;</li>
 <li>an offline copy of the app itself.</li>
+<li>if you sign up with email, the date of birth you entered, only until your first sign-in, when it is checked on our server and removed, and for no more than 7 days.</li>
 </ul>
 <p>None of it is transmitted unless you are signed in. More → Your data → Clear cached data removes only the recent football cache. It keeps accounts, favourites, personal records, settings, custom imports, settled history and legacy copies; it is not a complete device-data removal tool.</p>
 <h3>5. What is not personal data</h3>
@@ -25672,6 +25840,7 @@ const LEGAL_PAGES = {
 <h3>6. Who else is involved, and where data goes</h3>
 <ul>
 <li><b>Supabase</b>: database, authentication and server functions, acting as our processor.</li>
+<li><b>Google</b>: only if you choose Continue with Google. Google confirms who you are and shares your name and email address with us.</li>
 <li><b>GitHub Pages</b>: serves the app. Its servers receive your IP address as part of delivering it.</li>
 <li><b>API-Football</b>: supplies results, fixtures and odds. No personal data is sent to it.</li>
 <li><b>Google, Apple or Mozilla</b>, according to your browser: the push service that delivers a notification to your device, if you have switched notifications on.</li>
@@ -25694,7 +25863,7 @@ const LEGAL_PAGES = {
 <h3>9. No cookies, no tracking, no profiling</h3>
 <p>The app sets no cookies. It contains no analytics, advertising or tracking code. You are not profiled, and no decision about you is taken by automated means.</p>
 <h3>10. Children</h3>
-<p>${APP_NAME} is not offered to anyone under 18, and no account is knowingly created for a child. An account found to belong to someone under 18 is closed and its data deleted.</p>
+<p>${APP_NAME} is not offered to anyone under 18, and no account is knowingly created for a child. Sign-up refuses a date of birth under 18, and every account confirms its age once before it can see Analysis, Tips or Favourites. An account found to belong to someone under 18 is closed and its data deleted.</p>
 <h3>11. Security</h3>
 <p>Every connection the app makes is encrypted: to the database, to the authentication service and to the data provider. Database access is restricted by per-row policy, so a signed-in account can reach its own rows and nobody else’s. The published forecasts carry no update or delete permission at all, which is what makes the record unalterable. Account deletion is carried out by a server function. It takes your identity from your verified session, so it cannot delete any account but your own.</p>
 <h3>12. Changes to this notice</h3>
@@ -26120,6 +26289,7 @@ function renderFixtures(){
   for(const L of Ls){
     const todays = L.upcoming.filter(f=>{
       if(f.date !== afState.selectedDate) return false;
+      if(staleCard(f)) return false;   // build 376 - not refreshed recently, no issued pick
       if(f.pick||f._presentation||fixtureExceptionalStatus(f)) return true;
       if(!fixtureResult(L, f, smap)) return false;   // upcoming with no pick: unchanged, still hidden
       return true;                                   // played: the row stays and carries its own status
@@ -26183,6 +26353,7 @@ if(!todays.length) continue;
   else if(_loadShort > 0){
     html += `<div class="subnote" style="margin-top:12px"><b style="color:var(--red,#e56)">${_loadShort} competition${_loadShort===1?'':'s'} did not load</b> — a connection hiccup, not a competition change. <span id="reloadHint" style="color:var(--gold);font-weight:700;cursor:pointer;text-decoration:underline">Try again</span></div>`;
   }
+  { const dh=analysisDateHead(afState.selectedDate); if(dh) html=`<div class="sl" id="fxDateHead" style="margin:2px 0 10px">📅 ${dh}</div>`+html; }   // build 376
   $('fixtureList').innerHTML = html;
   /* PQC-20261207 D-14 - the heading describes the rows below it. While any fixture on the
      selected day is in play, the list is not purely "upcoming"; the rows themselves carry the
@@ -27456,7 +27627,7 @@ function onAuth(user){
     _cloudSync={owner:user&&user.id,status:'idle'};
   }
   authUser = user || null;
-  if((was&&was.id)!==(user&&user.id)){ credentialSelect(authUser ? authUser.id : null); renderAISettings(); }
+  if((was&&was.id)!==(user&&user.id)){ credentialSelect(authUser ? authUser.id : null); renderAISettings(); ageIdentity(authUser); }   // build 376 - ageIdentity
   renderAccount();
   if((was&&was.id)!==(user&&user.id)) personalRefresh();
   if((was&&was.id)!==(user&&user.id)){void restoreRecentCache();void migrateRecentCache();}
@@ -27470,17 +27641,33 @@ async function authSignup(){
   const email=($('acctEmail').value||'').trim(), pw=$('acctPass').value||'';
   if(!email||!pw){toast('Enter email and password');return;}if(!name){toast('Enter your name');return;}
   if(pw.length<8){toast('Use at least 8 characters for your password');return;}   // build 373
+  const dob=($('acctDob')&&$('acctDob').value)||'',dobYears=ageYears(dob);   // build 376 - 18+ before any account is made
+  if(dobYears==null){toast('Enter your date of birth');return;}
+  if(dobYears<18){const st=$('acctStatus');if(st)st.textContent='MatchMind is for adults 18 and over, so we can’t create this account.';return;}
   const node=$('acctStatus'),button=$('acctPrimary'),attempt=++_authAttempt;
   const current=()=>attempt===_authAttempt && $('acctStatus')===node;
   if(node)node.textContent='Creating account…';if(button)button.disabled=true;
   try{
+    try{localStorage.setItem(AGE_PENDING_KEY,JSON.stringify({e:email.toLowerCase(),d:dob,t:Date.now()}));}catch(_){}   // build 376 - checked on the server at first sign-in, then removed
     const {data,error}=await supa.auth.signUp({email,password:pw,options:{data:{display_name:name}}});
     if(!current())return;
-    if(error){node.textContent='✗ '+error.message;return;}
+    if(error){agePendingClear();node.textContent='✗ '+error.message;return;}
     node.innerHTML=data&&data.session ? `✓ Welcome, ${escapeHtml(name)}! You’re signed in.`
       : `Confirmation required for ${escapeHtml(email)}. You are not signed in yet; open the confirmation link, then log in.`;
-  }catch{if(current())node.textContent='Could not create account. Please try again.';}
+  }catch{agePendingClear();if(current())node.textContent='Could not create account. Please try again.';}
   finally{if(button)button.disabled=false;}
+}
+/* BUILD 376 - GOOGLE SIGN-IN. Supabase sends the reader to Google and back to this same page,
+   where supabase-js finishes the sign-in from the address. A new Google account confirms its age
+   once, on the server, after it is signed in. */
+async function authGoogle(){
+  if(!supa)return;
+  const node=$('acctStatus'),button=$('acctGoogle');
+  if(node)node.textContent='Opening Google…';if(button)button.disabled=true;
+  try{
+    const {error}=await supa.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+    if(error)throw error;
+  }catch(e){if(node)node.textContent='Could not open Google sign-in. Please try again.';if(button)button.disabled=false;}
 }
 async function authLogin(){
   if(!supa)return;
@@ -27638,12 +27825,14 @@ function renderAccount(){
       </div>
       <button class="btn" id="acctLogout">Log out</button></div>`;
     $('acctLogout').addEventListener('click', authLogout);
+    if(ageNeeded()&&_ageState==='need'){box.insertAdjacentHTML('beforeend','<div class="notice" style="margin-top:12px">'+AGE_NOTE+'</div>'+ageFormHtml('acctAge'));ageFormBind('acctAge');}   // build 376
   } else {
     const isLogin = authMode !== 'signup';
     box.innerHTML = quarantineNotice + personalStorageNotice() + `<div class="notice">${isLogin
         ? 'Log in to sync your favourites and prediction record across your devices.'
         : 'Create an account to sync your favourites and record across devices. Your data stays private to you.'}</div>`
-      + (isLogin ? '' : `<div class="field"><label for="acctName">Name</label><input id="acctName" type="text" placeholder="your name" autocomplete="name"></div>`)
+      + `<button type="button" class="btn" id="acctGoogle" style="width:100%;min-height:44px;margin-bottom:8px">Continue with Google</button><div class="subnote" style="text-align:center;margin:0 0 8px">or use your email</div>`   // build 376
+      + (isLogin ? '' : `<div class="field"><label for="acctName">Name</label><input id="acctName" type="text" placeholder="your name" autocomplete="name"></div><div class="field"><label for="acctDob">Date of birth</label><input id="acctDob" type="date" min="1900-01-01" max="${todayStrLocal()}" autocomplete="bday"></div>`)   /* build 376 - date of birth at sign-up */
       + `<div class="field"><label for="acctEmail">Email</label><input id="acctEmail" type="email" placeholder="you@email.com" autocomplete="email" inputmode="email"></div>
          <div class="field"><label for="acctPass">Password</label><input id="acctPass" type="password" placeholder="${isLogin?'password':'at least 8 characters'}" autocomplete="${isLogin?'current-password':'new-password'}"></div>
          <button class="btn gold" id="acctPrimary" style="width:100%">${isLogin?'Log in':'Sign up'}</button>
@@ -27651,6 +27840,8 @@ function renderAccount(){
          <div class="status" id="acctStatus" role="status" aria-live="polite"></div>
          <div class="subnote" style="margin-top:10px; text-align:center">${isLogin?'New here?':'Already have an account?'} <a href="#" id="acctToggle" style="color:var(--gold); font-weight:700">${isLogin?'Create an account':'Log in'}</a></div>`;
     $('acctPrimary').addEventListener('click', isLogin ? authLogin : authSignup);
+    $('acctGoogle').addEventListener('click', authGoogle);   // build 376
+    if(_ageRefusedNote){const st=$('acctStatus');if(st)st.textContent='MatchMind is for adults 18 and over, so that account can’t use it.';}   // build 376
     if(isLogin && $('acctForgot')) $('acctForgot').addEventListener('click', e=>{ e.preventDefault(); authForgot(); });   // build 373
     $('acctToggle').addEventListener('click', e=>{ e.preventDefault(); authMode = isLogin ? 'signup' : 'login'; renderAccount(); });
   }
@@ -27733,6 +27924,7 @@ Returns false when signed in (or before the first auth answer), so the pages bel
 function guestMatchCardApply(){
 if(!guestLocked()){ /* build 374 C3 - signed in: undo the guest card so the pick hero shows again */
 try{const c=$('heroGuestCard');if(c)c.classList.add('hidden');}catch(e){}
+try{const b=$('heroGuestAge');if(b)b.innerHTML='';}catch(e){}   // build 376
 try{const o=$('heroGuestOdds');if(o)o.innerHTML='';}catch(e){}
 try{$('heroPick').classList.remove('hidden');}catch(e){}
 try{$('heroConf').classList.remove('hidden');}catch(e){}
@@ -27741,6 +27933,7 @@ try{$('heroPick').classList.add('hidden');}catch(e){}
 try{$('heroConf').classList.add('hidden');}catch(e){}
 try{$('heroStrong').classList.add('hidden');}catch(e){}
 try{const c=$('heroGuestCard');if(c)c.classList.remove('hidden');}catch(e){}
+try{ageGateDress('heroGuest');}catch(e){}   // build 376
 for(const id of ['acc-result','acc-smart','acc-goals','acc-score','acc-scorers','acc-form','acc-injuries','acc-analysis','acc-standings','acc-combo','acc-htft','acc-context','acc-timeline','acc-stats','acc-lineups']){ try{const el=$(id);if(el)el.classList.add('hidden');}catch(e){} }
 return true;
 }
