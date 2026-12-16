@@ -230,6 +230,31 @@ tabindex target (match rows, stars, picker rows, date pill). */
  .btn{display:inline-block; padding:11px 18px; min-height:44px; border-radius:12px; border:1px solid var(--border2); background:var(--card3); color:var(--text); font-size:.88rem; font-weight:700; cursor:pointer;}
   .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold)); border-color:var(--gold); color:#1a1405;}
   .btn:disabled{opacity:.5;}
+  /* BUILD 378 - sign-in redesign (Ken's call, 16 Dec 2026). The Google button follows Google's sign-in
+     branding: white fill, #747775 border, the four-colour G, label "Continue with Google". Centred text
+     says text-align:center itself, because body is justified (build 376). */
+  .signin-hero{text-align:center; padding:4px 4px 16px;}
+  .signin-hero svg{width:60px; height:60px; display:block; margin:0 auto 12px; border-radius:14px; box-shadow:0 0 0 2px var(--gold);}
+  .signin-title{font-size:1.2rem; font-weight:800; color:var(--text); text-align:center;}
+  .signin-sub{font-size:.85rem; color:var(--muted); line-height:1.5; margin-top:6px; text-align:center;}
+  .btn.signin-opt{display:flex; align-items:center; justify-content:center; position:relative; width:100%; min-height:50px; border-radius:25px; margin-bottom:12px; padding:12px 48px; font-size:.95rem; font-weight:600; text-align:center;}
+  .btn.signin-opt svg{position:absolute; left:18px; top:50%; transform:translateY(-50%); width:20px; height:20px;}
+  .btn.signin-google{background:#ffffff; color:#1f1f1f; border:1px solid #747775;}
+  .btn.signin-email{background:var(--card3); color:var(--text); border:1px solid var(--border2);}
+  .btn.signin-email svg{color:var(--gold);}
+  .signin-legal{font-size:.75rem; color:var(--muted); line-height:1.55; text-align:center; border-top:1px solid var(--border); margin-top:14px; padding-top:12px;}
+  .signin-legal a{color:var(--gold);}
+  .signin-back{display:inline-block; color:var(--gold); font-weight:700; font-size:.88rem; margin-bottom:10px; text-decoration:none;}
+  .signin-head{display:flex; align-items:center; gap:10px; font-size:1.1rem; font-weight:800; color:var(--text); margin:0 0 14px;}
+  .signin-head svg{width:24px; height:24px; color:var(--gold); flex:none;}
+  .btn.signin-main{border-radius:25px; min-height:50px; font-size:.95rem; text-align:center;}
+  /* BUILD 378 (Ken, 16 Dec 2026) - the under-18 refusal must not be missed: warning colour, icon, box. */
+  .age-refusal{display:flex; align-items:flex-start; gap:10px; margin:12px 0 4px; padding:12px 14px; border:2px solid #e5484d;
+    border-radius:12px; background:rgba(229,72,77,.14); color:var(--text); font-weight:800; font-size:.95rem; line-height:1.45; text-align:left;}
+  .age-refusal svg{flex:none; width:22px; height:22px; color:#e5484d; margin-top:1px;}
+  /* BUILD 378 - Issued slip results: the small print sits in a Notes section, closed by default. */
+  details.dt-notes{margin-top:10px; border-top:1px solid var(--border); padding-top:8px;}
+  details.dt-notes>summary{cursor:pointer; color:var(--muted); font-weight:700; font-size:.85rem;}
   textarea{width:100%; min-height:130px; background:var(--card2); color:var(--text); border:1px solid var(--border2); border-radius:12px; padding:10px; font-family:monospace; font-size:.76rem;}
   .status{font-size:.8rem; color:var(--muted); margin-top:8px; line-height:1.5;}
 
@@ -1580,7 +1605,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 377;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 378;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -1589,6 +1614,12 @@ function applyAppName(){
 applyAppName();
 
 let supa = null, authUser = null, _cloudPushT = null, authMode = 'login';   // authMode: 'login' | 'signup'
+/* BUILD 378 - sign-in view: 'choose' shows Google and email buttons only, 'email' opens the boxes.
+   Back to 'choose' on every sign-in, so the next sign-out starts at the two buttons again. */
+let _acctView = 'choose';
+const SIGNIN_G_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const SIGNIN_MAIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>';
+const SIGNIN_LOGO_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#070c18"/><rect x="20.5" y="6" width="7" height="5" rx="1.6" fill="#f6c344"/><circle cx="24" cy="28" r="15" fill="none" stroke="#f6c344" stroke-width="3.2"/><path d="M16 35 V21 L24 29 L32 21 V35" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 let _authAttempt = 0, _cloudAccountEpoch = 0, _cloudPushVersion = 0, _analysisGeneration = 0;
 let _cloudSync = {owner:null,status:'idle'};
 let _cloudPushFlight=Promise.resolve();
@@ -11449,7 +11480,7 @@ function renderDailyTracker(){
     }
   }
 
-  let body;
+  let body, notes = null;   // build 378 - notes: the small print shown under "Notes" when results are settled
   if(loading){
     body = line('<span class="spinner"></span>Loading results.');
   } else if(failedEmpty){
@@ -11480,19 +11511,20 @@ function renderDailyTracker(){
     body += priced.length
       ? '<div class="sliphead">' + cell('Stake total', m(stakeC)) + cell('Gross return', m(backC))
         + cell('Net profit', (netC > 0 ? '+' : netC < 0 ? '−' : '') + m(netC), netC > 0 ? 'var(--green2)' : netC < 0 ? 'var(--red)' : '') + '</div>'
-        + line('Gross return includes the stake.')
-        + line('Not real wagers. Recorded slip odds used.')
       : line('No priced slip settled yet.');
+    /* BUILD 378 (Ken, 16 Dec 2026) - from "Gross return includes the stake." down to the last line
+       goes into a Notes section, closed by default. Same lines, same order. */
+    notes = (priced.length ? line('Gross return includes the stake.') + line('Not real wagers. Recorded slip odds used.') : '');
     if(settled.length > priced.length)
-      body += line((settled.length - priced.length) + ' unpriced slip' + (settled.length - priced.length === 1 ? '' : 's') + ' left out.');
-    body += line('Past results do not predict future results.');
+      notes += line((settled.length - priced.length) + ' unpriced slip' + (settled.length - priced.length === 1 ? '' : 's') + ' left out.');
+    notes += line('Past results do not predict future results.');
   }
   if(stale) body = line('Refresh failed. Showing data from ' + atText + '.', 'dt-error') + retryBtn + body;
 
   box.innerHTML = '<div class="card" id="dtResults"><h2>📈 Issued slip results</h2>'
     + '<div class="sfilters" style="margin-bottom:6px">' + tierRow + '</div>'
     + '<div class="sfilters" style="margin-bottom:10px">' + dayRow + '</div>'
-    + body + coverage + '</div>';
+    + body + (notes !== null ? '<details class="dt-notes" id="dtNotes"><summary>Notes</summary>' + notes + coverage + '</details>' : coverage) + '</div>';
 
   box.querySelectorAll('[data-dt-tier]').forEach(b =>
     b.addEventListener('click', () => {
@@ -27636,6 +27668,28 @@ function onAuth(user){
   if(isPublisher() && _leaguesLoadedAt){ try{ refreshSkills(); }catch(e){} }   // build 324 — the publisher measures once signed in
   if((was&&was.id)!==(user&&user.id) || !isPublisher()) { try{ publisherAuthorityRefresh(); }catch(e){} }   // the server decides; refreshSkills runs once it answers
 }
+/* BUILD 378 (Ken, 16 Dec 2026) - the under-18 refusal is a boxed warning with an icon. The icon is an SVG with
+   no text, so the node's textContent is still exactly the message. */
+const AGE_WARN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21.4h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><path d="M12 17.2h.01"/></svg>';
+function showAgeRefusal(node,msg){
+  if(!node)return;
+  node.innerHTML='<div class="age-refusal" role="alert">'+AGE_WARN_SVG+'<span>'+escapeHtml(msg)+'</span></div>';
+}
+/* BUILD 378 (Ken, 16 Dec 2026) - never show the provider's raw error text ("email rate limit exceeded").
+   Known cases get a plain sentence; anything else gets a general one. */
+function authErrorText(error){
+  const code=String(error&&error.code||''),msg=String(error&&error.message||'').toLowerCase(),status=error&&error.status;
+  if(code==='over_email_send_rate_limit'||/email rate limit/.test(msg))return 'Too many emails were sent. Please wait an hour and try again.';
+  if(code==='over_request_rate_limit'||status===429||/rate limit|too many/.test(msg))return 'Too many attempts. Please wait a few minutes and try again.';
+  if(code==='invalid_credentials'||/invalid login credentials/.test(msg))return 'That email and password do not match. Please check them and try again.';
+  if(code==='email_not_confirmed'||/email not confirmed/.test(msg))return 'Please confirm your email first: open the link we sent you, then log in.';
+  if(code==='user_already_exists'||/already registered|already exists/.test(msg))return 'An account with this email already exists. Log in instead, or use Forgot password.';
+  if(code==='weak_password'||/password should|weak password/.test(msg))return 'Please choose a stronger password: at least 8 characters, not easy to guess.';
+  if(code==='same_password'||/different from the old/.test(msg))return 'Please choose a password you have not used before.';
+  if(code==='email_address_invalid'||/invalid email|email address .* is invalid/.test(msg))return 'Please check the email address.';
+  if(/fetch|network|failed to/.test(msg))return 'No connection. Please check your internet and try again.';
+  return 'Something went wrong. Please try again.';
+}
 async function authSignup(){
   if(!supa) return;
   const name=($('acctName')&&$('acctName').value||'').trim();
@@ -27644,7 +27698,7 @@ async function authSignup(){
   if(pw.length<8){toast('Use at least 8 characters for your password');return;}   // build 373
   const dob=($('acctDob')&&$('acctDob').value)||'',dobYears=ageYears(dob);   // build 376 - 18+ before any account is made
   if(dobYears==null){toast('Enter your date of birth');return;}
-  if(dobYears<18){const st=$('acctStatus');if(st)st.textContent='MatchMind is for adults 18 and over, so we can’t create this account.';return;}
+  if(dobYears<18){showAgeRefusal($('acctStatus'),'MatchMind is for adults 18 and over, so we can’t create this account.');return;}   // build 378 - boxed warning
   const node=$('acctStatus'),button=$('acctPrimary'),attempt=++_authAttempt;
   const current=()=>attempt===_authAttempt && $('acctStatus')===node;
   if(node)node.textContent='Creating account…';if(button)button.disabled=true;
@@ -27652,7 +27706,7 @@ async function authSignup(){
     try{localStorage.setItem(AGE_PENDING_KEY,JSON.stringify({e:email.toLowerCase(),d:dob,t:Date.now()}));}catch(_){}   // build 376 - checked on the server at first sign-in, then removed
     const {data,error}=await supa.auth.signUp({email,password:pw,options:{data:{display_name:name}}});
     if(!current())return;
-    if(error){agePendingClear();node.textContent='✗ '+error.message;return;}
+    if(error){agePendingClear();node.textContent='✗ '+authErrorText(error);return;}   // build 378
     node.innerHTML=data&&data.session ? `✓ Welcome, ${escapeHtml(name)}! You’re signed in.`
       : `Confirmation required for ${escapeHtml(email)}. You are not signed in yet; open the confirmation link, then log in.`;
   }catch{agePendingClear();if(current())node.textContent='Could not create account. Please try again.';}
@@ -27678,7 +27732,7 @@ async function authLogin(){
   const current=()=>attempt===_authAttempt && $('acctStatus')===node;
   if(node)node.textContent='Signing in…';if(button)button.disabled=true;
   try{const {error}=await supa.auth.signInWithPassword({email,password:pw});
-    if(current())node.textContent=error?'✗ '+error.message:'✓ Signed in.';
+    if(current())node.textContent=error?'✗ '+authErrorText(error):'✓ Signed in.';   // build 378
   }catch{if(current())node.textContent='Could not sign in. Please try again.';}
   finally{if(button)button.disabled=false;}
 }
@@ -27691,7 +27745,7 @@ async function authForgot(){
   if(node)node.textContent='Sending reset link…';
   try{
     const {error}=await supa.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-    if(node)node.textContent=error?'✗ '+error.message:'If an account exists for '+email+', a reset link is on its way. Open it on this device.';
+    if(node)node.textContent=error?'✗ '+authErrorText(error):'If an account exists for '+email+', a reset link is on its way. Open it on this device.';   // build 378
   }catch{if(node)node.textContent='Could not send the reset link. Please try again.';}
 }
 function openNewPasswordDialog(){
@@ -27715,7 +27769,7 @@ function openNewPasswordDialog(){
       err.textContent='Saving…';btn.disabled=true;
       try{
         const {error}=await supa.auth.updateUser({password:a});
-        if(error){err.textContent='✗ '+error.message;return;}
+        if(error){err.textContent='✗ '+authErrorText(error);return;}   // build 378
         $('newPass1').value='';$('newPass2').value='';d.close();toast('Password changed');
       }catch{err.textContent='Could not save. Please try again.';}
       finally{btn.disabled=false;}
@@ -27826,22 +27880,42 @@ function renderAccount(){
       </div>
       <button class="btn" id="acctLogout">Log out</button></div>`;
     $('acctLogout').addEventListener('click', authLogout);
+    _acctView = 'choose';   // build 378 - the next sign-out starts at the two buttons
     if(ageNeeded()&&_ageState==='need'){box.insertAdjacentHTML('beforeend','<div class="notice" style="margin-top:12px">'+AGE_NOTE+'</div>'+ageFormHtml('acctAge'));ageFormBind('acctAge');}   // build 376
   } else {
     const isLogin = authMode !== 'signup';
-    box.innerHTML = quarantineNotice + personalStorageNotice() + `<div class="notice">${isLogin
-        ? 'Log in to sync your favourites and prediction record across your devices.'
-        : 'Create an account to sync your favourites and record across devices. Your data stays private to you.'}</div>`
-      + `<button type="button" class="btn" id="acctGoogle" style="width:100%;min-height:44px;margin-bottom:8px">Continue with Google</button><div class="subnote" style="text-align:center;margin:0 0 8px">or use your email</div>`   // build 376
+    /* BUILD 378 - SIGN-IN REDESIGN (Ken's call, 16 Dec 2026, mockup SIGNIN-MOCKUP-20261216 approved:
+       "Yes, it's nice"). First view: Continue with Google (Google's own white button and G logo) and
+       Continue with email (envelope icon). The typing boxes open only after Continue with email.
+       Every id, handler and the 18+ check from builds 373 and 376 are unchanged. */
+    if(_acctView !== 'email'){
+      box.innerHTML = quarantineNotice + personalStorageNotice() + `<div class="signin-hero">${SIGNIN_LOGO_SVG}
+           <div class="signin-title">Welcome to MatchMind</div>
+           <div class="signin-sub">Sign in to keep your favourites and prediction record on every device.</div></div>
+         <button type="button" class="btn signin-opt signin-google" id="acctGoogle">${SIGNIN_G_SVG}<span>Continue with Google</span></button>
+         <button type="button" class="btn signin-opt signin-email" id="acctEmailOpen">${SIGNIN_MAIL_SVG}<span>Continue with email</span></button>
+         <div class="status" id="acctStatus" role="status" aria-live="polite" style="text-align:center"></div>
+         <div class="signin-legal">MatchMind is for adults 18 and over. By continuing you agree to the <a href="#" id="acctTermsLink">Terms</a> and the <a href="#" id="acctPrivacyLink">Privacy Policy</a>.</div>`;
+      $('acctGoogle').addEventListener('click', authGoogle);   // build 376
+      $('acctEmailOpen').addEventListener('click', ()=>{ _acctView='email'; renderAccount();
+        const f=$(authMode==='signup'?'acctName':'acctEmail'); if(f){ try{f.focus();}catch(_){} } });
+      $('acctTermsLink').addEventListener('click', e=>{ e.preventDefault(); openLegal('terms'); });
+      $('acctPrivacyLink').addEventListener('click', e=>{ e.preventDefault(); openLegal('privacy'); });
+      if(_ageRefusedNote){const st=$('acctStatus');if(st)st.textContent='MatchMind is for adults 18 and over, so that account can’t use it.';}   // build 376
+      bindPersonalRetry();
+      return;
+    }
+    box.innerHTML = quarantineNotice + personalStorageNotice() + `<a href="#" class="signin-back" id="acctBack">‹ Back</a>
+         <div class="signin-head">${SIGNIN_MAIL_SVG}<span>${isLogin?'Log in with email':'Create your account'}</span></div>`
       + (isLogin ? '' : `<div class="field"><label for="acctName">Name</label><input id="acctName" type="text" placeholder="your name" autocomplete="name"></div><div class="field"><label for="acctDob">Date of birth</label><input id="acctDob" type="date" min="1900-01-01" max="${todayStrLocal()}" autocomplete="bday"></div>`)   /* build 376 - date of birth at sign-up */
       + `<div class="field"><label for="acctEmail">Email</label><input id="acctEmail" type="email" placeholder="you@email.com" autocomplete="email" inputmode="email"></div>
          <div class="field"><label for="acctPass">Password</label><input id="acctPass" type="password" placeholder="${isLogin?'password':'at least 8 characters'}" autocomplete="${isLogin?'current-password':'new-password'}"></div>
-         <button class="btn gold" id="acctPrimary" style="width:100%">${isLogin?'Log in':'Sign up'}</button>
+         <button class="btn gold signin-main" id="acctPrimary" style="width:100%">${isLogin?'Log in':'Sign up'}</button>
          ${isLogin?'<div class="subnote" style="margin-top:8px;text-align:right"><a href="#" id="acctForgot" style="color:var(--gold)">Forgot password?</a></div>':''}
          <div class="status" id="acctStatus" role="status" aria-live="polite"></div>
          <div class="subnote" style="margin-top:10px; text-align:center">${isLogin?'New here?':'Already have an account?'} <a href="#" id="acctToggle" style="color:var(--gold); font-weight:700">${isLogin?'Create an account':'Log in'}</a></div>`;
     $('acctPrimary').addEventListener('click', isLogin ? authLogin : authSignup);
-    $('acctGoogle').addEventListener('click', authGoogle);   // build 376
+    $('acctBack').addEventListener('click', e=>{ e.preventDefault(); _acctView='choose'; authMode='login'; renderAccount(); });   // build 378
     if(_ageRefusedNote){const st=$('acctStatus');if(st)st.textContent='MatchMind is for adults 18 and over, so that account can’t use it.';}   // build 376
     if(isLogin && $('acctForgot')) $('acctForgot').addEventListener('click', e=>{ e.preventDefault(); authForgot(); });   // build 373
     $('acctToggle').addEventListener('click', e=>{ e.preventDefault(); authMode = isLogin ? 'signup' : 'login'; renderAccount(); });
