@@ -1605,7 +1605,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 378;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 379;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -14618,6 +14618,60 @@ async function flushLeans(){
     }
   }catch(e){ try{ console.warn('MatchMind: lean write failed -', (e && e.message) || e); }catch(_){} }
 }
+/* ══ BUILD 379 - THE ENGINE'S CHANCES ARE KEPT FOR EVERY PRICED FIXTURE ══════════════════════════
+   Ken, 16 Dec 2026: "yes" to order 379-A, the first step of the AI build plan.
+   `predictions` keeps a row only for a PUBLISHED pick, and keeps no Over 2.5, Over 3.5 or BTTS chance
+   at all. So the per-market ladder (DNB, BTTS, Over 2.5 before Double Chance) could not be measured on
+   real fixtures: a match the new ladder would pick Over 2.5 on, where the old ladder picked nothing,
+   left no trace. This writes the model's chances ONCE, before kick-off, for every fixture the publisher
+   prices inside the publish window, picked or not.
+   Insert-once like the Lean tier. The database stamps the time and the bookmaker prices
+   (mm_fixture_delivery.chances_guard), so nothing here can back-date a chance or supply a price.
+   Users see no change: nothing in the app reads this table. A refused or failed write only logs a
+   warning; it never blocks publishing. */
+const CHANCES_TABLE = 'engine_chances';
+const _chancesQueue = new Map();
+const _chancesSent = new Set();
+let _chancesTimer = null;
+function chanceNum(x, lo, hi, dp){ return (typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi) ? +x.toFixed(dp) : null; }
+function archiveChances(L, f, p, lp){
+  if(!fixtureInventoryCurrent() || !supa || !isPublisher() || !L || !f || !f.fxid || !p || !archiveWritable()) return;
+  if(f._fin || kickoffPassed(f) || tooFarAheadToPublish(f) || _chancesSent.has(f.fxid)) return;
+  const pH = chanceNum(p.pW, 0, 1, 4), pD = chanceNum(p.pD, 0, 1, 4), pA = chanceNum(p.pL, 0, 1, 4);
+  if(pH == null || pD == null || pA == null) return;
+  const ov = p.over || {};
+  const code = (lp && typeof lp.code === 'string' && /^[0-9A-Z]{1,4}$/.test(lp.code)) ? lp.code : null;
+  const gate = (typeof f.gated === 'string' && /^[a-z_]{1,24}$/.test(f.gated)) ? f.gated : null;
+  _chancesSent.add(f.fxid);
+  _chancesQueue.set(f.fxid, { fxid: f.fxid, lid: L.id, kickoff: f.date, ktime: f.time || null,
+    p_home: pH, p_draw: pD, p_away: pA,
+    p_o15: chanceNum(ov[1.5], 0, 1, 4), p_o25: chanceNum(ov[2.5], 0, 1, 4), p_o35: chanceNum(ov[3.5], 0, 1, 4),
+    p_btts: chanceNum(p.btts, 0, 1, 4),
+    xg_home: chanceNum(p.goalsXgH ?? p.lambdaH, 0, 15, 3), xg_away: chanceNum(p.goalsXgA ?? p.lambdaA, 0, 15, 3),
+    lam_home: chanceNum(p.lambdaH, 0, 15, 3), lam_away: chanceNum(p.lambdaA, 0, 15, 3),
+    unknown_teams: (Number.isSafeInteger(p.unknownTeams) && p.unknownTeams >= 0 && p.unknownTeams <= 2) ? p.unknownTeams : null,
+    ladder_pick: code, ladder_prob: code ? chanceNum(lp.prob, 0, 1, 4) : null, gated: gate,
+    strong_bar: chanceNum(strongBarFor(L), 0, 1.01, 4), gate_bar: chanceNum(gateBarFor(L), 0, 1, 4),
+    bar_shared: !!sharedBarKnown(L), build: APP_BUILD });
+  clearTimeout(_chancesTimer); _chancesTimer = setTimeout(flushChances, 3500);
+}
+async function flushChances(){
+  const inventory=_fixtureInventory;
+  if(!fixtureInventoryCurrent(inventory) || !_chancesQueue.size || !archiveWritable()) return;
+  let rows = [..._chancesQueue.values()]; _chancesQueue.clear();
+  try{
+    { const stale=await staleFixtureSet(rows.map(r=>r.fxid));   // build 376 - robot guard
+      if(stale.size){for(const r of rows)if(stale.has(+r.fxid))_chancesSent.delete(r.fxid);rows=rows.filter(r=>!stale.has(+r.fxid));} }
+    for(let i = 0; i < rows.length; i += 100){
+      if(!fixtureInventoryCurrent(inventory)){
+        for(const row of rows.slice(i))_chancesSent.delete(row.fxid);
+        return;
+      }
+      const r = await fixtureTable(CHANCES_TABLE).upsert(rows.slice(i, i + 100), { onConflict: 'fxid', ignoreDuplicates: true });
+      if(r && r.error){ try{ console.warn('MatchMind: chances write refused -', r.error.message); }catch(_){} }
+    }
+  }catch(e){ try{ console.warn('MatchMind: chances write failed -', (e && e.message) || e); }catch(_){} }
+}
 function leanText(x, max){ return typeof x === 'string' && x.length > 0 && x.length <= max && !/[\u0000-\u001f]/.test(x); }
 function leanNum(x, lo, hi, int){ return typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi && (!int || Number.isSafeInteger(x)); }
 /* The leans envelope is closed exactly like the display envelope: an unknown key refuses the read. */
@@ -23517,6 +23571,7 @@ function applyGatePass(L, display, personalOwner=_personalOwner, personalEpoch=_
            fixture that is provisional today and known next week publishes then, because
            `archivePrediction` can still only ever INSERT and nothing here removes a row. Build
            142's rule, unchanged. */
+        if(!started) archiveChances(L, f, p, lp);   // build 379 - every priced fixture's chances, once, picked or not
         if(!f._fin && !f.gated && !f.provisional){
           if(personalToken(personalOwner,personalEpoch)) recordPick(L.name,f);
           /* Two mutually exclusive writes. An unpublished fixture is INSERTED once and never
@@ -23568,6 +23623,7 @@ async function loadCloudLeagues(force){
   driftQueue.clear();
   for(const id of _leanQueue.keys())_leanSent.delete(id);
   _leanQueue.clear();
+  clearTimeout(_chancesTimer);for(const id of _chancesQueue.keys())_chancesSent.delete(id);_chancesQueue.clear();   // build 379
   _bootRecoveryPasses=0;_bootReadErrors=[];
   try{
   if(!(await fixtureAccess())){
