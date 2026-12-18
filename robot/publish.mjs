@@ -48,6 +48,54 @@ const QUIET_MS = 60 * 1000;                   // settled = loaded, backfill idle
 const POLL_MS = 5 * 1000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ROBOT617 FIX (2026-12-18). Ken: "Write fix order".
+   WHY. On 13, 14 and 16 Dec the run stopped with "the board was not written: Bounded public display
+   publication failed". The board itself WAS saved and read back. What failed was the app's call to
+   matchmind_publish_display_v1, which builds the public edition. The robot runs as the signed-in
+   publisher, and the database stops a signed-in call after 8 seconds. About 1 in 4 editions takes
+   longer than that (up to 17 s), so the call was cut off and rolled back. The database timer
+   matchmind-display-refresh builds the same edition every 5 minutes with no such limit, and it never failed.
+   WHAT THIS DOES. Only for that exact error: wait up to 7 minutes for an edition the refresh built AFTER
+   the board was saved, then carry on to Smart Bet. If none appears, the run still fails, as before.
+   Any other board error still stops the run at once. */
+const DISPLAY_FAILED = 'Bounded public display publication failed';
+const DISPLAY_WAIT_MS = Number(process.env.MM_DISPLAY_WAIT_MS) || 7 * 60 * 1000;
+const DISPLAY_POLL_MS = Number(process.env.MM_DISPLAY_POLL_MS) || 20 * 1000;
+
+async function waitForRefreshEdition(page, failed) {
+  const since = Date.now();
+  log('WARN: the board was saved but the display call did not finish; waiting for the 5-minute refresh to publish it', { error: failed.error });
+  const deadline = since + DISPLAY_WAIT_MS;
+  let last = null;
+  while (Date.now() < deadline) {
+    await sleep(DISPLAY_POLL_MS);
+    last = await page.evaluate(async () => {
+      try {
+        if (typeof supa === 'undefined' || !supa) return { err: 'no client' };
+        const r = await supa.rpc('matchmind_publication_status_v1', {});
+        if (r.error) return { err: String(r.error.code || r.error.message || 'rpc error').slice(0, 80) };
+        const d = r.data || {};
+        return { state: d.state || null, asOf: d.current_as_of || null };
+      } catch (e) { return { err: String((e && e.message) || e).slice(0, 80) }; }
+    });
+    const t = last && last.asOf ? Date.parse(last.asOf) : NaN;
+    if (last && last.state === 'current' && Number.isFinite(t) && t > since + 2000) {
+      const now = await page.evaluate(async () => {
+        try { if (typeof loadLeans === 'function') await loadLeans(); } catch (e) { /* same as boardPublish: leans reload is best effort */ }
+        const b = (typeof _boardRecord !== 'undefined' && _boardRecord) ? _boardRecord : null;
+        const p = b && b.payload;
+        return { state: b ? b.state : null, rows: p && Number.isFinite(p.n) ? p.n : null, ahead: p ? p.ahead : null,
+                 notPassed: p ? p.notPassed : null, noBars: p ? p.noBars : null };
+      });
+      if (now.state !== 'loaded') return { ok: false, error: 'the refresh published an edition but the board is not loaded: ' + now.state };
+      return { ok: true, rows: now.rows, ahead: now.ahead, notPassed: now.notPassed, noBars: now.noBars,
+               display: 'refresh', waitedSec: Math.round((Date.now() - since) / 1000), editionAsOf: last.asOf };
+    }
+  }
+  return { ok: false, error: failed.error + '; no newer edition from the 5-minute refresh within '
+    + Math.round(DISPLAY_WAIT_MS / 60000) + ' min (last status ' + JSON.stringify(last) + ')' };
+}
 const log = (msg, extra) => console.log(new Date().toISOString() + '  ' + msg + (extra ? '  ' + JSON.stringify(extra) : ''));
 
 async function publisherCounts(page, day) {
@@ -359,6 +407,7 @@ async function main() {
          be reading one either. */
       if (boot.sharedBoard) {
         board = await page.evaluate(() => boardPublish());
+        if (board && !board.ok && board.error === DISPLAY_FAILED) board = await waitForRefreshEdition(page, board);   // ROBOT617 fix
         if (!board || !board.ok) {
           throw new Error('the board was not written: ' + (board && board.error));
         }
