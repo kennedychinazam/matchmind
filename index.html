@@ -1605,7 +1605,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 381;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 382;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -9380,7 +9380,8 @@ const DAILY_TIER_FLOORS = {
    Safe and the Banker keep their rules. */
 const DAILY_VB_RULES = {
   value: { floor: 0.58 },
-  bold:  { floor: 0.50 }
+  bold:  { floor: 0.50 },
+  safe:  { floor: 0.65 }   // build 382: Ken chose "Use 65%" for the 3.00 Safe card, 2026-12-20
 };
 const DAILY_VB_CODES = new Set(['1','2','1X','X2','O15','O25','O35','U35','BTS']);
 const DAILY_VB_AGREE = [0.85, 1.05];
@@ -9394,7 +9395,10 @@ function dailyMarketChance(px){ return (px != null && px > 1) ? (1 / px) / DAILY
    20 Dec 14:58 UTC and the robot's 17:17 UTC run with it. The chance is the stored price less a 5% margin, so it is
    recomputed here for Value and Bold rows from build 380 on, and nothing new is written. */
 function slipLegMarketChance(row, l){
-  if(!row || (row.tier !== 'value' && row.tier !== 'bold') || !(+row.build >= 380) || !l) return null;
+  if(!row || !l) return null;
+  const vb = (row.tier === 'value' || row.tier === 'bold') && +row.build >= 380;
+  const sf = row.tier === 'safe' && +row.build >= 382;   // build 382: Safe uses the same rule
+  if(!vb && !sf) return null;
   return dailyMarketChance(+l.o);
 }
 /* The pool for Value or Bold: the same evidence gates as `dailyEligible`, then the two-sided floor and
@@ -9712,8 +9716,12 @@ const DAILY_TIERS = [
      the Bold tier over-claims by ~3.8 points under the shipped code. On sorted data Bold's incumbent
      reads -0.99 (-0.44 sigma). Both were the sorting bug talking. Found via §9 of
      `MatchMind-FTGOALS-DISPERSION-PREREG.md`; scored in `MatchMind-SLIPMIX-PREREG.md`. */
-  { key:'safe',  name:'Safe',  target:2,  band:[2.00,  2.40], minLegs:2, maxLegs:3,
-    blurb:'At least 2.00 at real bookmaker prices, from two or three legs.' },
+  /* 🔑 BUILD 382 (SAFE3-20261220-02) - Ken, 2026-12-20: *"the safe bet will from now become 3odds."* He chose
+     3.00 to 3.60 from 3 to 4 legs, and "Use 65%" with the bookmaker check (DAILY_VB_RULES.safe). Replayed on
+     12 to 19 Dec: at the old 0.70 floor a 3.00 Safe builds on 1 day of 8; with this rule on the same 5 days as
+     the 2.00 card. A 3.00 card wins about 1 in 4 at bookmaker prices, whatever the floor. */
+  { key:'safe',  name:'Safe',  target:3,  band:[3.00,  3.60], minLegs:3, maxLegs:4,
+    blurb:'At least 3.00 at real bookmaker prices, from three or four legs.' },
   /* BUILD 301 - FOUR IS A HARD MAXIMUM, NOT A PREFERENCE. Build 297 restored Ken's build-235 spec as
      a LADDER - try four, fall back to seven - and on 2026-09-07 it fell back and issued a six-leg
      card. Ken: *"i also said maximum 4 matches for the value bet, you must stick to these
@@ -12298,7 +12306,7 @@ function renderDailySlips(){
      making the card unreadable. */
   box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today\u2019s slips</div>' + navBar + cards
     + '<details class="subnote"><summary style="cursor:pointer">How these are built</summary>'
-    + 'Targets 2.00 / 5.00 / 10.00. <b>Floors are per selection and measured</b> - each is the lowest '
+    + 'Targets 3.00 / 5.00 / 10.00. <b>Floors are per selection and measured</b> - each is the lowest '
     + 'confidence at which that selection still lands as often as it claims, over 15,022 walk-forward '
     + 'fixtures. If the primary floors cannot fill a tier, a wider calibrated range is tried and the '
     + 'card says so. Draw No Bet is excluded because a voided leg makes the payout indeterminate; '
