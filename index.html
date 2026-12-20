@@ -1605,7 +1605,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 380;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 381;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -9388,6 +9388,15 @@ const DAILY_VB_MARGIN = 1.05;
 const DAILY_VB_WINDOW = 24;
 function dailyVBRule(tier){ return (tier && DAILY_VB_RULES[tier.key]) || null; }
 function dailyMarketChance(px){ return (px != null && px > 1) ? (1 / px) / DAILY_VB_MARGIN : null; }
+/* 🔑 BUILD 381 (DISPFIX-20261220-01) - THE BOOKMAKER CHANCE IS WORKED OUT, NEVER STORED. Build 380 wrote it on each
+   Value and Bold leg as `m`. The published display edition (mm_fixture_delivery.payload_valid) and this app's own
+   FIXTURE_DISPLAY_SCHEMA accept only the leg fields they list, so one extra field failed every display edition from
+   20 Dec 14:58 UTC and the robot's 17:17 UTC run with it. The chance is the stored price less a 5% margin, so it is
+   recomputed here for Value and Bold rows from build 380 on, and nothing new is written. */
+function slipLegMarketChance(row, l){
+  if(!row || (row.tier !== 'value' && row.tier !== 'bold') || !(+row.build >= 380) || !l) return null;
+  return dailyMarketChance(+l.o);
+}
 /* The pool for Value or Bold: the same evidence gates as `dailyEligible`, then the two-sided floor and
    the agreement band, per SELECTION. The price is checked on the selection itself (B1). */
 function dailyEligibleVB(cands, tier){
@@ -10608,8 +10617,7 @@ async function dailySharedSeed(day, tier, legs, reached, step){
                 legs: legs.map(l => ({ fxid: l.f.fxid, d: l.f.date, h: l.f.home, a: l.f.away,
                                        code: l.code, market: l.market, p: +l.prob.toFixed(4),
                                        lid: l.L ? +l.L.id : null,   // build 329
-                                       o: +dailyLegOdds(l).toFixed(4),
-                                       m: l._mkt != null ? +l._mkt.toFixed(4) : undefined })) };   // build 380
+                                       o: +dailyLegOdds(l).toFixed(4) })) };   // build 381: no m field, see slipLegMarketChance
   const q = await fixtureTable('daily_slips').insert(row);
   return !q.error;
 }
@@ -10637,7 +10645,8 @@ async function dailySharedSeedRow(day, tier, row, candidates){
       && c.f.home===leg.h && c.f.away===leg.a && c.code===leg.code)))return false;
   const q = await fixtureTable('daily_slips').insert(
     { day: day, tier: tier.key, odds: +(+row.odds).toFixed(4), build: row.build,
-      step: row.step || 'primary', legs: row.legs });
+      step: row.step || 'primary',
+      legs: row.legs.map(l => { const c = Object.assign({}, l); delete c.m; return c; }) });   // build 381: never publish m
   return !q.error;
 }
 /* One attempt per tier per day per session, for the same reason `_tipsSeedTried` exists: without it
@@ -11332,8 +11341,7 @@ function dailyLogRecord(tier, legs, reached, floorStep, effort){
               legs: legs.map(l => ({ fxid: l.f.fxid, d: l.f.date, h: l.f.home, a: l.f.away,
                                      code: l.code, market: l.market, p: +l.prob.toFixed(4),
                                      lid: l.L ? +l.L.id : null,
-                                     o: +dailyLegOdds(l).toFixed(4),
-                                     m: l._mkt != null ? +l._mkt.toFixed(4) : undefined })) });   // build 380
+                                     o: +dailyLegOdds(l).toFixed(4) })) });   // build 381: no m field, see slipLegMarketChance
   dailyLogWrite(rows);
 }
 
@@ -11654,7 +11662,8 @@ function dailyFrozenCard(tier, r, isShared){
   const g = (dailyLogGrade([r]) || [])[0] || r;
   const legs = g.legs || [];
   /* build 380 - a leg that stores the bookmaker chance m counts the lower of the two chances. */
-  const _legP = l => (l.m != null ? Math.min(+l.p || 0, +l.m) : (l.p || 0));
+  const _row = { tier: tier && tier.key, build: g.build != null ? g.build : r.build };
+  const _legP = l => { const mk = slipLegMarketChance(_row, l); return mk != null ? Math.min(+l.p || 0, mk) : (l.p || 0); };
   let comb = 1; for(const l of legs) comb *= _legP(l);
   const odds = g.odds || 1;
   const paid = (g.realisedOdds != null ? g.realisedOdds : odds);
@@ -11687,7 +11696,7 @@ function dailyFrozenCard(tier, r, isShared){
   return '<div class="sliphead">'
     + (realTotal ? '<div class="shcell"><span class="k">Bookmaker odds</span><span class="v">' + odds.toFixed(2) + '</span></div>' : '')
     + '<div class="shcell"><span class="k">Result</span>' + status + '</div>'
-    + '<div class="shcell"><span class="k">' + (legs.some(l => l.m != null) ? 'Win chance' : 'Engine win chance') + '</span><span class="v">' + (100 * comb).toFixed(1) + '%</span></div>'
+    + '<div class="shcell"><span class="k">' + (legs.some(l => slipLegMarketChance(_row, l) != null) ? 'Win chance' : 'Engine win chance') + '</span><span class="v">' + (100 * comb).toFixed(1) + '%</span></div>'
     + '</div>'
     + (realTotal ? '' : '<div class="subnote"><b style="color:var(--gold)">' + SLIP_NO_PRICE + '</b></div>')
     + legs.map((l, i) => {
@@ -11797,7 +11806,7 @@ function dailyPastCards(day){
                + '</div>'
                + '<div class="lgpick"><span class="lgsel">' + escapeHtml(String(chipCode(l.code) || l.code || '')) + '</span>'
                + '<span class="lgmkt">' + escapeHtml(String(l.market || '')) + '</span>'
-               + '<span class="lgprob">' + Math.round(100 * (l.m != null ? Math.min(+l.p || 0, +l.m) : (l.p || 0))) + '%</span>'   // build 380
+               + '<span class="lgprob">' + Math.round(100 * (function(mk){ return mk != null ? Math.min(+l.p || 0, mk) : (l.p || 0); })(slipLegMarketChance({ tier: tier && tier.key, build: r.build }, l))) + '%</span>'   // build 381
                + '<span class="lgodds">' + mark + '</span></div>'
                + (fx ? '</button>' : '</div>');
            }).join('')
