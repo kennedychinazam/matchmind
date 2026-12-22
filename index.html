@@ -1605,7 +1605,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 384;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 385;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -5266,6 +5266,19 @@ function localHM(dateStr, timeStr){
   const p = zoneParts(d);
   return String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0');
 }
+
+/* 🔑 BUILD 385 (FIX-20261222-01) - THE DAY BESIDE A KICK-OFF TIME IS THE DAY OF THAT TIME.
+   QA-20261222-01 found (B-01): the match page, the Banker card, the Tips rows and the slip legs printed the fixture's
+   UTC date next to a time converted to the phone's zone. In Tokyo a 18:45 UTC game on 22 Dec read "Tue 22 Dec 03:45"
+   when it kicks off on Wednesday 23 Dec at 03:45 there; in Kiritimati the page even said "Yesterday" for a game not yet
+   played. `kickoffLocalDay` gives the calendar day of the kick-off in the SAME zone `localHM` uses (zoneParts), so the
+   day and the time always agree. No time, or a time that does not parse: the stored date, exactly as before. */
+function kickoffLocalDay(dateStr, timeStr){
+  const d = kickoffUTC(dateStr, timeStr);
+  if(!d) return dateStr;
+  const p = zoneParts(d);
+  return `${p.y}-${String(p.mo).padStart(2,'0')}-${String(p.da).padStart(2,'0')}`;
+}
 function daysPast(dateStr){
   const d=new Date((dateStr||'')+'T00:00:00'); if(isNaN(d)) return 0;
   const now=new Date(); now.setHours(0,0,0,0);
@@ -5541,7 +5554,7 @@ function fxTipRow(o){
  const graded = !!(o.g && (o.g.grade === 'hit' || o.g.grade === 'miss' || o.g.grade === 'void'));
  const finished = !st && !exCode && (!!fin || graded || !!(sm && isFin(sm.status)));
  const ko = String(localHM(o.d, o.t || '') || '');
- const day = o.d ? String(fmtDayShort(o.d) || '') : '';
+ const day = o.d ? String(fmtDayShort(kickoffLocalDay(o.d, o.t || '')) || '') : '';   // build 385 - B-01
  const status = st ? fxStatusCell({ st: st, ko: ko })
    : exCode ? fxStatusCell({ ex: exCode, day: day })
    : finished ? fxStatusCell({ fin: true, day: day })
@@ -7590,13 +7603,13 @@ const timeCell=fxStatusCell({ scoreLine: res.gh + '–' + res.ga, sub: res.fgh!=
  /* BUILD 373B - 'scoresStatusCell' printed the kick-off only for status NS/TBD, and fixture rows here
     often carry no status, so the kick-off vanished. This cell reads the fixture's own date and time,
     exactly as the pre-373 cell did, and is a flex column ('fxstat') so the pill never shares a line. */
- const _st = liveStateFor(f.fxid), _ko = String(localHM(f.date, f.time) || '');
+ const _st = liveStateFor(f.fxid), _ko = String(localHM(f.date, f.time) || ''), _kd = kickoffLocalDay(f.date, f.time);
  /* build 374 C2 B1 - a live Analysis row puts the score bold on top of the status column with the
  state (minute/HT/PEN) underneath, and no KO time; the team lines carry no score. Presentation only:
  'liveStateFor'/'liveRowFor' are read, never fed back anywhere. */
  const _timeCell = _st ? fxStatusCell({ scoreLine: (_st.gh != null && _st.ga != null) ? (_st.gh + '–' + _st.ga) : '', st: _st, cls: 'fxstat' })
    : exceptional ? fxStatusCell({ ex: fxExceptionalCode(f) || fixtureExceptionalTime(f), cls: 'fxstat' })
-   : fxStatusCell({ ko: _ko, cls: 'fxstat' });
+   : fxStatusCell({ ko: _ko, day: (_kd !== f.date ? fmtDayShort(_kd) : ''), cls: 'fxstat' });   // build 385 - B-01
  /* MM-E4C H1 - live score beside each team, red (spec 2.3). Display only: 'liveStateFor' reads
     'liveRowFor', which no grader reads, and returns null once a fixture is settled. */
  const _sc = null; // build 374 C2 B1 - live score moved to the status column (see _timeCell above)
@@ -8245,7 +8258,7 @@ function setHeroMeta(meta){
   const ctry = countryLabel(meta.country, meta.comp);
  const comp = meta.comp ? `${meta.comp}${ctry && !(meta.comp||'').toLowerCase().includes(ctry.toLowerCase()) ? ` · ${ctry}` : ''}` : '';
   const exceptional=fixtureExceptionalStatus(meta);
-  const dt = exceptional || (meta.date ? `${heroDateLine(meta.date)}${meta.time?` · ${localHM(meta.date, meta.time)}`:''}` : '');
+  const dt = exceptional || (meta.date ? `${heroDateLine(meta.time ? kickoffLocalDay(meta.date, meta.time) : meta.date)}${meta.time?` · ${localHM(meta.date, meta.time)}`:''}` : '');   // build 385 - B-01
   let sc='';
   if(meta.score) sc = meta.live ? ` · <b style="color:var(--green2)">● ${meta.score}</b>` : ` · <b style="color:var(--text)">${meta.score} ${meta.aet ? meta.aet : 'FT'}</b>`;
   box.innerHTML = `${comp?`<div class="hm-comp">🏆 ${comp}</div>`:''}${(dt||sc)?`<div class="hm-dt">${dt}${sc}</div>`:''}`;
@@ -12468,7 +12481,7 @@ function renderBankerFrozen(row, label, box){
   box.innerHTML = '<div class="card" style="border:1px solid var(--gold)">'
     + '<h2>&#9889; ' + escapeHtml(String(label)) + ' — strongest read</h2>'
     + '<div class="frow"><span class="muted">' + (r ? escapeHtml(leagueTitle(r.L)) : '') + '</span>'
-    + '<span class="muted">' + escapeHtml(fmtDayShort(l.d)) + ' '
+    + '<span class="muted">' + escapeHtml(fmtDayShort(kickoffLocalDay(l.d, l.t || ''))) + ' '   // build 385 - B-01
     + escapeHtml(String(localHM(l.d, l.t||'')))
     /* 🔑 BUILD 352 (WO-57) — THE LIVE MINUTE, WHICH THIS CARD HAS NEVER CARRIED. `renderBankerFrozen`
        has drawn its leg with no `liveChip` call since build 334, and WO-53 deliberately left the Tips
@@ -12545,7 +12558,7 @@ function renderBanker(){
   box.innerHTML = `<div class="card" style="border:1px solid var(--gold)">
       <h2>\u26A1 ${escapeHtml(label)} \u2014 strongest read</h2>
       <div class="frow"><span class="muted">${escapeHtml(leagueTitle(L))}</span>
-        <span class="muted">${escapeHtml(fmtDayShort(f.date))} ${escapeHtml(localHM(f.date,f.time))}</span></div>
+        <span class="muted">${escapeHtml(fmtDayShort(kickoffLocalDay(f.date, f.time)))} ${escapeHtml(localHM(f.date,f.time))}</span></div>
       <div style="font-weight:700;margin:4px 0">${crest(f.home)}${escapeHtml(f.home)} v ${crest(f.away)}${escapeHtml(f.away)}</div>
       <div class="frow"><span>${escapeHtml(mk)}: <b style="color:var(--gold)">${escapeHtml(chipCode(b.pick))}</b></span>
         <span><span class="predchip sm">${(100*b.prob).toFixed(0)}%</span>
@@ -12670,6 +12683,24 @@ function dayStrLocal(n){
    engine is most certain about ANYWHERE in the season — a mismatch in February outranks every
    game being played this afternoon. Nothing was broken; the list was sorted by the wrong axis for
    the question the tab exists to answer. */
+/* 🔑 BUILD 385 (FIX-20261222-01) - NO TIP, BANKER OR SLIP LEG ON A GAME THAT WILL NOT BE PLAYED AS PUBLISHED.
+   QA-20261222-01 (C-02, C-01): the 22 Dec Tips row carried 2 legs on Orlando Pirates v Polokwane City, POSTPONED, and the
+   23 Dec Tips row carries 2 legs on Durban City v Chippa United, whose pick was frozen for 20 Dec and which now kicks off
+   on 23 Dec. Under Ken's void rule (2026-10-11, VOID_AFTER_HOURS) such a pick is void when played, and the frozen pick
+   can never be re-issued for the new date (predictions are first-writer-wins). So neither may be offered as a tip.
+   Returns '' when the fixture may supply a leg, 'status' for a postponed, abandoned, cancelled, suspended or
+   interrupted game, and 'moved' when the frozen pick's kick-off is 48 h or more before the fixture's current one.
+   If the archive of frozen picks is not loaded, only the status test runs. */
+function issueBlocked(f){
+  if(!f) return 'none';
+  if(fixtureExceptionalStatus(f)) return 'status';
+  const a = (f.fxid != null && afState.archive) ? afState.archive[f.fxid] : null;
+  if(a && a.kickoff){
+    const k0 = pickOriginalKick({ kickoff: a.kickoff, ktime: a.ktime }), k1 = fixtureCurrentKick(f);
+    if(k0 != null && k1 != null && (k1 - k0) >= VOID_AFTER_HOURS * 3600000) return 'moved';
+  }
+  return '';
+}
 function collectUpcoming(maxDays){
   const today=slipToday(), smap=scoreMap(), out=[];   // build 384
   const last = (maxDays==null) ? null : slipDayStr(maxDays);
@@ -12677,7 +12708,9 @@ function collectUpcoming(maxDays){
     const L=afState.leagues[id]; if(!L||(L.sport||'football')!=='football') continue;
     for(const f of (L.upcoming||[])){ if(f.date<today) continue;
       if(last && f.date>last) continue;
-      const s=f.fxid!=null?smap[f.fxid]:null; if(isFinishedScore(s)) continue; out.push({L,f}); }
+      const s=f.fxid!=null?smap[f.fxid]:null; if(isFinishedScore(s)) continue;
+      if(issueBlocked(f)) continue;   // build 385 - C-02, C-01
+      out.push({L,f}); }
   }
   return out;
 }
@@ -21656,6 +21689,7 @@ function slipCandidatesFromBoard(opt){
     if(!L || !f){ _slipBoardSkipped++; continue; }
     if(opt.leagues && !opt.leagues.has(+r.l)) continue;
     if(f.date < today || kickoffPassed(f)) continue;
+    if(issueBlocked(f)) continue;   // build 385
     if(opt.todayOnly && f.date !== today) continue;
     const sel = { m: r.m, sel: r.m === 'Goals' ? boardGoalsSel(r.p) : pickLabel(r.p, f.home, f.away) };
     let ok = false; for(const k of opt.markets) if(slipMarketMatch(k, sel)){ ok = true; break; }
@@ -21673,6 +21707,7 @@ function slipCandidatesFromBoard(opt){
       if(!L || !f) continue;
       if(opt.leagues && !opt.leagues.has(+L.id)) continue;
       if(f.date < today || kickoffPassed(f)) continue;
+      if(issueBlocked(f)) continue;   // build 385
       if(opt.todayOnly && f.date !== today) continue;
       const sel = { m: l.code === 'BTS' ? 'BTTS' : 'Goals', sel: l.code === 'BTS' ? 'BTTS Yes' : boardGoalsSel(l.code) };
       let ok = false; for(const k of opt.markets) if(slipMarketMatch(k, sel)){ ok = true; break; }
@@ -21699,6 +21734,7 @@ function slipCandidates(opt){
       /* BUILD 380 (B3, B4) - a match that has kicked off supplies no leg, and "today" is the kick-off
          day on this device's clock rather than the UTC date (see slipLocalDate). */
       if(kickoffPassed(f)) continue;
+      if(issueBlocked(f)) continue;   // build 385 - C-02, C-01
       const fd = slipLocalDate(f);
       if(fd < today) continue;
       if(opt.todayOnly && fd !== today) continue;
@@ -21894,7 +21930,7 @@ function genSlip(){
      ${targetNote}` +
     legs.map((l,i)=>`<button class="slipleg" data-leg="${i}">
         <div class="lgtop"><span class="lgno">${i+1}</span><span class="lgcomp">${escapeHtml(leagueTitle(l.L))}</span>
-          <span>${localHM(l.f.date, l.f.time)} &middot; ${fmtDayShort(l.f.date)}</span></div>
+          <span>${localHM(l.f.date, l.f.time)} &middot; ${fmtDayShort(kickoffLocalDay(l.f.date, l.f.time))}</span></div>
         <div class="lgteams">${escapeHtml(l.f.home)}<span class="lgv">v</span>${escapeHtml(l.f.away)}</div>
         <div class="lgpick"><span class="lgsel">${escapeHtml(String((l.code && chipCode(l.code)) || l.sel || ''))}</span>
           <span class="lgmkt">${escapeHtml(String(l.market || ''))}</span>
