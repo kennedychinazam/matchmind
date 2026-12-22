@@ -1605,7 +1605,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 382;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 383;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -8972,14 +8972,14 @@ function engineBacksFixture(L, f){
    ⚠ NO FALLBACK TO THE OLD POOL. If nothing clears, the card says so — build 235's "never output an
    empty slip card" is about the SLIP tiers, which have their own honest best-effort path; a
    headline that quietly drops its bar to avoid being empty is the bluff Milestone 8 forbids. */
-function bankerOf(){
+function bankerOf(agree){   // build 383: agree = an AI_AGREE_LEVELS entry, or nothing
   const until = (tipState.days == null) ? null : dayStrLocal(tipState.days);
   let cands;
   try{ cands = slipCandidates({ markets: DAILY_MARKETS, until: until,
                                 todayOnly: tipState.days === 0 }); }
   catch(e){ return null; }
   let elig;
-  try{ elig = dailyEligible(cands, null) || []; }catch(e){ return null; }
+  try{ elig = aiAgreeFilter(dailyEligible(cands, null) || [], agree || null); }catch(e){ return null; }
   let best = null;
   for(const c of elig){
     if(c.prob == null) continue;
@@ -10207,6 +10207,77 @@ async function dailyOddsLoad(day, fxids){
    because a frozen leg can be a match that has kicked off; its pre-kick-off price is still the one
    a reader could have taken (`mins_to_kick >= 0`), and it is still on screen. */
 let _dailyOddsInflight = null;
+/* 🔑 BUILD 383 (AGREEAPP-20261222-01) - THE SAFE CARD AND THE BANKER PREFER LEGS THE PREDICTORS AGREE ON.
+   Ken, 2026-12-21: *"i want to launch by next weekend. i will work with last weekends rating."* Rated on 17-20 Dec:
+     g1  engine, Haiku and Gemini have it as their top pick           35 of 40 hit (88%)
+     g2  engine, Gemini blind and BrewKeg blind all give it 70%+      114 of 138 (83%)
+     g3  engine 65%+ and every AI that answered 65%+ (two at least)    508 of 663 (77%)
+     the engine alone at 65%+                                         625 of 833 (75%)
+   The hidden check `matchmind_ai_agreement_v1` (Order B) answers these per match and code, for the publisher only.
+   AI_AGREE_LEVELS is tried in order and a level is used only if the one before builds nothing; the last level
+   (null) is the engine alone, exactly as build 382. If the check cannot be read, the publisher builds as build 382.
+   ⚠ NOTHING NEW IS STORED ON A LEG (the build 381 lesson). Which level a card used goes to the hidden log through
+   `matchmind_ai_agreement_note_v1`, never into `daily_slips`. No other device reads either function. */
+let _aiAgree = { day: null, byKey: null, loaded: false, error: null };
+let _aiAgreeInflight = null;
+const AI_AGREE_LEVELS = [['g1', 'g2'], ['g1', 'g2', 'g3'], null];
+const AI_AGREE_RANK = { g1: 0, g2: 1, g3: 2, engine: 3 };
+function aiAgreeEnsure(day){
+  if(!isPublisher() || !cloudEnabled() || !supa) return Promise.resolve(_aiAgree);
+  if(_aiAgree.loaded && _aiAgree.day === day) return Promise.resolve(_aiAgree);
+  if(_aiAgreeInflight && _aiAgreeInflight.day === day) return _aiAgreeInflight.p;
+  const p = (async () => {
+    let byKey = null, error = null;
+    try{
+      const r = await supa.rpc('matchmind_ai_agreement_v1', { p_day: day });
+      const d = r && r.data;
+      if(r.error || !d || d.version !== 'matchmind-ai-agreement/1' || d.day !== day || !Array.isArray(d.fixtures)){
+        error = (r.error && String(r.error.code || r.error.message || 'rpc error').slice(0, 80)) || 'unexpected answer';
+      } else {
+        byKey = Object.create(null);
+        for(const fx of d.fixtures){
+          if(!fx || fx.fxid == null || !Array.isArray(fx.legs)) continue;
+          for(const l of fx.legs){
+            if(!l || l.code == null) continue;
+            byKey[String(fx.fxid) + '|' + String(l.code)] =
+              l.g1 === true ? 'g1' : l.g2 === true ? 'g2' : l.g3 === true ? 'g3' : 'engine';
+          }
+        }
+      }
+    }catch(e){ error = String((e && e.message) || e).slice(0, 80); }
+    _aiAgree = { day: day, byKey: byKey, loaded: true, error: error };
+    return _aiAgree;
+  })();
+  _aiAgreeInflight = { day: day, p: p };
+  return p;
+}
+function aiAgreeUsable(day){ return isPublisher() && _aiAgree.loaded && _aiAgree.day === day && !!_aiAgree.byKey; }
+function aiAgreeLevelOf(fxid, code){
+  const m = _aiAgree.byKey;
+  return (m && fxid != null && code != null && m[String(fxid) + '|' + String(code)]) || 'engine';
+}
+function aiAgreeFilter(cands, allowed){
+  if(!allowed) return cands;
+  return (cands || []).filter(c => allowed.includes(aiAgreeLevelOf(c && c.f && c.f.fxid, c && c.code)));
+}
+/* The robot's note: one row per card it issued, with each leg's level and the card's weakest. Best effort. */
+function aiAgreeNote(day, tierKey, legs){
+  try{
+    if(!aiAgreeUsable(day)) return;
+    const out = [];
+    let worst = 'g1';
+    for(const l of (legs || [])){
+      const fxid = l && l.f && l.f.fxid != null ? +l.f.fxid : null;
+      if(fxid == null || !Number.isFinite(fxid) || l.code == null) continue;
+      const lv = aiAgreeLevelOf(fxid, l.code);
+      if(AI_AGREE_RANK[lv] > AI_AGREE_RANK[worst]) worst = lv;
+      out.push({ fxid: fxid, code: String(l.code), level: lv });
+    }
+    if(!out.length || out.length > 8) return;
+    supa.rpc('matchmind_ai_agreement_note_v1', { p_day: day, p_tier: tierKey, p_level: worst, p_legs: out })
+      .then(() => {}, () => {});
+  }catch(e){ /* the note never affects a card */ }
+}
 function dailyOddsIds(){
   const day = todayStrLocal(), seen = new Set(), ids = [];
   const add = id => { if(id == null || id === '' || seen.has(String(id))) return; seen.add(String(id)); ids.push(id); };
@@ -11165,10 +11236,19 @@ async function bankerFrozenSeed(day){
   const inventory=_fixtureInventory;
   try{ await dailyOddsEnsure(); }catch(e){ return false; }
   if(!fixtureInventoryCurrent(inventory))return false;
-  let b = null; try{ b = bankerOf(); }catch(e){ return false; }
-  if(!b || b.prob == null || !b.pick || !b.f) return false;
-  const px = dailyRealPrice(b.f.fxid, b.pick);
-  if(px == null || !(px > 1)) return false;        // no real price -> no Banker card today
+  /* BUILD 383 - the Banker is the best agreed leg with a real price, level by level; with no readable check
+     the only level is null, which is build 382 exactly (best leg, and no price means no Banker). */
+  try{ await aiAgreeEnsure(day); }catch(e){}
+  if(!fixtureInventoryCurrent(inventory))return false;
+  let b = null, px = null;
+  for(const lv of (aiAgreeUsable(day) ? AI_AGREE_LEVELS : [null])){
+    let c = null; try{ c = bankerOf(lv); }catch(e){ return false; }
+    if(!c || c.prob == null || !c.pick || !c.f) continue;
+    const cp = dailyRealPrice(c.f.fxid, c.pick);
+    if(cp == null || !(cp > 1)) continue;
+    b = c; px = cp; break;
+  }
+  if(!b) return false;                             // no priced leg at any level -> no Banker card today
   const q = await fixtureTable('daily_slips').insert(
     { day: day, tier: 'banker', odds: +(+px).toFixed(4), build: APP_BUILD, step: 'banker',
       legs: [{ fxid: b.f.fxid, d: b.f.date, t: b.f.time || '', h: b.f.home, a: b.f.away,
@@ -11177,6 +11257,7 @@ async function bankerFrozenSeed(day){
                   frozen with it exactly as a slip leg's `o` is (build 305). Never null from build
                   351: a leg with no price is not issued at all. */
                o: +(+px).toFixed(4) }] });
+  if(!q.error) aiAgreeNote(day, 'banker', [{ f: b.f, code: b.pick }]);   // build 383
   return !q.error;
 }
 /* One attempt per day per tab session. A conflict is the SUCCESS case - another device issued the
@@ -11979,6 +12060,15 @@ function renderDailySlips(){
     wire();
     return;
   }
+  /* BUILD 383 - the publisher reads the AI agreement before building, by the same waiting pattern as the prices
+     above; `loaded` is set even on failure, so a refused read builds exactly as build 382. */
+  if(isPublisher() && (!_aiAgree.loaded || _aiAgree.day !== todayStrLocal())){
+    aiAgreeEnsure(todayStrLocal()).then(() => renderDailySlips());
+    box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today’s slips</div>' + navBar
+      + '<div class="subnote"><span class="spinner"></span>Reading the agreement check…</div>';
+    wire();
+    return;
+  }
   const cands = slipCandidates({ todayOnly:true, leagues:null, markets:DAILY_MARKETS });
   /* build 293 — ONE read of the ledger for the whole render. Both branches below need it: the
      all-played branch asks whether today was ever issued, and the tier loop asks which tiers were.
@@ -12136,8 +12226,11 @@ function renderDailySlips(){
        An approved distinct second selection may reach another card; never a third. */
     const _free = cands.filter(c => cardLegAllowed(_placed, c.f && c.f.fxid, c.code));
     /* BUILD 380 - Value and Bold take their own pool (DAILY_VB_RULES); Safe keeps its floor ladder. */
-    const pools = dailyVBRule(tier) ? [dailyEligibleVB(_free, tier)]
-                : DAILY_FLOOR_STEPS.map(st => dailyEligible(_free, floorsForTier(st.floors, tier)));
+    /* BUILD 383 - Safe tries the agreed legs first (AI_AGREE_LEVELS); every other tier, and Safe when the check
+       could not be read, has the single level null, which is build 382 exactly. */
+    const _levels = (tier.key === 'safe' && aiAgreeUsable(_today)) ? AI_AGREE_LEVELS : [null];
+    let pools = null;
+    const _allFree = _free;
     /* THE LADDER. Primary floors, then the calibrated fallback, then best-effort. Which step
        answered is carried through to the card, because a slip built from the wider range is a
        different claim from one built at the primary floors and must not read identically. */
@@ -12171,6 +12264,10 @@ function renderDailySlips(){
        The PRICE ladder takes its place: market prices first, engine prices only if no market-priced
        card exists at any floor. */
     let aim = null, step = null, priceStep = null;
+    for(const _lv of _levels){
+    const _free = aiAgreeFilter(_allFree, _lv);   // this level's legs; null keeps every leg (build 382)
+    pools = dailyVBRule(tier) ? [dailyEligibleVB(_free, tier)]
+          : DAILY_FLOOR_STEPS.map(st => dailyEligible(_free, floorsForTier(st.floors, tier)));
     for(const pm of DAILY_PRICE_STEPS){
       for(let i = 0; i < pools.length && !aim; i++){
         /* `_real != null` on every member is now guaranteed by `dailyEligible` (build 351); the
@@ -12182,6 +12279,8 @@ function renderDailySlips(){
       }
       if(aim) break;
     }
+    if(aim) break;
+    }   // build 383 - end of the agreement levels
     /* 🚨 BUILD 292 — THE BEST-EFFORT SLIP IS GONE. Ken: "never dish odds lower that the expected
        marks." A card headed Bold that pays 5.85 fails the request even with a note attached, and a
        note is not a substitute for not doing it. What survives is best-effort as a MEASUREMENT:
@@ -12292,7 +12391,7 @@ function renderDailySlips(){
        displays nothing until someone has, because "no card yet" is uniform and "my card" is not. */
     if(legs.length && authUser && fixtureInventoryCurrent()){
       dailySharedSeed(_today, tier, legs, reached, (step && step.key) || 'primary')
-        .then(() => dailySharedLoad(_today, true))
+        .then(ok => { if(ok && tier.key === 'safe') aiAgreeNote(_today, 'safe', legs); return dailySharedLoad(_today, true); })   // build 383
         .then(s => { if(s.rows && s.rows.length) renderDailySlips(); });
     }
     /* BUILD 250 — `tier.blurb` is gone. It restated the target and the leg count, which the header
