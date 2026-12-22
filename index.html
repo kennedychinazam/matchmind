@@ -1605,7 +1605,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 385;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 386;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -9653,6 +9653,27 @@ function cardLegAllowed(placed, fxid, code){
   for(const p of prior) if(cardPicksConflict(p, code)) return false;
   return true;
 }
+/* BUILD 386 - A CARD NEVER GOES AGAINST THE MAIN PICK. Ken, 2026-12-22: *"Bold can't go against main pick."*
+   Bold of 22 Dec held 1X on two matches whose published pick was X2. Measured on 271 settled legs of that kind since
+   August: 56.5% landed against 56.8% at the bookmaker's price, so nothing supports the exception. Applies to Safe,
+   Value and Bold. A match with no shown pick (none, or held back by the gate) has nothing to oppose. */
+const MAIN_PICK_AGAINST = {
+  '1':['2','2D','X2'], '1D':['2','2D','X2'], '1X':['2','2D','X2'],
+  '2':['1','1D','1X'], '2D':['1','1D','1X'], 'X2':['1','1D','1X'],
+  'O15':['U15'], 'O25':['U15','U25'], 'O35':['U15','U25','U35'],
+  'U35':['O35'], 'U25':['O25','O35'], 'U15':['O15','O25','O35'],
+  'BTS':['NBT'], 'NBT':['BTS']
+};
+function mainPickOf(f){
+  if(!f) return null;
+  const a = (f.fxid != null && afState.archive) ? afState.archive[f.fxid] : null;
+  if(a && a.pick && !a.withheldAt) return String(a.pick);
+  return (f.pick && !f.gated) ? String(f.pick) : null;
+}
+function opposesMainPick(f, code){
+  const row = MAIN_PICK_AGAINST[mainPickOf(f)];
+  return !!(row && row.indexOf(String(code)) >= 0);
+}
 
 /* ══ BUILD 272 — THE TIER NUMBER IS A MINIMUM, NOT A MIDPOINT ═══════════════════════════════════
    Ken: "they are to be 2 - 2odd safe, 5odds Value and 10odds bold as the minimum odds for each of
@@ -12266,7 +12287,7 @@ function renderDailySlips(){
        could not be read, has the single level null, which is build 382 exactly. */
     const _levels = (tier.key === 'safe' && aiAgreeUsable(_today)) ? AI_AGREE_LEVELS : [null];
     let pools = null;
-    const _allFree = _free;
+    const _allFree = _free.filter(c => !opposesMainPick(c.f, c.code));   // build 386 - never against the main pick
     /* THE LADDER. Primary floors, then the calibrated fallback, then best-effort. Which step
        answered is carried through to the card, because a slip built from the wider range is a
        different claim from one built at the primary floors and must not read identically. */
@@ -12457,6 +12478,14 @@ function renderDailySlips(){
    `inWindow` guard on purpose: once every fixture on the slate has kicked off that guard is what
    painted "No fixtures in this window" over a card that had been published hours earlier, which is
    exactly the disappearance Ken reported. */
+/* BUILD 386 - a match that has not been played has no missing result. True until three hours after kick-off, which
+   covers a match in play; after that a result that is still absent is reported as unavailable, as before. */
+function legStillToPlay(l, f){
+  const x = f || { date: l && l.d, time: (l && l.t) || '' };
+  if(!kickoffPassed(x)) return true;
+  const d = kickoffUTC(x.date, x.time);
+  return !!d && Date.now() - d.getTime() < 3 * 3600000;
+}
 function renderBankerFrozen(row, label, box){
   const l = row.legs[0];
   const _bkPx = storedLegPrice(l, row.build);      // build 351 - a bookmaker's price, or null
@@ -12477,7 +12506,7 @@ function renderBankerFrozen(row, label, box){
                : g.grade === 'miss' ? '<span style="color:var(--red)">Lost</span>'
                : g.grade === 'void' ? '<span style="color:var(--gold)">Void</span>'
                : legNotGraded(g.grade, g.score) ? '<span class="muted">Not graded</span>'
-               : '<span class="muted">'+(g.availability==='stale'?'Result unavailable — refresh pending':g.availability==='unavailable'?'90-minute result unavailable':'Not settled')+'</span>';
+               : '<span class="muted">'+(g.availability==='stale'?'Result unavailable — refresh pending':g.availability==='unavailable'&&(unresolved90Fixture(l.fxid)||!legStillToPlay(l,r&&r.f))?'90-minute result unavailable':'Not settled')+'</span>';
   box.innerHTML = '<div class="card" style="border:1px solid var(--gold)">'
     + '<h2>&#9889; ' + escapeHtml(String(label)) + ' — strongest read</h2>'
     + '<div class="frow"><span class="muted">' + (r ? escapeHtml(leagueTitle(r.L)) : '') + '</span>'
@@ -12691,9 +12720,13 @@ function dayStrLocal(n){
    Returns '' when the fixture may supply a leg, 'status' for a postponed, abandoned, cancelled, suspended or
    interrupted game, and 'moved' when the frozen pick's kick-off is 48 h or more before the fixture's current one.
    If the archive of frozen picks is not loaded, only the status test runs. */
-function issueBlocked(f){
+function issueBlocked(f, smap){
   if(!f) return 'none';
   if(fixtureExceptionalStatus(f)) return 'status';
+  /* BUILD 386 - Scores can learn of a postponement before the match list does. Same match, same date only: a row left
+     over from the old date must not block a game that has been given a new one. */
+  const s = (smap && f.fxid != null) ? smap[f.fxid] : null;
+  if(s && s.date === f.date && fixtureExceptionalStatus(s)) return 'status';
   const a = (f.fxid != null && afState.archive) ? afState.archive[f.fxid] : null;
   if(a && a.kickoff){
     const k0 = pickOriginalKick({ kickoff: a.kickoff, ktime: a.ktime }), k1 = fixtureCurrentKick(f);
@@ -12709,7 +12742,7 @@ function collectUpcoming(maxDays){
     for(const f of (L.upcoming||[])){ if(f.date<today) continue;
       if(last && f.date>last) continue;
       const s=f.fxid!=null?smap[f.fxid]:null; if(isFinishedScore(s)) continue;
-      if(issueBlocked(f)) continue;   // build 385 - C-02, C-01
+      if(issueBlocked(f, smap)) continue;   // build 385 - C-02, C-01
       out.push({L,f}); }
   }
   return out;
@@ -21406,7 +21439,8 @@ function renderFavMatches(){
     const ka=a.date+(a.time||''), kb=b.date+(b.time||''); /* build 374 C2 B3 - same kick-off: home team name. */ if(ka===kb) return a.home<b.home ? -1 : a.home>b.home ? 1 : 0; return fin.get(a) ? (ka<kb?1:-1) : (ka<kb?-1:1); });
   if(!list.length){ feed.innerHTML='<div class="subnote">No starred matches yet. Tap the ☆ on any fixture to follow it here — played matches stay for 7 days.</div>'; return; }
   const refs=[]; let html='', cur=null;
-  for(const m of list){ if(m.date!==cur){ cur=m.date; html+=`<div class="lghead">${favDateHeader(m.date)}</div>`; }
+  for(const m of list){ const day=kickoffLocalDay(m.date,m.time);   // build 386 - the day of the time shown in the row
+    if(day!==cur){ cur=day; html+=`<div class="lghead">${favDateHeader(day)}</div>`; }
     const i=refs.length; refs.push(m); html+=favRow(m.lid!=null?afState.leagues[m.lid]:null, m, i, smap); }
   if([...fin.values()].some(Boolean)) html += `<button class="btn" id="clearFinFav" style="margin-top:12px">🧹 Clear finished</button>`;
   feed.innerHTML=html; wireFavRows(feed, refs, renderFavMatches, true);
@@ -21436,7 +21470,8 @@ rows.sort((a,b)=>{ const ka=a.f.date+(a.f.time||''), kb=b.f.date+(b.f.time||'');
   const feed=$('favLeagueFeed'), refs=[];
   if(!rows.length){ feed.innerHTML='<div class="subnote">Matches involving your favourite competitions and teams will appear here.</div>'; return; }
   let html='', cur=null;
-  for(const {L,f} of rows.slice(0,40)){ if(f.date!==cur){ cur=f.date; html+=`<div class="lghead">${favDateHeader(f.date)}</div>`; }
+  for(const {L,f} of rows.slice(0,40)){ const day=kickoffLocalDay(f.date,f.time);   // build 386
+    if(day!==cur){ cur=day; html+=`<div class="lghead">${favDateHeader(day)}</div>`; }
     const i=refs.length; refs.push({L,f}); html+=favRow(L,f,i,smap); }
   feed.innerHTML=html; wireFavRows(feed, refs, renderFavLeagues, false);
 }
@@ -21681,7 +21716,7 @@ const SLIP_BOARD_UNREAD = "The robot's board could not be read, so no slip can b
 let _slipBoardSkipped = 0;   // board rows whose fixture is not loaded on this device, last build of a slip
 function slipCandidatesFromBoard(opt){
   if(!boardReady()) return null;
-  const today = slipToday(), out = [];   // build 384
+  const today = slipToday(), smap = scoreMap(), out = [];   // build 384; smap build 386
   _slipBoardSkipped = 0;
   for(const r of (_boardRecord.payload.rows || [])){
     if(r.g || !r.p || r.q == null) continue;                       // passed rows only
@@ -21689,12 +21724,15 @@ function slipCandidatesFromBoard(opt){
     if(!L || !f){ _slipBoardSkipped++; continue; }
     if(opt.leagues && !opt.leagues.has(+r.l)) continue;
     if(f.date < today || kickoffPassed(f)) continue;
-    if(issueBlocked(f)) continue;   // build 385
+    if(issueBlocked(f, smap)) continue;   // build 385
     if(opt.todayOnly && f.date !== today) continue;
-    const sel = { m: r.m, sel: r.m === 'Goals' ? boardGoalsSel(r.p) : pickLabel(r.p, f.home, f.away) };
+    /* BUILD 386 - the bet type comes from the pick's own code. A board row could say "Winner" on an X2 pick, and
+       that one label made `slipOutcomeSummary` refuse the whole slip (0 / 12 priced, no probability). */
+    const mk = pickMarket(r.p);
+    const sel = { m: mk, sel: mk === 'Goals' ? boardGoalsSel(r.p) : pickLabel(r.p, f.home, f.away) };
     let ok = false; for(const k of opt.markets) if(slipMarketMatch(k, sel)){ ok = true; break; }
     if(!ok) continue;
-    out.push({ key: f.fxid, L: L, f: f, market: r.m, sel: sel.sel, code: r.p, prob: r.q, pDraw: (r.pd != null ? r.pd : null) });
+    out.push({ key: f.fxid, L: L, f: f, market: mk, sel: sel.sel, code: r.p, prob: r.q, pDraw: (r.pd != null ? r.pd : null) });
   }
   /* BUILD 368 - BTTS Yes and Over goals reach the slip generator from today's ISSUED Tips (the Goals and BTTS
      tabs), at the bars where they are calibrated within 2 points. Still the robot's picks, never the phone's.
@@ -21707,7 +21745,7 @@ function slipCandidatesFromBoard(opt){
       if(!L || !f) continue;
       if(opt.leagues && !opt.leagues.has(+L.id)) continue;
       if(f.date < today || kickoffPassed(f)) continue;
-      if(issueBlocked(f)) continue;   // build 385
+      if(issueBlocked(f, smap)) continue;   // build 385
       if(opt.todayOnly && f.date !== today) continue;
       const sel = { m: l.code === 'BTS' ? 'BTTS' : 'Goals', sel: l.code === 'BTS' ? 'BTTS Yes' : boardGoalsSel(l.code) };
       let ok = false; for(const k of opt.markets) if(slipMarketMatch(k, sel)){ ok = true; break; }
@@ -21734,7 +21772,7 @@ function slipCandidates(opt){
       /* BUILD 380 (B3, B4) - a match that has kicked off supplies no leg, and "today" is the kick-off
          day on this device's clock rather than the UTC date (see slipLocalDate). */
       if(kickoffPassed(f)) continue;
-      if(issueBlocked(f)) continue;   // build 385 - C-02, C-01
+      if(issueBlocked(f, smap)) continue;   // build 385 - C-02, C-01
       const fd = slipLocalDate(f);
       if(fd < today) continue;
       if(opt.todayOnly && fd !== today) continue;
@@ -21819,7 +21857,7 @@ function slipOutcomeSummary(legs){
  for(const l of legs){
   const isDnb=l?.code==='1D'||l?.code==='2D';hasDnb=hasDnb||isDnb||l?.market==='Draw No Bet';
   const id=l?.f?.fxid;
-  if(!l||!Number.isSafeInteger(id)||id<=0||ids.has(id)||typeof l.market!=='string'||typeof l.code!=='string'||!Object.hasOwn(markets,l.market)||!markets[l.market].includes(l.code))return {...empty,hasDnb};
+  if(!l||!Number.isSafeInteger(id)||id<=0||ids.has(id)||typeof l.market!=='string'||typeof l.code!=='string'||!Object.hasOwn(markets,l.market)||!markets[l.market].includes(l.code))return {...empty,hasDnb,pricedLegs:legs.filter(x=>typeof x?._real==='number'&&Number.isFinite(x._real)&&x._real>1).length};   // build 386 - still refused, but the priced count stays true
   ids.add(id);
   const price=typeof l._real==='number'&&Number.isFinite(l._real)&&l._real>1;
   if(price){priced++;odds*=l._real;if(!isDnb)minOdds*=l._real;}
@@ -23757,7 +23795,7 @@ function applyGatePass(L, display, personalOwner=_personalOwner, personalEpoch=_
              so the fixture can still say what it was and why it is being withheld. */
           f.pick   = lp ? lp.code   : hp.code;
           f.prob   = lp ? lp.prob   : +hp.prob.toFixed(3);
-          f.market = lp ? lp.market : 'Winner';
+          f.market = lp ? lp.market : pickMarket(hp.code);   // build 386 - the backup pick can be 1X or X2, which is Double Chance
           f.frozen = false;
         }
         f.provisional = !!p.unknownTeams;   // priced on league averages, not on these teams
