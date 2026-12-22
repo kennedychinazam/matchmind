@@ -1605,7 +1605,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 383;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 384;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -5063,6 +5063,28 @@ function pill(r){ return `<span class="form-pill fp-${r}">${r}</span>`; }
    ================================================================ */
 function todayStrLocal(){ const d=new Date(); d.setHours(0,0,0,0);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+/* 🔑 BUILD 384 (NEXTDAY-20261222-01) - THE ROBOT ISSUES TOMORROW'S CARDS BEFORE TOMORROW STARTS ANYWHERE.
+   Ken, 2026-12-21: *"it needs to come in before the earliest time zone in the world."* A Lagos day starts in UTC+14
+   at 11:00 Lagos the day before, so the robot's 10:17 run issues the NEXT day's Smart Bet and Tips cards.
+   `slipToday()` is the day the issuing code works on. It IS `todayStrLocal()` unless the publisher has called
+   `slipDaySet(next day)`, and only the Smart Bet / Tips issuing paths read it: the board, the archive, the records,
+   the fixture screens and `fixtureInventoryCurrent` keep the real day on purpose. No device but the robot, in its
+   next-day pass, ever sets it, so everywhere else `slipToday() === todayStrLocal()` and nothing changes. */
+let _slipDayOverride = null;
+function slipToday(){ return _slipDayOverride || todayStrLocal(); }
+function slipDayStr(n){
+  const t = slipToday(), d = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10) + (n || 0));
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function slipDaySet(day){
+  if(day == null){ _slipDayOverride = null; return { ok: true, day: todayStrLocal() }; }
+  if(typeof isPublisher !== 'function' || !isPublisher()) return { ok: false, error: 'publisher only' };
+  const t = todayStrLocal(), d = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10) + 1);
+  const next = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if(day !== next) return { ok: false, error: 'only the next day', next: next };
+  _slipDayOverride = day;
+  return { ok: true, day: day };
+}
 // stored kickoff date+time are UTC — convert to the viewer's local HH:MM for display
 /* USER PREFERENCES (build 88). Kick-offs are stored in UTC and were always converted to the
    DEVICE clock, which is right for almost everyone — it is network-set and follows you when you
@@ -8973,7 +8995,7 @@ function engineBacksFixture(L, f){
    empty slip card" is about the SLIP tiers, which have their own honest best-effort path; a
    headline that quietly drops its bar to avoid being empty is the bluff Milestone 8 forbids. */
 function bankerOf(agree){   // build 383: agree = an AI_AGREE_LEVELS entry, or nothing
-  const until = (tipState.days == null) ? null : dayStrLocal(tipState.days);
+  const until = (tipState.days == null) ? null : slipDayStr(tipState.days);   // build 384
   let cands;
   try{ cands = slipCandidates({ markets: DAILY_MARKETS, until: until,
                                 todayOnly: tipState.days === 0 }); }
@@ -10279,7 +10301,7 @@ function aiAgreeNote(day, tierKey, legs){
   }catch(e){ /* the note never affects a card */ }
 }
 function dailyOddsIds(){
-  const day = todayStrLocal(), seen = new Set(), ids = [];
+  const day = slipToday(), seen = new Set(), ids = [];   // build 384
   const add = id => { if(id == null || id === '' || seen.has(String(id))) return; seen.add(String(id)); ids.push(id); };
   for(const lid of Object.keys(afState.leagues)){
     const L = afState.leagues[lid]; if(!L) continue;
@@ -10290,7 +10312,7 @@ function dailyOddsIds(){
   return ids;
 }
 function dailyOddsEnsure(){
-  const day = todayStrLocal();
+  const day = slipToday();   // build 384
   if(_dailyOdds.loaded && _dailyOdds.day === day) return Promise.resolve(_dailyOdds);
   if(_dailyOddsInflight && _dailyOddsInflight.day === day) return _dailyOddsInflight.p;
   const p = dailyOddsLoad(day, dailyOddsIds())
@@ -11000,6 +11022,7 @@ function dailySharedAllRows(){
   const today = _sharedSlips.loaded ? (_sharedSlips.rows || []) : [];
   for(const r of today.concat(_slipHist.rows || [])){
     if(!r || !keys.has(r.tier) || !Array.isArray(r.legs) || !r.legs.length) continue;
+    if(String(r.day) > slipToday()) continue;   // build 384: tomorrow's cards stay out of history until it is tomorrow here
     const k = r.day + '|' + r.tier;
     if(seen[k]) continue;
     seen[k] = 1; out.push(r);
@@ -11079,7 +11102,7 @@ let _tipsSeedTried = null;                         // the day a seed was attempt
    question the publisher's seed asks, and that answer must never be yesterday's row. */
 let _tipsPrev = { forDay: null, day: null, rows: [], loaded: false, error: null };
 async function tipsPrevLoad(){
-  const today = todayStrLocal(), prev = dayStrLocal(-1);
+  const today = slipToday(), prev = slipDayStr(-1);   // build 384
   if(_tipsPrev.loaded && _tipsPrev.forDay === today) return _tipsPrev;
   /* BUILD 369 (MM17) - the same guard as `dailySharedLoad` above, for the same reason. Without it a
   throw left `_tipsPrev.loaded` false, and the Tips tab's own error branch could never be reached for
@@ -11092,7 +11115,7 @@ async function tipsPrevLoad(){
   return _tipsPrev;
 }
 function tipsIssues(){
-  const today = todayStrLocal(), out = [];
+  const today = slipToday(), out = [];   // build 384
   const add = (day, rows) => { if((rows || []).some(r => r && r.tier === 'tips' && Array.isArray(r.legs))) out.push({ day: day, rows: rows }); };
   if(_sharedSlips.loaded && _sharedSlips.day === today) add(today, _sharedSlips.rows);
   if(_tipsPrev.loaded && _tipsPrev.forDay === today) add(_tipsPrev.day, _tipsPrev.rows);
@@ -11116,8 +11139,8 @@ function renderTipIssueBar(){
   const issue = tipState.days === 0 ? tipsIssue() : null;
   bar.classList.toggle('hidden', !issue);
   if(!issue){ bar.innerHTML = ''; delete bar.dataset.issue; return; }
-  const today = todayStrLocal(), all = tipsIssues();
-  const name = d => d === today ? 'Today' : d === dayStrLocal(-1) ? 'Yesterday' : tipsIssueDate(d);
+  const today = slipToday(), all = tipsIssues();   // build 384
+  const name = d => d === today ? 'Today' : d === slipDayStr(-1) ? 'Yesterday' : tipsIssueDate(d);
   bar.dataset.issue = issue.day;
   bar.innerHTML = '<span id="tipIssueLabel">Issued for <b>' + escapeHtml(tipsIssueDate(issue.day)) + '</b>'
     + (issue.day === today ? '' : all.length > 1 ? ' · previous issue' : ' · latest available. Today’s Tips are not issued yet.') + '</span>'
@@ -11264,7 +11287,7 @@ async function bankerFrozenSeed(day){
    day first - so the re-read is unconditional and brings back whichever row won. */
 function tipsFrozenEnsure(){
   if(!fixtureInventoryCurrent())return;
-  const day = todayStrLocal();
+  const day = slipToday();   // build 384
   if(_tipsSeedTried === day) return;
   if(!_sharedSlips.loaded || _sharedSlips.day !== day) return;
   /* BOOT RECOVERY 2026-12-07 — AN INCOMPLETE INVENTORY IS NOT A SLATE. tipsFrozenEnsure is the
@@ -11410,7 +11433,7 @@ function dailyLogWrite(rows){
    from a wider-range one, and would pool two populations into one rate - build 229's fault. */
 function dailyLogRecord(tier, legs, reached, floorStep, effort){
   if(!legs || !legs.length) return;
-  const day = todayStrLocal(), rows = dailyLogRead();
+  const day = slipToday(), rows = dailyLogRead();   // build 384
   if(rows.some(r => r.day === day && r.tier === tier.key)) return;      // already recorded today
   rows.push({ day: day, tier: tier.key, odds: +reached.toFixed(4), build: APP_BUILD,
               step: floorStep || 'primary', effort: !!effort,
@@ -11538,7 +11561,7 @@ function dailySlipView(){ window.__dsv = window.__dsv || { back: 0 }; return win
 /* Distinct recorded days, newest first. Today is always index 0 whether or not it has rows yet. */
 function dailyLogDays(){
   const days = {}; for(const r of dailySharedAllRows()) days[r.day] = 1;   // build 325 - shared rows only
-  const today = todayStrLocal(); days[today] = 1;
+  const today = slipToday(); days[today] = 1;   // build 384
   return Object.keys(days).sort().reverse();
 }
 
@@ -11924,7 +11947,7 @@ function dailyPastCards(day){
    selector with a flag would have put a second meaning inside the one implementation both tabs
    depend on. */
 function dailyTodayCensus(){
-  const today = todayStrLocal(), smap = scoreMap();
+  const today = slipToday(), smap = scoreMap();   // build 384
   let total = 0, done = 0;
   for(const L of footballLeagues()) for(const f of (L.upcoming || [])){
     if(f.date !== today) continue;
@@ -12042,8 +12065,8 @@ function renderDailySlips(){
      function and the lock caught it inside a minute: build 256's rule is that EVERY render path
      carries the day navigation, and a loading state that drops it is the same defect that once
      deleted the look-back every evening. */
-  if(!_sharedSlips.loaded || _sharedSlips.day !== todayStrLocal()){
-    dailySharedLoad(todayStrLocal()).then(() => renderDailySlips());
+  if(!_sharedSlips.loaded || _sharedSlips.day !== slipToday()){   // build 384
+    dailySharedLoad(slipToday()).then(() => renderDailySlips());
     box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today’s slips</div>' + navBar
       + '<div class="subnote"><span class="spinner"></span>Loading today’s issued slips…</div>';
     wire();
@@ -12053,7 +12076,7 @@ function renderDailySlips(){
      the render is synchronous, so a cold tab kicks the fetch off and paints a waiting state that
      still carries the day navigation (build 256). `loaded` is set even on failure, so an outage
      falls through to engine prices - labelled - rather than waiting forever. */
-  if(!_dailyOdds.loaded || _dailyOdds.day !== todayStrLocal()){
+  if(!_dailyOdds.loaded || _dailyOdds.day !== slipToday()){   // build 384
     dailyOddsEnsure().then(() => renderDailySlips());   // build 342 - the shared starter, never a second fetch
     box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today’s slips</div>' + navBar
       + '<div class="subnote"><span class="spinner"></span>Reading today’s bookmaker prices…</div>';
@@ -12062,8 +12085,8 @@ function renderDailySlips(){
   }
   /* BUILD 383 - the publisher reads the AI agreement before building, by the same waiting pattern as the prices
      above; `loaded` is set even on failure, so a refused read builds exactly as build 382. */
-  if(isPublisher() && (!_aiAgree.loaded || _aiAgree.day !== todayStrLocal())){
-    aiAgreeEnsure(todayStrLocal()).then(() => renderDailySlips());
+  if(isPublisher() && (!_aiAgree.loaded || _aiAgree.day !== slipToday())){   // build 384
+    aiAgreeEnsure(slipToday()).then(() => renderDailySlips());
     box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today’s slips</div>' + navBar
       + '<div class="subnote"><span class="spinner"></span>Reading the agreement check…</div>';
     wire();
@@ -12074,7 +12097,7 @@ function renderDailySlips(){
      all-played branch asks whether today was ever issued, and the tier loop asks which tiers were.
      Two reads of the same localStorage key per render is the kind of waste that only shows on a
      slow phone, and the lock asserts there is exactly one. */
-  const _log = isPublisher() ? dailyLogRead() : [], _today = todayStrLocal();   // build 325 - the publisher's own log only
+  const _log = isPublisher() ? dailyLogRead() : [], _today = slipToday();   // build 325; build 384 slipToday - the publisher's own log only
   if(!cands.length){
     /* \u2550\u2550 BUILD 256 \u2014 THIS BRANCH USED TO DELETE THE LOOK-BACK \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
        Ken, 2026-09-01: "there were predictions there today and the buttons to see previous bets
@@ -12486,8 +12509,8 @@ function renderBanker(){
   const _issue = (tipState.days === 0) ? tipsIssue() : null;
   const fz = (tipState.days === 0) ? tipsIssueRow('banker') : null;
   /* A previous issue's strongest read carries its own date, never the word Today. */
-  if(fz && Array.isArray(fz.legs) && fz.legs.length){ renderBankerFrozen(fz, _issue && _issue.day !== todayStrLocal() ? tipsIssueDate(_issue.day) : label, box); return; }
-  if(_issue && _issue.day !== todayStrLocal()){ box.innerHTML = ''; return; }   // no live card beside a previous issue
+  if(fz && Array.isArray(fz.legs) && fz.legs.length){ renderBankerFrozen(fz, _issue && _issue.day !== slipToday() ? tipsIssueDate(_issue.day) : label, box); return; }
+  if(_issue && _issue.day !== slipToday()){ box.innerHTML = ''; return; }   // no live card beside a previous issue
   if(tipState.days !== 0 && !boardReady()){   // build 345 - no board, no forward card; never the phone's
     box.innerHTML = `<div class="card"><h2>\u26A1 ${escapeHtml(label)}</h2><div class="subnote">${BOARD_UNREAD_TEXT}</div></div>`;
     return;
@@ -12563,17 +12586,17 @@ function renderTips(){
      not only by the Smart Bet tab that used to be their only reader. Kicked off here so the first
      paint of ANY tips tab has them; `loaded` is set even on failure, so an outage falls through to
      the live path instead of waiting forever, and the re-render cannot loop. */
-  if(!_sharedSlips.loaded || _sharedSlips.day !== todayStrLocal())
-    dailySharedLoad(todayStrLocal()).then(() => { tipsFrozenEnsure(); renderTips(); }).catch(() => {});
+  if(!_sharedSlips.loaded || _sharedSlips.day !== slipToday())   // build 384
+    dailySharedLoad(slipToday()).then(() => { tipsFrozenEnsure(); renderTips(); }).catch(() => {});
   else tipsFrozenEnsure();
   /* The previous issue, read once per local day. `loaded` is set even when the read fails, so this
      cannot loop. */
-  if(!(_tipsPrev.loaded && _tipsPrev.forDay === todayStrLocal()))
+  if(!(_tipsPrev.loaded && _tipsPrev.forDay === slipToday()))
     tipsPrevLoad().then(() => renderTips()).catch(() => {});
   /* build 342 - today's prices, for every Tips view and not only Smart Bet. Started once the issued rows
      are in hand, so their legs are in the id list; the re-render cannot loop because `loaded` is set. */
-  if(_sharedSlips.loaded && _sharedSlips.day === todayStrLocal()
-     && !(_dailyOdds.loaded && _dailyOdds.day === todayStrLocal()))
+  if(_sharedSlips.loaded && _sharedSlips.day === slipToday()
+     && !(_dailyOdds.loaded && _dailyOdds.day === slipToday()))
     dailyOddsEnsure().then(() => renderTips()).catch(() => {});
   if(_sharedSlips.loaded) sharedResultsTick(() => renderTips());   // build 325
   /* build 350 — the live minute and score for this tab's own legs. Started from the same place and
@@ -12648,8 +12671,8 @@ function dayStrLocal(n){
    game being played this afternoon. Nothing was broken; the list was sorted by the wrong axis for
    the question the tab exists to answer. */
 function collectUpcoming(maxDays){
-  const today=todayStrLocal(), smap=scoreMap(), out=[];
-  const last = (maxDays==null) ? null : dayStrLocal(maxDays);
+  const today=slipToday(), smap=scoreMap(), out=[];   // build 384
+  const last = (maxDays==null) ? null : slipDayStr(maxDays);
   for(const id of (afState.leagueOrder.length?afState.leagueOrder:Object.keys(afState.leagues))){
     const L=afState.leagues[id]; if(!L||(L.sport||'football')!=='football') continue;
     for(const f of (L.upcoming||[])){ if(f.date<today) continue;
@@ -12924,7 +12947,7 @@ function renderTipList(market){
   const frozen = (tipState.days === 0) ? tipsFrozenLegs(market) : null;
   if(frozen !== null){ renderTipListFrozen(market, frozen, box); return; }
   if(tipState.days !== 0){ renderTipListForward(market, box); return; }   // build 345 - the forward look is the robot's board
-  const today = todayStrLocal(), currentRead = _sharedSlips.loaded && _sharedSlips.day === today,
+  const today = slipToday(), currentRead = _sharedSlips.loaded && _sharedSlips.day === today,   // build 384
     previousRead = _tipsPrev.loaded && _tipsPrev.forDay === today;
   if(currentRead && _sharedSlips.error || previousRead && _tipsPrev.error){
     box.innerHTML = '<div class="subnote" id="tipIssueUnavailable">Tips are temporarily unavailable. Please try again.</div>';
@@ -21625,7 +21648,7 @@ const SLIP_BOARD_UNREAD = "The robot's board could not be read, so no slip can b
 let _slipBoardSkipped = 0;   // board rows whose fixture is not loaded on this device, last build of a slip
 function slipCandidatesFromBoard(opt){
   if(!boardReady()) return null;
-  const today = todayStrLocal(), out = [];
+  const today = slipToday(), out = [];   // build 384
   _slipBoardSkipped = 0;
   for(const r of (_boardRecord.payload.rows || [])){
     if(r.g || !r.p || r.q == null) continue;                       // passed rows only
@@ -21666,7 +21689,7 @@ function slipCandidatesFromBoard(opt){
    that broke travel distance and derby flags for thirteen builds, and the reason build 172 refused
    to duplicate the VENUE table into the collector. One implementation, two callers. */
 function slipCandidates(opt){
-  const today = todayStrLocal(), smap = scoreMap(), cands = [];
+  const today = slipToday(), smap = scoreMap(), cands = [];   // build 384
   const leagues = opt.leagues || null, markets = opt.markets;
   for(const L of footballLeagues()){
     if(leagues && !leagues.has(L.id)) continue;

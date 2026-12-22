@@ -182,6 +182,7 @@ function readState() {
     sharedClv: typeof sharedClvPublish === 'function',          // build 330
     sharedBoard: typeof boardPublish === 'function',            // build 336
     aiShadow: typeof aiShadowRun === 'function',                // build 339
+    slipDay: typeof slipDaySet === 'function',                  // build 384
     slipsReady: typeof _slipHist !== 'undefined'
       ? (!!_slipHist.loaded && !!_sharedSlips.loaded && !!_dailyOdds.loaded) : false,
     issuedRowsToday: (typeof _sharedSlips !== 'undefined' && _sharedSlips.loaded) ? (_sharedSlips.rows || []).length : null,
@@ -327,6 +328,65 @@ async function reopenApp(ctx, page, label) {
   throw new Error(`${label}: the app did not reopen after ${REOPEN_ATTEMPTS} attempts: ` + String((last && last.message) || last).slice(0, 300));
 }
 
+/* BUILD 384 (NEXTDAY-20261222-01). Ken, 2026-12-21: "it needs to come in before the earliest time zone in the world."
+   A Lagos day starts in UTC+14 at 10:00 UTC the day before. The run that STARTS between 08:00 and 12:00 UTC (the
+   database timer's 09:17 UTC slot, 10:17 Lagos; up to 12:00 so a late GitHub start still issues it) issues the
+   NEXT Lagos day's cards after everything else it does. The hour is read when the run starts, not when it gets here.
+   MM_SLIP_NEXT_DAY=1 forces it (a manual rehearsal), MM_SLIP_NEXT_DAY=0 stops it. The app does the issuing with its
+   own code: the robot only sets the day (slipDaySet, publisher-only, next day only), opens Smart Bet, waits, and
+   sets the day back. A failure here fails the run, so the failure issue is opened while there is still time. */
+function nextDayWanted() {
+  if (process.env.MM_SLIP_NEXT_DAY === '1') return true;
+  if (process.env.MM_SLIP_NEXT_DAY === '0') return false;
+  const h = ND_RUN_START.getUTCHours();
+  return h >= 8 && h < 12;
+}
+const ND_RUN_START = new Date();
+function lagosNextDay(today) {
+  const d = new Date(today + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+async function issueNextDay(page, today) {
+  const day = lagosNextDay(today);
+  const set = await page.evaluate((d) => slipDaySet(d), day);
+  if (!set || !set.ok) throw new Error('the app refused the next slip day ' + day + ': ' + JSON.stringify(set));
+  log('next-day slips: day set', { day });
+  try {
+    await page.evaluate(() => { tipState.days = 0; tipState.tab = 'smart'; renderTips(); });
+    const t0 = Date.now();
+    let s = null;
+    while (Date.now() - t0 < SLIPS_TIMEOUT_MS) {
+      s = await page.evaluate((d) => ({
+        day: slipToday(),
+        shared: !!_sharedSlips.loaded && _sharedSlips.day === d,
+        odds: !!_dailyOdds.loaded && _dailyOdds.day === d,
+        agree: typeof _aiAgree === 'undefined' ? true : (!!_aiAgree.loaded && _aiAgree.day === d),
+        agreeUsable: typeof aiAgreeUsable === 'function' ? aiAgreeUsable(d) : false,
+        inventory: typeof fixtureInventoryCurrent === 'function' && fixtureInventoryCurrent(),
+      }), day);
+      if (s.day !== day) throw new Error('the slip day moved during the next-day pass: ' + s.day);
+      if (s.shared && s.odds && s.agree && s.inventory) break;
+      await sleep(POLL_MS);
+    }
+    if (!(s && s.shared && s.odds && s.agree)) throw new Error('the next-day Smart Bet tab did not finish loading within '
+      + (SLIPS_TIMEOUT_MS / 60000) + ' minutes: ' + JSON.stringify(s));
+    await sleep(20000);
+    await page.evaluate(() => { renderTips(); });
+    await sleep(15000);
+    const issued = await page.evaluate(async (d) => {
+      const r = await dailySharedFetch(d);
+      return { error: r.error || null, tiers: (r.rows || []).map(x => x.tier + ':' + (x.legs || []).length + ':' + x.build).sort() };
+    }, day);
+    log('next-day slips', { day, agreementUsable: s.agreeUsable, issued });
+    if (issued.error) throw new Error('could not read back the next-day slips: ' + issued.error);
+    if (!issued.tiers.length) log('WARN: no card was issued for ' + day + ' (no fixtures, or none passed the rules)');
+    return { day, agreementUsable: s.agreeUsable, tiers: issued.tiers };
+  } finally {
+    await page.evaluate(() => { try { slipDaySet(null); renderTips(); } catch (e) { /* the page closes next */ } });
+    log('next-day slips: day set back');
+  }
+}
+
 async function main() {
   if (!DRY_RUN && (!EMAIL || !PASSWORD)) throw new Error('MM_PUBLISHER_EMAIL and MM_PUBLISHER_PASSWORD must be set');
   const today = new Date().toLocaleDateString('en-CA', { timeZone: TIMEZONE });
@@ -358,7 +418,7 @@ async function main() {
       log('authorized count baseline', before);
     }
 
-    let record = null, clv = null, board = null, aiShadow = null;
+    let record = null, clv = null, board = null, aiShadow = null, nextDay = null;
     const boot = await waitSettled(page, 'boot');
 
     if (!DRY_RUN) {
@@ -440,6 +500,11 @@ async function main() {
       } else {
         log('WARN: the live app is older than build 339; no AI shadow test to run');
       }
+      /* BUILD 384 - the next Lagos day's cards, last, in the 08:00-10:00 UTC run only (see issueNextDay). */
+      if (nextDayWanted()) {
+        if (!boot.slipDay) throw new Error('the live app is older than build 384: it cannot issue the next day');
+        nextDay = await issueNextDay(page, today);
+      }
     }
     const end = await waitSettled(page, 'after slips');
 
@@ -452,6 +517,7 @@ async function main() {
       newPredictions: (before.predictions != null && after.predictions != null) ? after.predictions - before.predictions : null,
       slipsToday: after.slipsToday, sharedBarsInTable: after.sharedBars, bootMatches: boot.matches,
       issuedRowsToday: end.issuedRowsToday, engineRecord: record, clvRecord: clv, board: board, aiShadow: aiShadow,
+      nextDay: nextDay,
     };
     log('summary', summary);
 
