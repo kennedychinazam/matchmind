@@ -1629,7 +1629,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 387;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 388;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -6798,6 +6798,19 @@ function ladderPick(P, home, away, L, barOverride){
                               label:pickLabel(r.code, home, away), rung:rungs.indexOf(r)};
   }
   return null;   // nothing on this match clears the bar — the fixture publishes no pick
+}
+/* BUILD 388 - a published pick is asked about ITSELF first. It stays the current view while its own chance clears
+   the competition's bar and edge floor; only when it fails is the ladder walked for another. */
+function rungNow(P, code){ return rungsFor(P).find(r => r.code === code) || null; }
+function keptPick(L, f, P, code){
+  const r = rungNow(P, code);
+  if(!r || gateReason(L, f, code, r.prob, gateBarFor(L))) return null;
+  return { code, prob:+r.prob.toFixed(3), market:pickMarket(code) };
+}
+/* Never record a move to a bet with a lower chance than the published one has now. */
+function lowerThanPublished(P, code, lp){
+  const r = rungNow(P, code);
+  return !!(r && lp && lp.code !== code && lp.prob < r.prob);
 }
 /* BUILD 362 — the Lean: the first rung at or above LEAN_MIN, below the Strong bar, that clears the
    competition's edge floor. Same ladder, same calibration, same edge test as the Strong pick. */
@@ -23953,7 +23966,10 @@ function applyGatePass(L, display, personalOwner=_personalOwner, personalEpoch=_
         /* The ladder still runs on every load — not to publish, but so the CURRENT model view
            can be recorded in `final_*` and shown beside a pick it has moved away from. */
         /* build 362 - a published pick is re-asked with the bar it was ISSUED under, never the new Strong bar. */
-        const lp = started ? null : ladderPick(p, f.home, f.away, L, arch ? gateBarFor(L) : undefined);
+        /* build 388 - and while the published pick itself still passes, it IS the current view: the ladder is not
+           walked again under the lower bar, where a riskier rung comes first (1X 78.9% became 1D 70.9%). */
+        const lp = started ? null : (arch ? keptPick(L, f, p, arch.pick) : null)
+          || ladderPick(p, f.home, f.away, L, arch ? gateBarFor(L) : undefined);
         if(arch){
           f.pick = arch.pick; f.prob = arch.prob; f.pW = arch.pW; f.pD = arch.pD; f.pL = arch.pL;
           if(arch.market) f.market = arch.market;
@@ -23988,7 +24004,9 @@ function applyGatePass(L, display, personalOwner=_personalOwner, personalEpoch=_
            question is settled for that fixture: re-asking it is how a tip disappeared from under
            a user who had already backed it. So the gate now applies only to fixtures that have
            never been published. */
-        f.gated = (started || arch) ? null : gateReason(L, f, f.pick, f.prob);
+        /* build 388 - no rung cleared the bar: the headline fallback is only shown, never published. Its number has
+           not been through calibrate(), so X2 at 75.1% passed here while the ladder had it at 73.6%. */
+        f.gated = (started || arch) ? null : (gateReason(L, f, f.pick, f.prob) || (lp ? null : 'low'));
         /* ══ BUILD 343 — A SIDE NEW TO ITS COMPETITION IS A REASON OF ITS OWN, RECORDED HERE (WO-37) ══
            Build 311 withheld this fixture from the record through `f.provisional`, and nothing else read that
            field: the board stored `g: null`, Top Matches billed it, the census called it "publishable" and the
@@ -24007,7 +24025,7 @@ function applyGatePass(L, display, personalOwner=_personalOwner, personalEpoch=_
         if(arch && !started){
           const nowGate = !sharedBarKnown(L) ? null   // build 324 — no shared bar, no verdict: never withhold on a guess
                         : lp ? gateReason(L, f, lp.code, lp.prob, gateBarFor(L)) : 'no market clears the bar';
-          if(lp && lp.code !== arch.pick) f.moved = { pick:lp.code, prob:lp.prob, market:lp.market };
+          if(lp && lp.code !== arch.pick && !lowerThanPublished(p, arch.pick, lp)) f.moved = { pick:lp.code, prob:lp.prob, market:lp.market };
           if(nowGate || arch.withheldAt) f.unbacked = nowGate || 'withdrawn earlier';
         }
         /* build 142's rule, corrected at 199. Publishing writes the pick that was shown and can
@@ -24043,7 +24061,7 @@ function applyGatePass(L, display, personalOwner=_personalOwner, personalEpoch=_
           if(!arch) archivePrediction(L, f, p);
           /* build 324 — the model's current view is written to the shared archive only against a shared bar;
              without one `lp` came from the 0.70 guess (found by acceptance check A2: 48 queued). */
-          else if(sharedBarKnown(L)) recordDrift(f, lp);
+          else if(sharedBarKnown(L) && !lowerThanPublished(p, arch.pick, lp)) recordDrift(f, lp);   // build 388
         }
         if(!f._fin && arch && f.unbacked) markWithheld(f);
         /* BUILD 362 - the Lean tier, frozen once before kick-off by the publisher. */
