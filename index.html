@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://media.api-sports.io; connect-src 'self' data: blob: https: wss:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070c18" id="themeColorMeta">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23070c18'/%3E%3Crect x='20.5' y='6' width='7' height='5' rx='1.6' fill='%23f6c344'/%3E%3Ccircle cx='24' cy='28' r='15' fill='none' stroke='%23f6c344' stroke-width='3.2'/%3E%3Cpath d='M16 35 V21 L24 29 L32 21 V35' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -428,6 +429,20 @@ tabindex target (match rows, stars, picker rows, date pill). */
     .brand #brandName{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
     .brand .pro{flex-shrink:0;}
     .chip-status{padding:5px 8px; min-width:0; overflow:hidden; text-overflow:ellipsis;}
+  }
+  @media(max-width:389px){
+    #dataChip[data-short]{font-size:0;}
+    #dataChip[data-short]::after{content:attr(data-short); font-size:.75rem;}
+  }
+  @media(max-width:389px){
+    .topbar{padding-left:12px; padding-right:12px; gap:6px;} .topright{gap:6px;}
+    .brand{font-size:1.05rem; gap:5px;} .brandmark{width:24px; height:24px;} .chip-status{padding:5px 7px; font-size:.7rem;}
+    #dataChip[data-short]::after{font-size:.7rem;}
+  }
+  @media(max-width:359px){
+    .topbar{padding-left:10px; padding-right:10px; gap:5px;} .topright{gap:5px;}
+    .brand{font-size:.95rem; gap:4px;} .brandmark{width:20px; height:20px;} .chip-status{padding:5px 5px; font-size:.66rem;}
+    #dataChip[data-short]::after{font-size:.66rem;}
   }
   .searchOverlay{position:fixed; inset:0; left:50%; transform:translateX(-50%); width:100%; max-width:520px; background:var(--overlay); backdrop-filter:blur(14px); z-index:120; padding:14px; overflow-y:auto;}
   .searchBar{display:flex; gap:8px; align-items:center; margin-bottom:12px;}
@@ -1180,6 +1195,8 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
         <div class="field"><label>Scope</label><div class="sfilters" id="slipToday"></div></div>
         <div class="field"><label>Leagues</label><div id="slipLeagues"></div></div>
         <div class="field"><label>Bet types</label><div class="sfilters" id="slipMarkets" style="flex-wrap:wrap;"></div></div>
+        <div class="field hidden" id="slipBatchField"><label>MatchMind Brain</label><div class="sfilters" id="slipBatch" style="flex-wrap:wrap;"></div>
+          <div class="subnote" id="slipBatchNote" style="margin-top:5px"></div></div>
         <button class="cta green" id="genSlipBtn" style="margin:6px 0 4px;">⚡ Generate Slip</button>
         <div id="slipOut"></div>
       </div>
@@ -1460,7 +1477,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
           <div class="field"><label for="accountDeletionPassword">Password</label><input id="accountDeletionPassword" type="password" autocomplete="current-password" maxlength="1024" required></div>
           <div class="field"><label for="accountDeletionConfirm">Type DELETE to confirm</label><input id="accountDeletionConfirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>
           <div id="accountDeletionError" class="status" role="status" aria-live="polite"></div>
-          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button class="btn" id="accountDeletionCancel" type="button">Cancel</button><button class="btn" type="submit" style="background:#b42332;color:#fff;border-color:#b42332">Delete account</button></div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button class="btn" id="accountDeletionCancel" type="button">Cancel</button><button class="btn" id="accountDeletionSubmit" type="submit" style="background:#b42332;color:#fff;border-color:#b42332">Delete account</button></div>
         </form>
       </dialog>
     </div>
@@ -1589,7 +1606,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script>
 "use strict";
 /* MM-E4C H2/H3 - the reserve follows the nav's real height (text size, wrapping, zoom). */
@@ -1604,8 +1621,15 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
    Get them from Supabase → Project Settings → API. See MatchMind-Backend-Setup.md.
    ================================================================ */
 const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase Project URL
+/* BUILD 387 - the page may only connect to its own site, its database and the services it uses. */
+(function(){ try{
+  const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
+  m.content = "connect-src 'self' data: blob: " + [SUPA_URL, SUPA_URL.replace(/^http/, 'ws'), 'https://v3.football.api-sports.io', 'https://v1.basketball.api-sports.io',
+    'https://media.api-sports.io', 'https://api.anthropic.com', 'https://api.deepseek.com', 'https://api.moonshot.ai', 'https://api.pwnedpasswords.com'].join(' ');
+  document.head.appendChild(m);
+}catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 386;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 387;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -3746,7 +3770,7 @@ const text=expired?(expiredCopy?'Expired copy':'Unavailable'):owed?'Loading':off
  /* PQC-20261207 D-05 - a failure verdict is painted neutral/red, never green. 'Loading' and a
  loaded state keep the default styling; every failure verdict carries the chip-bad class. */
  el.classList.toggle('chip-bad', text==='Unavailable'||text==='Edition not accepted'||text==='No edition published'); /* PQC-20261207 D-05 */
- _chipBase='Public';el.textContent='● '+text;el.style.whiteSpace='nowrap';
+ _chipBase='Public';el.textContent='● '+text;if(typeof chipShort==='function')chipShort(el);el.style.whiteSpace='nowrap';
  el.title=accepted&&Number.isFinite(asOf)?'Published '+new Date(asOf).toISOString().slice(0,16).replace('T',' ')+' UTC':'';return true;
 }
 function publicReadRetry(name){
@@ -4951,12 +4975,17 @@ function editionAgeHours(){
   const ms = Date.now() - _presentationAsOf;
   return ms >= EDITION_STALE_MS ? Math.floor(ms/3600000) : -1;
 }
+/* BUILD 387 - under 390px the label shows "22h old"; the full words stay in the element. */
+function chipShort(el){
+  try{ const t = el.textContent, m = /^● Edition · (\d+h old)$/.exec(t), o = m ? m[1] : {'● Edition expired':'Expired','● Edition not accepted':'Not accepted','● No edition published':'No edition'}[t]; if(o) el.dataset.short = '● ' + o; else delete el.dataset.short; }catch(e){}
+}
 function setDataChip(text){
   _chipBase = text;
   const el = $('dataChip'), h = editionAgeHours();
   if(/^(Live|Published)/.test(text) && _presentationAsOf){
     const expired = _presentationUntil <= Date.now();
     el.textContent = '● ' + (expired ? 'Edition expired' : h >= 0 ? 'Edition · '+h+'h old' : 'Published');
+    chipShort(el);
     el.style.whiteSpace = 'nowrap';
     el.title = 'Edition published '+new Date(_presentationAsOf).toISOString().slice(0,16).replace('T',' ')+' UTC. '+Object.keys(afState.leagues||{}).length+' competitions in this edition.'+(expired?' Refresh required.':' Source freshness is shown in Scores.');
     return;
@@ -4964,6 +4993,7 @@ function setDataChip(text){
   /* PQC-20261207 D-05 - the same rule as publicDataChip: a failure verdict is never green. */
   el.classList.toggle('chip-bad', /Unavailable|not accepted|No edition published/.test(text));
   el.innerHTML = '● <b>'+text+'</b>';
+  chipShort(el);
   el.removeAttribute('title');
 }
 setInterval(()=>{if(publicDataChip())return;if(_chipBase && /^(Live|Published)/.test(_chipBase))setDataChip(_chipBase);},300000);
@@ -5515,9 +5545,9 @@ function fxStatusCell(o){
  name stays whole in the DOM and the title attribute. */
 function fxTlines(f, sc){
  const line = (nm, v) => (sc && v != null && v !== '')
-   ? '<span class="tline tlsc">' + crest(nm) + '<span class="tnm" title="' + escapeHtml(nm) + '">' + shortTeam(nm) + '</span>' // build 374 C4
+   ? '<span class="tline tlsc">' + crest(nm) + '<span class="tnm" title="' + escapeHtml(nm) + '">' + escapeHtml(shortTeam(nm)) + '</span>' // build 374 C4
      + '<span class="tsc ' + (sc.cls === 'live' ? 'live' : 'final') + '">' + escapeHtml(String(v)) + '</span></span>'
-   : '<span class="tline" title="' + escapeHtml(nm) + '">' + crest(nm) + shortTeam(nm) + '</span>'; // build 374 C4
+   : '<span class="tline" title="' + escapeHtml(nm) + '">' + crest(nm) + escapeHtml(shortTeam(nm)) + '</span>'; // build 374 C4
  return line(f.home, sc && sc.h) + line(f.away, sc && sc.a);
 }
 /* one team line: crest | name (two lines max, then clipped) | score. The full name stays in
@@ -8261,7 +8291,7 @@ function setHeroMeta(meta){
   const dt = exceptional || (meta.date ? `${heroDateLine(meta.time ? kickoffLocalDay(meta.date, meta.time) : meta.date)}${meta.time?` · ${localHM(meta.date, meta.time)}`:''}` : '');   // build 385 - B-01
   let sc='';
   if(meta.score) sc = meta.live ? ` · <b style="color:var(--green2)">● ${meta.score}</b>` : ` · <b style="color:var(--text)">${meta.score} ${meta.aet ? meta.aet : 'FT'}</b>`;
-  box.innerHTML = `${comp?`<div class="hm-comp">🏆 ${comp}</div>`:''}${(dt||sc)?`<div class="hm-dt">${dt}${sc}</div>`:''}`;
+  box.innerHTML = `${comp?`<div class="hm-comp">🏆 ${escapeHtml(comp)}</div>`:''}${(dt||sc)?`<div class="hm-dt">${dt}${sc}</div>`:''}`;
 }
 
 /* ================= SHARE CARDS (build 156) — a prediction as a PNG for WhatsApp / X =============
@@ -8760,7 +8790,7 @@ function renderSearch(q){
       html+=`<div class="sres" role="button" tabindex="0" data-m="${i}">${crest(h)}${h} <span class="sub">v</span> ${crest(a)}${a}<span class="sub" style="margin-left:auto">${ln}</span></div>`; } }
   if(comps.length){ html+='<div class="sres-grp">Competitions</div>';
     for(const L of comps){ const i=crefs.length; crefs.push(L);
-      html+=`<div class="sres" role="button" tabindex="0" data-c="${i}">${competitionBadge(L)} ${L.name}<span class="sub" style="margin-left:auto">${L.country||''} · ${L.upcoming.length}</span></div>`; } }
+      html+=`<div class="sres" role="button" tabindex="0" data-c="${i}">${competitionBadge(L)} ${escapeHtml(L.name)}<span class="sub" style="margin-left:auto">${escapeHtml(L.country||'')} · ${L.upcoming.length}</span></div>`; } }
   if(teams.length){ html+='<div class="sres-grp">Teams</div>';
     for(const t of teams){ const i=trefs.length; trefs.push(t); html+=`<div class="sres" role="button" tabindex="0" data-t="${i}">${crest(t)}${t}</div>`; } }
   box.innerHTML=html;
@@ -9007,14 +9037,14 @@ function engineBacksFixture(L, f){
    ⚠ NO FALLBACK TO THE OLD POOL. If nothing clears, the card says so — build 235's "never output an
    empty slip card" is about the SLIP tiers, which have their own honest best-effort path; a
    headline that quietly drops its bar to avoid being empty is the bluff Milestone 8 forbids. */
-function bankerOf(agree){   // build 383: agree = an AI_AGREE_LEVELS entry, or nothing
+function bankerOf(){   // build 387 - a leg the whole batch backs at its safe line
   const until = (tipState.days == null) ? null : slipDayStr(tipState.days);   // build 384
   let cands;
   try{ cands = slipCandidates({ markets: DAILY_MARKETS, until: until,
                                 todayOnly: tipState.days === 0 }); }
   catch(e){ return null; }
   let elig;
-  try{ elig = aiAgreeFilter(dailyEligible(cands, null) || [], agree || null); }catch(e){ return null; }
+  try{ elig = dailyEligible(batchFilter(cands, true).filter(c => !opposesMainPick(c.f, c.code)), null) || []; }catch(e){ return null; }
   let best = null;
   for(const c of elig){
     if(c.prob == null) continue;
@@ -10265,18 +10295,17 @@ async function dailyOddsLoad(day, fxids){
 let _dailyOddsInflight = null;
 /* 🔑 BUILD 383 (AGREEAPP-20261222-01) - THE SAFE CARD AND THE BANKER PREFER LEGS THE PREDICTORS AGREE ON.
    Ken, 2026-12-21: *"i want to launch by next weekend. i will work with last weekends rating."* Rated on 17-20 Dec:
-     g1  engine, Haiku and Gemini have it as their top pick           35 of 40 hit (88%)
-     g2  engine, Gemini blind and BrewKeg blind all give it 70%+      114 of 138 (83%)
+     g1  the first group has it as its top pick                       35 of 40 hit (88%)
+     g2  the second group all give it 70%+                            114 of 138 (83%)
      g3  engine 65%+ and every AI that answered 65%+ (two at least)    508 of 663 (77%)
      the engine alone at 65%+                                         625 of 833 (75%)
    The hidden check `matchmind_ai_agreement_v1` (Order B) answers these per match and code, for the publisher only.
-   AI_AGREE_LEVELS is tried in order and a level is used only if the one before builds nothing; the last level
-   (null) is the engine alone, exactly as build 382. If the check cannot be read, the publisher builds as build 382.
+   Build 387: the levels no longer choose a leg (the chosen batch does, see `_batch`); they are still read so the
+   hidden log keeps its record of each card.
    ⚠ NOTHING NEW IS STORED ON A LEG (the build 381 lesson). Which level a card used goes to the hidden log through
    `matchmind_ai_agreement_note_v1`, never into `daily_slips`. No other device reads either function. */
 let _aiAgree = { day: null, byKey: null, loaded: false, error: null };
 let _aiAgreeInflight = null;
-const AI_AGREE_LEVELS = [['g1', 'g2'], ['g1', 'g2', 'g3'], null];
 const AI_AGREE_RANK = { g1: 0, g2: 1, g3: 2, engine: 3 };
 function aiAgreeEnsure(day){
   if(!isPublisher() || !cloudEnabled() || !supa) return Promise.resolve(_aiAgree);
@@ -10312,10 +10341,65 @@ function aiAgreeLevelOf(fxid, code){
   const m = _aiAgree.byKey;
   return (m && fxid != null && code != null && m[String(fxid) + '|' + String(code)]) || 'engine';
 }
-function aiAgreeFilter(cands, allowed){
-  if(!allowed) return cands;
-  return (cands || []).filter(c => allowed.includes(aiAgreeLevelOf(c && c.f && c.f.fxid, c && c.code)));
+/* BUILD 387 - ONE BATCH OF PREDICTORS FEEDS EVERY SLIP. Ken, 2026-12-22: *"each predictor will give what they think
+   about each selection... either it says yes or it said no, or it said no pick"*, and *"we can select one of the
+   batch to be what feeds the slip generator."* `matchmind_slip_batch_v1` answers, for the batch chosen in the
+   database, only the selections that pass: [code, chance, 1 at the safe line]. Rule 'average' (Ken:
+   *"we take the average... and then the average is what will have to cross the gates"*): the mean clears the line and
+   neither is below 50%; its mean is then the leg's chance everywhere. Rule 'agree': every predictor says yes, and the
+   chance is the lowest any of them gave. A predictor never says yes to the side it gives the smaller chance. The Banker, Safe, Value,
+   Bold and the slip generator all take legs from here and nowhere else. If it cannot be read, no new slip is built. */
+let _batch = { owner: null, at: 0, ok: false, mine: false, batch: null, rule: null, fx: [], byKey: null, error: null };
+let _batchInflight = null;
+const BATCH_FRESH_MS = 15 * 60000, BATCH_RETRY_MS = 60000;
+function batchOwner(){ return (authUser && authUser.id) || null; }
+function batchStale(){
+  return _batch.owner !== batchOwner() || Date.now() - _batch.at > (_batch.ok ? BATCH_FRESH_MS : BATCH_RETRY_MS);
 }
+function batchUsable(){ return _batch.ok && _batch.owner === batchOwner(); }
+function batchEnsure(){
+  const owner = batchOwner();
+  if(!owner || !cloudEnabled() || !supa || !batchStale()) return Promise.resolve(_batch);
+  if(_batchInflight && _batchInflight.owner === owner) return _batchInflight.p;
+  const mine = { owner: owner, p: null };
+  mine.p = (async () => {
+    const next = { owner: owner, at: Date.now(), ok: false, mine: _batch.owner === owner && _batch.mine, batch: null, rule: null, fx: [], byKey: null, error: null };
+    try{
+      const r = await supa.rpc('matchmind_slip_batch_v1', {}), d = r && r.data;
+      if(!r || r.error || !d || d.version !== 'matchmind-slip-batch/1' || !Array.isArray(d.fixtures) || (d.rule !== 'average' && d.rule !== 'agree')){
+        next.error = (r && r.error && String(r.error.code || r.error.message || 'rpc error').slice(0, 80)) || 'unexpected answer';
+      } else {
+        next.byKey = Object.create(null);
+        for(const x of d.fixtures){
+          if(!x || x.f == null || !Array.isArray(x.y)) continue;
+          const y = x.y.filter(v => Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'number' && v[1] >= 0.5 && v[1] <= 1);
+          next.fx.push({ f: +x.f, d: typeof x.d === 'number' ? x.d : null, y: y });
+          for(const v of y) next.byKey[x.f + '|' + v[0]] = { p: v[1], safe: v[2] === 1, d: typeof x.d === 'number' ? x.d : null };
+        }
+        next.mine = d.mine === true; next.batch = next.mine ? d.batch : null; next.rule = d.rule; next.ok = true;
+      }
+    }catch(e){ next.error = String((e && e.message) || e).slice(0, 80); }
+    if(_batchInflight === mine) _batchInflight = null;
+    if(batchOwner() === owner) _batch = next;      // a sign-out or switch while it was loading keeps nothing
+    try{ renderSlipBatch(); }catch(e){}
+    return _batch;
+  })();
+  _batchInflight = mine;
+  return mine.p;
+}
+/* Only the legs the whole batch backs. safeOnly = every predictor reached the safe line (Banker and Safe). */
+function batchBacks(c, safeOnly){
+  if(!batchUsable()) return false;
+  const v = c && c.code && c.f && c.f.fxid != null ? _batch.byKey[c.f.fxid + '|' + c.code] : null;
+  return !!v && (v.safe || !safeOnly);
+}
+/* Under 'average' the mean is the leg's chance, so it is what the card floors and price checks judge. */
+function batchChance(c){
+  if(!batchUsable() || _batch.rule !== 'average') return c;
+  const v = _batch.byKey[c.f.fxid + '|' + c.code];
+  return v ? Object.assign({}, c, { prob: v.p, pDraw: v.d == null ? c.pDraw : v.d }) : c;
+}
+function batchFilter(cands, safeOnly){ return (cands || []).filter(c => batchBacks(c, safeOnly)).map(batchChance); }
 /* The robot's note: one row per card it issued, with each leg's level and the card's weakest. Best effort. */
 function aiAgreeNote(day, tierKey, legs){
   try{
@@ -11293,19 +11377,15 @@ async function bankerFrozenSeed(day){
   const inventory=_fixtureInventory;
   try{ await dailyOddsEnsure(); }catch(e){ return false; }
   if(!fixtureInventoryCurrent(inventory))return false;
-  /* BUILD 383 - the Banker is the best agreed leg with a real price, level by level; with no readable check
-     the only level is null, which is build 382 exactly (best leg, and no price means no Banker). */
+  /* BUILD 387 - the Banker is the best leg the chosen batch backs, with a real price. No readable batch, no Banker. */
   try{ await aiAgreeEnsure(day); }catch(e){}
+  try{ await batchEnsure(); }catch(e){}
   if(!fixtureInventoryCurrent(inventory))return false;
   let b = null, px = null;
-  for(const lv of (aiAgreeUsable(day) ? AI_AGREE_LEVELS : [null])){
-    let c = null; try{ c = bankerOf(lv); }catch(e){ return false; }
-    if(!c || c.prob == null || !c.pick || !c.f) continue;
-    const cp = dailyRealPrice(c.f.fxid, c.pick);
-    if(cp == null || !(cp > 1)) continue;
-    b = c; px = cp; break;
-  }
-  if(!b) return false;                             // no priced leg at any level -> no Banker card today
+  try{ b = bankerOf(); }catch(e){ return false; }
+  if(!b || b.prob == null || !b.pick || !b.f) return false;
+  px = dailyRealPrice(b.f.fxid, b.pick);
+  if(px == null || !(px > 1)) return false;        // no priced leg -> no Banker card today
   const q = await fixtureTable('daily_slips').insert(
     { day: day, tier: 'banker', odds: +(+px).toFixed(4), build: APP_BUILD, step: 'banker',
       legs: [{ fxid: b.f.fxid, d: b.f.date, t: b.f.time || '', h: b.f.home, a: b.f.away,
@@ -12119,8 +12199,8 @@ function renderDailySlips(){
   }
   /* BUILD 383 - the publisher reads the AI agreement before building, by the same waiting pattern as the prices
      above; `loaded` is set even on failure, so a refused read builds exactly as build 382. */
-  if(isPublisher() && (!_aiAgree.loaded || _aiAgree.day !== slipToday())){   // build 384
-    aiAgreeEnsure(slipToday()).then(() => renderDailySlips());
+  if(isPublisher() && (!_aiAgree.loaded || _aiAgree.day !== slipToday() || (batchStale() && batchOwner() && cloudEnabled() && supa))){   // build 384; batch build 387
+    Promise.all([aiAgreeEnsure(slipToday()), batchEnsure()]).then(() => renderDailySlips());
     box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today’s slips</div>' + navBar
       + '<div class="subnote"><span class="spinner"></span>Reading the agreement check…</div>';
     wire();
@@ -12275,7 +12355,7 @@ function renderDailySlips(){
                 grader and the tracker; that is its own order, and this line is
                 the half that can be said truthfully without one. */
              + (_sharedSlips.error ? 'Could not read today’s issued cards. Try again shortly.'
-                                   : 'No card today: priced legs at ' + Math.round(100 * (dailyVBRule(tier) ? dailyVBRule(tier).floor : DAILY_CARD_FLOOR_LO)) + '%+ do not reach this band.')   // build 368 - one line
+                                   : 'No card today: priced legs that pass the predictors’ check at ' + Math.round(100 * (dailyVBRule(tier) ? dailyVBRule(tier).floor : DAILY_CARD_FLOOR_LO)) + '%+ do not reach this band.')   // build 368 - one line
              + '</div></div>';
       continue;
     }
@@ -12283,11 +12363,9 @@ function renderDailySlips(){
        An approved distinct second selection may reach another card; never a third. */
     const _free = cands.filter(c => cardLegAllowed(_placed, c.f && c.f.fxid, c.code));
     /* BUILD 380 - Value and Bold take their own pool (DAILY_VB_RULES); Safe keeps its floor ladder. */
-    /* BUILD 383 - Safe tries the agreed legs first (AI_AGREE_LEVELS); every other tier, and Safe when the check
-       could not be read, has the single level null, which is build 382 exactly. */
-    const _levels = (tier.key === 'safe' && aiAgreeUsable(_today)) ? AI_AGREE_LEVELS : [null];
+    /* BUILD 387 - every tier takes only legs the whole batch backs; Safe needs all of them at the safe line. */
     let pools = null;
-    const _allFree = _free.filter(c => !opposesMainPick(c.f, c.code));   // build 386 - never against the main pick
+    const _backed = c => batchBacks(c, tier.key === 'safe') && !opposesMainPick(c.f, c.code);   // build 386 - never against the main pick
     /* THE LADDER. Primary floors, then the calibrated fallback, then best-effort. Which step
        answered is carried through to the card, because a slip built from the wider range is a
        different claim from one built at the primary floors and must not read identically. */
@@ -12321,10 +12399,8 @@ function renderDailySlips(){
        The PRICE ladder takes its place: market prices first, engine prices only if no market-priced
        card exists at any floor. */
     let aim = null, step = null, priceStep = null;
-    for(const _lv of _levels){
-    const _free = aiAgreeFilter(_allFree, _lv);   // this level's legs; null keeps every leg (build 382)
-    pools = dailyVBRule(tier) ? [dailyEligibleVB(_free, tier)]
-          : DAILY_FLOOR_STEPS.map(st => dailyEligible(_free, floorsForTier(st.floors, tier)));
+    pools = dailyVBRule(tier) ? [dailyEligibleVB(_free.filter(_backed).map(batchChance), tier)]
+          : DAILY_FLOOR_STEPS.map(st => dailyEligible(_free.filter(_backed).map(batchChance), floorsForTier(st.floors, tier)));
     for(const pm of DAILY_PRICE_STEPS){
       for(let i = 0; i < pools.length && !aim; i++){
         /* `_real != null` on every member is now guaranteed by `dailyEligible` (build 351); the
@@ -12336,8 +12412,6 @@ function renderDailySlips(){
       }
       if(aim) break;
     }
-    if(aim) break;
-    }   // build 383 - end of the agreement levels
     /* 🚨 BUILD 292 — THE BEST-EFFORT SLIP IS GONE. Ken: "never dish odds lower that the expected
        marks." A card headed Bold that pays 5.85 fails the request even with a note attached, and a
        note is not a substitute for not doing it. What survives is best-effort as a MEASUREMENT:
@@ -12557,6 +12631,8 @@ function renderBanker(){
     box.innerHTML = `<div class="card"><h2>\u26A1 ${escapeHtml(label)}</h2><div class="subnote">${BOARD_UNREAD_TEXT}</div></div>`;
     return;
   }
+  if(tipState.days === 0 && batchOwner() && batchStale() && cloudEnabled() && supa)
+    batchEnsure().then(() => { if(tipState.days === 0) renderBanker(); }).catch(() => {});   // build 387
   const inWindow = collectUpcoming(tipState.days).length;
   const b = (tipState.days === 0) ? bankerOf() : boardBankerOf(tipState.days);   // build 345 - the forward card is the board's
   /* build 241 — the slips are the Smart Bet tab's content now and render from the tab dispatch. */
@@ -13411,7 +13487,7 @@ async function analyze(){
        bars below use. Earlier would read a pick that is about to change; later would be a second copy. */
     setHeroDnb(hp.code, shown);
     $('outcomeRows').innerHTML =
-      (shown ? probRow(home, shown.pW) + probRow('Draw', shown.pD) + probRow(away, shown.pL) : '') +
+      (shown ? probRow(escapeHtml(home), shown.pW) + probRow('Draw', shown.pD) + probRow(escapeHtml(away), shown.pL) : '') +
       `<div class="subnote">${escapeHtml(probabilityView.label)}</div>` +
       (pred.unknownTeams
         ? `<div class="subnote">${noHistoryNote(afState.leagues[afState.activeLeagueId] || null, pred)}</div>`   // build 343
@@ -13539,7 +13615,7 @@ async function analyze(){
                 .sort((a,b)=>b.prob-a.prob);
     $('acc-scorers').classList.remove('hidden');
     $('scorerRows').innerHTML = sc.length
-      ? sc.map(s=>probRow(`${s.name} <span class="muted" style="font-size:.72rem">(${s.team})</span>`, s.prob)).join('')
+      ? sc.map(s=>probRow(`${escapeHtml(s.name)} <span class="muted" style="font-size:.72rem">(${escapeHtml(s.team)})</span>`, s.prob)).join('')
         + (scorersAreSample ? '<div class="subnote">⚠ These come from the app\'s built-in <b style="color:var(--text)">demo</b> scorer list — the players are real, the goal tallies are invented. Fine for trying the tool out; not a tip. Load real numbers in More → Data.</div>' : '')
       : sampleOnRealFixture
         ? '<div class="subnote">No scorer data for these teams. The app ships with a demo list whose goal tallies are invented, so it is deliberately not used on real fixtures — a made-up number sitting beside the engine\'s measured ones is worse than no number. Add real figures in More → Data and this fills in.</div>'
@@ -13551,7 +13627,7 @@ async function analyze(){
     $('heroPick').textContent = (fav?home:away)+' WIN';
     $('heroConf').textContent = pct(Math.max(pred.pHome,pred.pAway)) + ' confidence';
     $('resultSide').textContent = fav?home:away;
-    $('outcomeRows').innerHTML = probRow(home, pred.pHome) + probRow(away, pred.pAway);
+    $('outcomeRows').innerHTML = probRow(escapeHtml(home), pred.pHome) + probRow(escapeHtml(away), pred.pAway);
     $('xgInfo').textContent = `Projected score — ${home} ${pred.expH.toFixed(0)} : ${pred.expA.toFixed(0)} ${away} (total ${pred.total.toFixed(0)})`;
     $('acc-smart').classList.add('hidden');   // football-only: no neutral baseline for other sports
     $('acc-goals').classList.add('hidden');
@@ -13566,8 +13642,8 @@ async function analyze(){
        in place a promoted side can legitimately have no prior matches at all, and that is the most
        important thing on the panel — it is the difference between a side that played badly and one
        the engine had never seen. Cambuur was exactly this case. */
-    `<div class="frow"><b>${home}</b>${formRow(formH)}</div>` +
-    `<div class="frow"><b>${away}</b>${formRow(formA)}</div>`;
+    `<div class="frow"><b>${escapeHtml(home)}</b>${formRow(formH)}</div>` +
+    `<div class="frow"><b>${escapeHtml(away)}</b>${formRow(formA)}</div>`;
   $('h2hBox').innerHTML = h2h.length
     ? h2h.slice(-5).map(m=>{const esc=escapeHtml;return '<div class="published-meeting"><span class="muted">'+esc(m.date)+'</span><div><span>'+esc(m.home)+'</span><b>'+esc((m.hg??m.hp))+'–'+esc((m.ag??m.ap))+'</b><span>'+esc(m.away)+'</span></div></div>';}).join('')   // build 374 C11
     : 'No previous meetings in the dataset.';
@@ -13583,8 +13659,8 @@ async function analyze(){
     try{
       const [injH, injA] = await Promise.all([afInjuries(home,credential), afInjuries(away,credential)]);
       injuries = {[home]: injH||[], [away]: injA||[]};
-      const fmt = (team,list)=> `<b style="color:var(--text)">${team}:</b> ` + (list.length
-        ? list.map(i=>`${i.name} (${i.reason||i.type||'unavailable'})`).join(', ')
+      const fmt = (team,list)=> `<b style="color:var(--text)">${escapeHtml(team)}:</b> ` + (list.length
+        ? list.map(i=>`${escapeHtml(i.name)} (${escapeHtml(i.reason||i.type||'unavailable')})`).join(', ')
         : 'no recent injury news');
       $('injuryBox').innerHTML = fmt(home, injH||[]) + '<br>' + fmt(away, injA||[]);
     }catch(e){
@@ -13682,7 +13758,7 @@ function renderHTFT(L, f){
 short honest line; the full measurements stay in the build notes and review evidence. */
 `<div class="subnote" style="color:var(--gold)">⚠ <b>Rough guide only. Least reliable market.</b> Excluded from Smart Bet and slips.</div>` +
     `<div class="sec-label">Half-time result on its own</div>` +
-    probRow(f.home+' (1)', H.htRow[0]) + probRow('Draw (X)', H.htRow[1]) + probRow(f.away+' (2)', H.htRow[2]) +
+    probRow(escapeHtml(f.home)+' (1)', H.htRow[0]) + probRow('Draw (X)', H.htRow[1]) + probRow(escapeHtml(f.away)+' (2)', H.htRow[2]) +
     `<div class="subnote" style="color:var(--gold)">⚠ <b>A first half is often level.</b> Context only, not a tip.</div>` +
     `<div class="sec-label">Goals in the first half</div>` +
     probRow('Over 0.5', H.htOver[0.5]) + probRow('Over 1.5', H.htOver[1.5]) +
@@ -13789,7 +13865,7 @@ async function runMotivationStudy(){
   const all = [], perLeague = [];
   let done = 0;
   for(const L of Ls){
-    out.innerHTML = `<div class="subnote">Studying ${L.name}… (${++done} of ${Ls.length}, ${all.length} matches so far)</div>`;
+    out.innerHTML = `<div class="subnote">Studying ${escapeHtml(L.name)}… (${++done} of ${Ls.length}, ${all.length} matches so far)</div>`;
     await new Promise(r=>setTimeout(r,0));      // let the screen repaint
     const ms = L.matches;
     const eng = Object.create(footballEngine); eng.matches = ms;
@@ -20224,7 +20300,7 @@ function renderBacktestLeagues(){
   const Ls = backtestableLeagues();
   const prev = sel.value;
   sel.innerHTML = Ls.length
-    ? Ls.map(L=>`<option value="${L.id}">${L.name}${L.country?' · '+L.country:''} — ${L.matches.length} matches</option>`).join('')
+    ? Ls.map(L=>`<option value="${L.id}">${escapeHtml(L.name)}${L.country?' · '+escapeHtml(L.country):''} — ${L.matches.length} matches</option>`).join('')
     : `<option value="">No competition has enough history yet</option>`;
   if(prev && Ls.some(L=>String(L.id)===prev)) sel.value = prev;
 }
@@ -20235,7 +20311,7 @@ function runBacktest(){
   const L = sel && sel.value ? afState.leagues[sel.value] : null;
   // the chosen competition drives the engine for this run; sample/CSV data is the fallback
   const ms = L && L.matches && L.matches.length ? L.matches : footballEngine.matches;
-  const label = L ? `${L.name}${L.country?' · '+L.country:''}` : 'loaded data';
+  const label = L ? `${escapeHtml(L.name)}${L.country?' · '+escapeHtml(L.country):''}` : 'loaded data';
   if(!ms || ms.length < 60){
     out.innerHTML = `<div class="subnote">Need at least 60 completed matches to test. Open the <b>Analysis</b> tab first so the competitions load, then come back — European leagues fill up once their season starts in August.</div>`;
     return;
@@ -20886,7 +20962,7 @@ async function apiAnalyze(f, L){
     const P = resp[0]; if(!P) throw new Error('no prediction returned');
     const pc = (P.predictions && P.predictions.percent) || {};
     const {pW,pD,pL}=providerPercentVector(pc);
-    $('outcomeRows').innerHTML = probRow(f.home,pW)+probRow('Draw',pD)+probRow(f.away,pL);
+    $('outcomeRows').innerHTML = probRow(escapeHtml(f.home),pW)+probRow('Draw',pD)+probRow(escapeHtml(f.away),pL);
     const arr=[[pW,f.home+' WIN','1'],[pD,'DRAW','X'],[pL,f.away+' WIN','2']].sort((a,b)=>b[0]-a[0]);
     $('heroPick').textContent = arr[0][1];
     $('heroConf').textContent = pct(arr[0][0])+' confidence';
@@ -21354,7 +21430,7 @@ function toggleFavLeague(id){
 }
 function setFavRow(h,a){
   curFavHome=h; curFavAway=a;
-  const btn = n=>`<button class="sfchip${afState.favT.includes(n)?' active':''}" data-t="${n}">${afState.favT.includes(n)?'★':'☆'} ${n}</button>`;
+  const btn = n=>`<button class="sfchip${afState.favT.includes(n)?' active':''}" data-t="${escapeHtml(n)}">${afState.favT.includes(n)?'★':'☆'} ${escapeHtml(n)}</button>`;
   $('favRow').innerHTML = btn(h)+btn(a);
   $('favRow').querySelectorAll('.sfchip').forEach(b=>b.addEventListener('click',()=>{
     const n=b.dataset.t, i=afState.favT.indexOf(n);
@@ -21409,7 +21485,7 @@ function favRow(L,f,i,smap){
   const {timeCell,chip,sc}=fxCells(L,f,smap);   // MM-E4C H1 - sc: score for the team rows
   const chipSmall = chip ? chip.replace('predchip','predchip sm') : '';
   const on=isFavMatch(f.fxid);
-  return `<div class="fxrow favrow" role="button" tabindex="0" data-i="${i}">${timeCell}<span class="fxteams">${fxTlines(f, sc)}<span class="lname">${(L&&L.name)||f.lname||''}</span></span><span class="favright">${chipSmall}<span class="mstar${on?'':' off'}" data-star="${i}" role="button" tabindex="0" aria-pressed="${on?'true':'false'}" aria-label="${escapeHtml('Star ' + f.home + ' v ' + f.away)}">${on?'★':'☆'}</span></span></div>`;
+  return `<div class="fxrow favrow" role="button" tabindex="0" data-i="${i}">${timeCell}<span class="fxteams">${fxTlines(f, sc)}<span class="lname">${escapeHtml((L&&L.name)||f.lname||'')}</span></span><span class="favright">${chipSmall}<span class="mstar${on?'':' off'}" data-star="${i}" role="button" tabindex="0" aria-pressed="${on?'true':'false'}" aria-label="${escapeHtml('Star ' + f.home + ' v ' + f.away)}">${on?'★':'☆'}</span></span></div>`;
 }
 function wireFavRows(feed,refs,rerender,isMatches){
   bindStatusChips(feed);
@@ -21455,8 +21531,8 @@ function renderFavLeagues(){
   const man=$('favManage');
   const lgs=afState.favL.map(id=>afState.leagues[id]).filter(Boolean);
   man.innerHTML = (lgs.length || afState.favT.length)
-    ? (lgs.length?`<div class="sec-label" style="margin:2px 4px 6px">Competitions</div><div class="sfilters" style="flex-wrap:wrap">${lgs.map(l=>`<button class="sfchip active" data-lid="${l.id}">✕ ${l.name}</button>`).join('')}</div>`:'')
-      + (afState.favT.length?`<div class="sec-label" style="margin:10px 4px 6px">Teams</div><div class="sfilters" style="flex-wrap:wrap">${afState.favT.map(t=>`<button class="sfchip active" data-t="${t}">✕ ${t}</button>`).join('')}</div>`:'')
+    ? (lgs.length?`<div class="sec-label" style="margin:2px 4px 6px">Competitions</div><div class="sfilters" style="flex-wrap:wrap">${lgs.map(l=>`<button class="sfchip active" data-lid="${l.id}">✕ ${escapeHtml(l.name)}</button>`).join('')}</div>`:'')
+      + (afState.favT.length?`<div class="sec-label" style="margin:10px 4px 6px">Teams</div><div class="sfilters" style="flex-wrap:wrap">${afState.favT.map(t=>`<button class="sfchip active" data-t="${escapeHtml(t)}">✕ ${escapeHtml(t)}</button>`).join('')}</div>`:'')
     : '<div class="subnote">No favourite competitions or teams yet. Star a competition with ☆ on the Analysis tab, or star a team from any match analysis.</div>';
   man.querySelectorAll('[data-lid]').forEach(b=>b.addEventListener('click',()=>{ toggleFavLeague(+b.dataset.lid); renderFavLeagues(); }));
   man.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{ const i=afState.favT.indexOf(b.dataset.t); if(i>=0){ afState.favT.splice(i,1); favMark('T', b.dataset.t, false); } saveState(); renderFavLeagues(); }));
@@ -21556,17 +21632,17 @@ async function matchDetail(s){
     const ev = await afAuto(`/fixtures/events?fixture=${s.fxid}`, undefined, credential);
     $('tlBox').innerHTML = ev.length ? ev.map(e=>{
       const ic = e.type==='Goal' ? '⚽' : e.type==='Card' ? ((e.detail||'').includes('Red')?'🟥':'🟨') : (String(e.type).toLowerCase()==='subst' ? '🔁' : '▪️');
-      const extra = e.assist && e.assist.name ? ` <span class="muted">— ${String(e.type).toLowerCase()==='subst'?'for':'assist'} ${e.assist.name}</span>` : '';
-      return `<div class="frow"><span class="muted" style="width:44px">${e.time.elapsed}${e.time.extra?'+'+e.time.extra:''}'</span><span style="flex:1">${ic} ${e.player&&e.player.name||''} <span class="muted">(${e.team&&e.team.name||''})</span>${extra}</span></div>`;
+      const extra = e.assist && e.assist.name ? ` <span class="muted">— ${String(e.type).toLowerCase()==='subst'?'for':'assist'} ${escapeHtml(e.assist.name)}</span>` : '';
+      return `<div class="frow"><span class="muted" style="width:44px">${e.time.elapsed}${e.time.extra?'+'+e.time.extra:''}'</span><span style="flex:1">${ic} ${escapeHtml(e.player&&e.player.name||'')} <span class="muted">(${escapeHtml(e.team&&e.team.name||'')})</span>${extra}</span></div>`;
     }).join('') : '<div class="subnote">No events yet.</div>';
-  }catch(e){ if(!credentialStillCurrent(credential))return; $('tlBox').innerHTML = '<div class="subnote">Timeline unavailable: '+e.message+'</div>'; }
+  }catch(e){ if(!credentialStillCurrent(credential))return; $('tlBox').innerHTML = '<div class="subnote">Timeline unavailable: '+escapeHtml(e.message)+'</div>'; }
   try{
     const st = await afAuto(`/fixtures/statistics?fixture=${s.fxid}`, undefined, credential);
     if(st.length>=2){
       const H=st[0].statistics, A=st[1].statistics;
       const get=(arr,t)=>{ const x=(arr||[]).find(v=>v.type===t); return x&&x.value!=null?x.value:'–'; };
       const rows=[['Ball Possession','Possession'],['Total Shots','Total shots'],['Shots on Goal','Shots on target'],['Corner Kicks','Corners'],['Fouls','Fouls'],['Yellow Cards','Yellow cards'],['expected_goals','Expected goals (xG)']];
-      $('msBox').innerHTML = rows.map(([t,lbl])=>`<div class="frow"><b style="width:58px">${get(H,t)}</b><span class="muted" style="flex:1;text-align:center">${lbl}</span><b style="width:58px;text-align:right">${get(A,t)}</b></div>`).join('');
+      $('msBox').innerHTML = rows.map(([t,lbl])=>`<div class="frow"><b style="width:58px">${escapeHtml(get(H,t))}</b><span class="muted" style="flex:1;text-align:center">${lbl}</span><b style="width:58px;text-align:right">${escapeHtml(get(A,t))}</b></div>`).join('');
     } else $('msBox').innerHTML = '<div class="subnote">Stats not available for this match.</div>';
   }catch(e){ if(!credentialStillCurrent(credential))return; $('msBox').innerHTML = '<div class="subnote">Stats unavailable.</div>'; }
 }
@@ -21588,7 +21664,7 @@ async function matchDetail(s){
    ACHIEVED, and Milestone 8's is that the app states what it knows instead of hiding it. */
 const SLIP_MAX_LEGS = 20;
 const SLIP_CHIPS = (() => { const a = []; for(let i = 2; i <= 12; i++) a.push(i); return a; })();
-const slipState = { n:3, riskPct:30, today:false, leagues:null, openCountry:null, slipPanelOpen:false, markets:new Set(['1X2','DNB','DC']), targetOdds:null };
+const slipState = { n:3, riskPct:30, today:false, leagues:null, openCountry:null, slipPanelOpen:false, markets:new Set(['1X2','DNB','DC','OU15','OU25','OU35','BTTS']), targetOdds:null };   // build 387 - every bet type the batch answers
 
 /* ══ BUILD 218 — BUILD A SLIP TO A TARGET, IN LOG SPACE ═══════════════════════════════════════
    Combined odds MULTIPLY, so "get me to 50" is a sum once you take logs: every leg contributes
@@ -21677,8 +21753,8 @@ function renderSlipUI(){
     lh+=`<div class="cgpanel"><div class="sfilters" style="margin:2px 0 6px"><button class="sfchip${!sel?' active':''}" data-allc="1">All leagues</button></div>`;
     groups.forEach((grp,gi)=>{
       const ids=grp.Ls.map(l=>l.id), cnt = sel ? ids.filter(id=>sel.has(id)).length : 0, open = slipState.openCountry===grp.country;
-      lh+=`<div class="cgroup"><button class="cghead sub${cnt?' has':''}" data-cg="${gi}"><span>${grp.country==='World' ? (grp.Ls.every(l=>/champions league/i.test(String(l.name||''))) ? 'Europe' : 'International') : countryLabel(grp.country)}${cnt?` · ${cnt}`:''}</span><span>${open?'▾':'▸'}</span></button>`;
-      if(open) lh+=`<div class="cgleagues">`+grp.Ls.map(l=>`<button class="sfchip${sel&&sel.has(l.id)?' active':''}" data-lid="${l.id}">${l.name}</button>`).join('')+`</div>`;
+      lh+=`<div class="cgroup"><button class="cghead sub${cnt?' has':''}" data-cg="${gi}"><span>${grp.country==='World' ? (grp.Ls.every(l=>/champions league/i.test(String(l.name||''))) ? 'Europe' : 'International') : escapeHtml(countryLabel(grp.country))}${cnt?` · ${cnt}`:''}</span><span>${open?'▾':'▸'}</span></button>`;
+      if(open) lh+=`<div class="cgleagues">`+grp.Ls.map(l=>`<button class="sfchip${sel&&sel.has(l.id)?' active':''}" data-lid="${l.id}">${escapeHtml(l.name)}</button>`).join('')+`</div>`;
       lh+=`</div>`;
     });
     lh+=`</div>`;
@@ -21693,14 +21769,40 @@ function renderSlipUI(){
     if(!slipState.leagues.size) slipState.leagues=null; renderSlipUI();
   }));
   // bet types
-  $('slipMarkets').innerHTML = SLIP_MARKETS.filter(([v]) => SLIP_BOARD_MARKETS.indexOf(v) >= 0)   // build 346 - only what the robot issues
+  $('slipMarkets').innerHTML = SLIP_MARKETS.filter(([v]) => SLIP_BATCH_MARKETS.indexOf(v) >= 0)   // build 387
       .map(([v,l])=>`<button class="sfchip${slipState.markets.has(v)?' active':''}" data-m="${v}">${l}</button>`).join('')
-    + `<div class="subnote" style="width:100%;margin:4px 0 0">${SLIP_BOARD_NOTE}</div>`;
+    + `<div class="subnote" style="width:100%;margin:4px 0 0">${SLIP_BATCH_NOTE}</div>`;
   $('slipMarkets').querySelectorAll('.sfchip').forEach(b=>b.addEventListener('click',()=>{
     const m=b.dataset.m;
     if(slipState.markets.has(m) && slipState.markets.size>1) slipState.markets.delete(m); else slipState.markets.add(m);
     renderSlipUI();
   }));
+  renderSlipBatch();
+}
+/* BUILD 387 - the owner chooses which batch feeds every slip and card. The database says whether the signed-in account
+   is the owner (`mine`); nobody else sees the control or the choice, and it refuses the change from anyone else. */
+const SLIP_BATCHES = [[1, 'Brain 1'], [2, 'Brain 2'], [3, 'Brain 3'], [4, 'Brain 4']];
+let _batchSaving = false;
+function renderSlipBatch(){
+  const field = $('slipBatchField'); if(!field) return;
+  if(batchStale() && batchOwner() && cloudEnabled() && supa) batchEnsure().catch(() => {});   // it draws this again when it has read
+  const show = _batch.mine && _batch.owner === batchOwner(); field.classList.toggle('hidden', !show); if(!show){ $('slipBatch').innerHTML = ''; return; }
+  const now = batchUsable() ? _batch.batch : null;
+  $('slipBatch').innerHTML = SLIP_BATCHES.map(([n, l]) => `<button class="sfchip${now === n ? ' active' : ''}" data-b="${n}"${_batchSaving ? ' disabled' : ''}>${l}</button>`).join('');
+  if(!_batchSaving) $('slipBatchNote').textContent = now ? `Feeds this generator and every new card, for all users. ${_batch.fx.length} upcoming matches answered.` : 'The current choice could not be read.';
+  $('slipBatch').querySelectorAll('.sfchip').forEach(b => b.addEventListener('click', () => slipBatchChoose(+b.dataset.b)));
+}
+async function slipBatchChoose(n){
+  if(_batchSaving || !_batch.mine || _batch.owner !== batchOwner() || !supa || (batchUsable() && _batch.batch === n)) return;
+  _batchSaving = true; renderSlipBatch(); $('slipBatchNote').textContent = 'Saving…';
+  let ok = false;
+  try{ const r = await supa.rpc('matchmind_slip_batch_set_v1', { p_batch: n }); ok = !!r && !r.error && r.data === n; }catch(e){}
+  if(ok){
+    if(_batchInflight) try{ await _batchInflight.p; }catch(e){}   // an older read must not land after the change
+    _batch.at = 0; await batchEnsure(); $('slipOut').innerHTML = '';
+  }
+  _batchSaving = false; renderSlipBatch();
+  if(!ok) $('slipBatchNote').textContent = 'The choice was not saved. Try again.';
 }
 /* ══ BUILD 346 (WO-43) — "BUILD A SLIP" OFFERS ONLY THE ROBOT'S OWN PICKS ════════════════════════════════
    Ken, 2026-09-29: *"make Build a slip use the robot's list only."* After WO-38 it was the last forward surface pricing on the
@@ -21710,7 +21812,6 @@ function renderSlipUI(){
    ⚠ `slipCandidates` IS NOT TOUCHED: `bankerOf` and `renderDailySlips` use it, and the robot publishes through them.
    Returns null when the board is not read, so the caller can say so instead of falling back to the phone. */
 const SLIP_BOARD_MARKETS = ['1X2', 'DC', 'DNB', 'OU25', 'OU35', 'BTTS'];   // build 368: Over and BTTS Yes from the issued Tips   // the markets the board carries: Winner, Double Chance, DNB, Goals U3.5
-const SLIP_BOARD_NOTE = "Robot picks only.";   // build 368 - one short line
 const SLIP_BOARD_EMPTY = 'No eligible slip legs for these settings. Listed predictions must also be passed board picks, still upcoming, in the selected dates, leagues and markets, within the per-match risk limit.';
 const SLIP_BOARD_UNREAD = "The robot's board could not be read, so no slip can be built. It returns when the board loads.";
 let _slipBoardSkipped = 0;   // board rows whose fixture is not loaded on this device, last build of a slip
@@ -21754,6 +21855,74 @@ function slipCandidatesFromBoard(opt){
     }
   }
   return out;
+}
+/* BUILD 387 - THE SLIP GENERATOR'S LEGS: every selection the whole batch said yes to, not one pick per match. So when a
+   slip needs bigger odds it can move from "Man U or draw" to "both teams to score" on the same match, and never to a
+   side the predictors do not back. A match whose main pick the robot held back can still give goals legs, never a result
+   leg. Under 2.5 and BTTS No stay out (build 368). The chance shown is the batch's own (see `_batch`).
+   Null when the board or the batch is not read. */
+const SLIP_BATCH_MARKETS = SLIP_BOARD_MARKETS.concat(['OU15']);
+const SLIP_BATCH_RESULT = new Set(['1', '2', '1X', 'X2', '1D', '2D']);
+const SLIP_BATCH_GOALS = new Set(['O15', 'O25', 'O35', 'U35', 'BTS']);
+const SLIP_BATCH_NOTE = 'Only picks that pass the predictors’ check.';
+const SLIP_BATCH_EMPTY = 'No pick that passes the predictors’ check fits these settings. They answer matches up to two days ahead, so try more bet types, more leagues or a higher risk limit.';
+const SLIP_BATCH_UNREAD = 'The predictors’ picks could not be read, so no slip can be built. Try again in a minute.';
+function slipCandidatesFromBatch(opt){
+  if(!boardReady() || !batchUsable()) return null;
+  const today = slipToday(), smap = scoreMap(), at = new Map(), out = [];
+  for(const id of Object.keys(afState.leagues)){
+    const L = afState.leagues[id];
+    for(const f of ((L && L.upcoming) || [])) if(f && f.fxid != null) at.set(+f.fxid, { L: L, f: f });
+  }
+  for(const x of _batch.fx){
+    const hit = at.get(x.f); if(!hit) continue;
+    const L = hit.L, f = hit.f;
+    if(opt.leagues && !opt.leagues.has(+L.id)) continue;
+    if(f.date < today || kickoffPassed(f) || issueBlocked(f, smap)) continue;
+    if(opt.todayOnly && f.date !== today) continue;
+    const r = boardRowFor(f.fxid), main = r && !r.g && r.p ? String(r.p) : null;
+    for(const [code, p] of x.y){
+      const goals = SLIP_BATCH_GOALS.has(code);
+      if(!goals && !(main && SLIP_BATCH_RESULT.has(code))) continue;
+      if(opposesMainPick(f, code) || (main && (MAIN_PICK_AGAINST[main] || []).indexOf(code) >= 0)) continue;
+      const mk = pickMarket(code);
+      const sel = { m: mk, sel: mk === 'BTTS' ? 'BTTS Yes' : goals ? boardGoalsSel(code) : pickLabel(code, f.home, f.away) };
+      let ok = false; for(const k of opt.markets) if(slipMarketMatch(k, sel)){ ok = true; break; }
+      if(ok) out.push({ key: f.fxid, L: L, f: f, market: mk, sel: sel.sel, code: code, prob: p, pDraw: x.d });
+    }
+  }
+  return out;
+}
+/* BUILD 387 - TO A TARGET: start every match on its SAFEST agreed selection. Only while the target is out of reach, move
+   one match at a time to a better-paying selection that is also agreed, cheapest first: the least chance given up for
+   the odds gained. Still one selection per match, and only priced ones (build 351). */
+function slipAgreedTarget(cands, riskPct, target, maxLegs){
+  const minProb = 1 - ((riskPct || 30) / 100), by = new Map();
+  for(const c of cands){
+    if(!(c.prob >= minProb) || c.prob <= 0.02 || c.prob >= 0.995) continue;
+    const px = dailyRealPrice(c.f && c.f.fxid, c.code);
+    if(px == null || !(px > 1)) continue;
+    if(!by.has(c.key)) by.set(c.key, []);
+    by.get(c.key).push(Object.assign({}, c, { _real: px }));
+  }
+  const now = new Map();
+  for(const [k, list] of by) now.set(k, list.reduce((a, b) => (b.prob > a.prob || (b.prob === a.prob && b._real > a._real)) ? b : a));
+  let aim = slipToTarget([...now.values()], target, maxLegs);
+  while(aim.reached < target - 1e-9){
+    let best = null;
+    for(const [k, list] of by){
+      const c = now.get(k);
+      for(const o of list){
+        if(!(o._real > c._real)) continue;
+        const cost = Math.log(c.prob / o.prob) / Math.log(o._real / c._real);
+        if(!best || cost < best.cost) best = { k: k, o: o, cost: cost };
+      }
+    }
+    if(!best) break;                                   // nothing better paying is agreed: the target is out of reach
+    now.set(best.k, best.o);
+    aim = slipToTarget([...now.values()], target, maxLegs);
+  }
+  return aim;
 }
 /* ══ BUILD 235 — THE SELECTION IS EXTRACTED SO TWO CALLERS CANNOT DRIFT ══════════════════════════
    The daily slips need exactly what genSlip needs: every priceable selection on the fixtures in
@@ -21876,16 +22045,18 @@ function slipOutcomeSummary(legs){
  if(values.some(x=>!Number.isFinite(x)||x<0||x>1)||Math.abs(values.reduce((a,x)=>a+x,0)-1)>1e-11)return {...result,reason:'probability_unavailable'};
  return {...result,available:true,fullWin:full,reducedReturn:reduced,refund,loss,survival,minSurvivingOdds:allPriced?minOdds:null,expectedReturnOdds:allPriced&&Number.isFinite(ev*10)?ev:null};
 }
-function genSlip(){
-  const cands = slipCandidatesFromBoard({ todayOnly: slipState.today, leagues: slipState.leagues, markets: slipState.markets });   // build 346 - the robot's picks only
+function genSlip(given){   // build 387 - the button hands in the batch's legs (null = could not be read)
+  if(given === null){ $('slipOut').innerHTML = `<div class="subnote" style="padding-top:12px">${SLIP_BATCH_UNREAD}</div>`; return; }
+  const cands = given || slipCandidatesFromBoard({ todayOnly: slipState.today, leagues: slipState.leagues, markets: slipState.markets });   // build 346 - the robot's picks only
   if(cands === null){ $('slipOut').innerHTML = `<div class="subnote" style="padding-top:12px">${SLIP_BOARD_UNREAD}</div>`; return; }
   const byFx  = slipPool(cands, slipState.riskPct);
-  if(!Object.keys(byFx).length){ $('slipOut').innerHTML = `<div class="subnote" style="padding-top:12px">${SLIP_BOARD_EMPTY}</div>`; return; }
+  if(!Object.keys(byFx).length){ $('slipOut').innerHTML = `<div class="subnote" style="padding-top:12px">${given ? SLIP_BATCH_EMPTY : SLIP_BOARD_EMPTY}</div>`; return; }
   /* BUILD 218 — a target, when set, decides the legs; otherwise this is build 47 untouched. */
   const _target = slipState.targetOdds;
   let legs, _aim = null;
   if(_target){
-    _aim = slipToTarget(Object.values(byFx), _target, SLIP_MAX_LEGS);
+    _aim = given ? slipAgreedTarget(cands, slipState.riskPct, _target, SLIP_MAX_LEGS)   // build 387
+                 : slipToTarget(Object.values(byFx), _target, SLIP_MAX_LEGS);
     legs = _aim.legs;
     if(!legs.length){
       /* 🔑 BUILD 351 (WO-44) — TWO DIFFERENT REASONS, AND THEY MUST NOT READ ALIKE (build 256's
@@ -22027,19 +22198,21 @@ function genSlipWithSpinner(){
        store, so a leg's price and the total are decided from the same data. The spinner already
        exists for exactly this kind of wait (build 219), and a failed read falls through to "no
        price shown" rather than to a fair one. */
-    let _ids = [];
-    try{
-      const _c = slipCandidatesFromBoard({ todayOnly: slipState.today, leagues: slipState.leagues, markets: slipState.markets });
-      for(const _x of (_c || [])) if(_x && _x.f && _x.f.fxid != null) _ids.push(_x.f.fxid);
-    }catch(e){ _ids = []; }
+    /* BUILD 387 - the legs come from the chosen batch, read first; then those matches are priced. */
+    let _legs = null;
+    const _read = () => {
+      const c = slipCandidatesFromBatch({ todayOnly: slipState.today, leagues: slipState.leagues, markets: slipState.markets });
+      _legs = c;
+      return [...new Set((c || []).map(x => x.f.fxid))];
+    };
     /* ⚠ THE BUTTON IS FREED ON EVERY PATH, including a price read that throws before it returns a
        promise - which is why the `try` wraps the whole chain and `finally` closes it. Build 219's
        own rule, kept: a disabled button that is never freed is a dead control. */
     const _free = () => { const b2 = $('genSlipBtn'); if(b2) b2.disabled = false; };
     try{
-      slipOddsEnsure(_ids)
-        .then(() => { try{ genSlip(); }catch(e){ try{ console.warn('slip:', e); }catch(_){ } } })
-        .catch(() => { try{ genSlip(); }catch(e){ } })
+      batchEnsure().then(() => slipOddsEnsure(_read()))
+        .then(() => { try{ genSlip(_legs); }catch(e){ try{ console.warn('slip:', e); }catch(_){ } } })
+        .catch(() => { try{ genSlip(_legs); }catch(e){ } })
         .finally(_free);
     }catch(e){ _free(); }
   }, 30);
@@ -26484,7 +26657,7 @@ function buildCompsDrop(boxId){
    colour and nothing else. Same treatment .acc-head already takes. */
 const item = (val,label,count)=>`<div class="lgitem${String(afState.filter)===String(val)?' sel':''}" data-f="${val}" role="button" tabindex="0"${String(afState.filter)===String(val)?' aria-current="true"':''}><span>${label}</span><span class="muted">${count}</span></div>`;
   // show country next to the competition name so generic names ("Cup", "Super Cup"…) are identifiable (#19)
-  const lgLabel = (l, ic) => { const c = countryLabel(l.country, l.name); return `${ic} ${isScores ? escapeHtml(l.name) : l.name}` + (c && !(l.name||'').toLowerCase().includes(c.toLowerCase()) ? ` <span class="muted" style="font-weight:500">· ${isScores ? escapeHtml(c) : c}</span>` : ''); };
+  const lgLabel = (l, ic) => { const c = countryLabel(l.country, l.name); return `${ic} ${escapeHtml(l.name)}` + (c && !(l.name||'').toLowerCase().includes(c.toLowerCase()) ? ` <span class="muted" style="font-weight:500">· ${escapeHtml(c)}</span>` : ''); };
   let html = item('all','🌍 All competitions', cnt(all));
   if(fb.length){
     html += `<div class="sec-label" style="margin:10px 4px 4px">⚽ Football</div>` + item('football','All football', cnt(fb))
@@ -26678,7 +26851,7 @@ todays.sort((a,b)=>{ const ka=a.date+(a.time||''), kb=b.date+(b.time||'');
 return ka<kb ? -1 : ka>kb ? 1 : (a.home<b.home ? -1 : a.home>b.home ? 1 : 0); });
 if(!todays.length) continue;
     const badge = competitionBadge(L);
-    html += `<div class="lghead">${badge} ${L.name || ''}${countryLabel(L.country, L.name) ? ` <span class="muted" style="font-size:.7rem;font-weight:600">${escapeHtml(countryLabel(L.country, L.name))}</span>` : ''}${skillBadge(L)}${(()=>{const on=afState.favL.includes(L.id);return `<span class="favstar" data-lid="${L.id}" role="button" tabindex="0" aria-pressed="${on?'true':'false'}" aria-label="${escapeHtml((on?'Unstar ':'Star ')+(L.name||'competition'))}">${on?'★':'☆'}</span>`;})()}</div>`;
+    html += `<div class="lghead">${badge} ${escapeHtml(L.name || '')}${countryLabel(L.country, L.name) ? ` <span class="muted" style="font-size:.7rem;font-weight:600">${escapeHtml(countryLabel(L.country, L.name))}</span>` : ''}${skillBadge(L)}${(()=>{const on=afState.favL.includes(L.id);return `<span class="favstar" data-lid="${L.id}" role="button" tabindex="0" aria-pressed="${on?'true':'false'}" aria-label="${escapeHtml((on?'Unstar ':'Star ')+(L.name||'competition'))}">${on?'★':'☆'}</span>`;})()}</div>`;
     for(const f of todays) html += rowHtml(L,f);
   }
   if(!html){
@@ -27988,6 +28161,7 @@ function onAuth(user){
       _deletionPausedAccount=deletionPause(supa,user,_cloudAccountEpoch);
       renderAccount();
       const note=$('delAcctNote');if(note)note.textContent=accountDeletionPublicStatus(user.id);
+      accountDeletionResume(user);
     }else if(authUser.id===user.id&&authUser!==user){
       ++_cloudAccountEpoch;++_cloudPushVersion;clearTimeout(_cloudPushT);
     }
@@ -28010,8 +28184,10 @@ function onAuth(user){
   renderAccount();
   if((was&&was.id)!==(user&&user.id)) personalRefresh();
   if((was&&was.id)!==(user&&user.id)){void restoreRecentCache();void migrateRecentCache();}
+  if(authUser && (!was || was.id !== authUser.id)) accountDeletionResume(authUser);   // build 387
   if(authUser && (!was || was.id !== authUser.id)) cloudPullMerge();   // just logged in → pull + merge
   if(isPublisher() && _leaguesLoadedAt){ try{ refreshSkills(); }catch(e){} }   // build 324 — the publisher measures once signed in
+  if((was&&was.id)!==(user&&user.id)) try{ $('slipBatchField').classList.add('hidden'); }catch(e){}   // build 387 - drawn again once the database says whose it is
   if((was&&was.id)!==(user&&user.id) || !isPublisher()) { try{ publisherAuthorityRefresh(); }catch(e){} }   // the server decides; refreshSkills runs once it answers
 }
 /* BUILD 378 (Ken, 16 Dec 2026) - the under-18 refusal is a boxed warning with an icon. The icon is an SVG with
@@ -28036,6 +28212,18 @@ function authErrorText(error){
   if(/fetch|network|failed to/.test(msg))return 'No connection. Please check your internet and try again.';
   return 'Something went wrong. Please try again.';
 }
+/* BUILD 387 - a password already in a known leak is refused. Only the first five characters of its SHA-1 leave the
+   device; the service answers with every leaked ending for them and the match is made here. No answer = not blocked. */
+async function passwordLeaked(pw){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);
+  try{
+    const h=[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw)))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const r=await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5),{signal:ctl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!r.ok)return false;
+    return (await r.text()).split('\n').some(l=>{const [end,n]=l.trim().split(':');return end===h.slice(5)&&Number(n)>0;});
+  }catch(e){return false;}finally{clearTimeout(t);}
+}
+const LEAKED_PASSWORD_TEXT='This password has appeared in a known data leak. Please choose a different one.';
 async function authSignup(){
   if(!supa) return;
   const name=($('acctName')&&$('acctName').value||'').trim();
@@ -28049,6 +28237,8 @@ async function authSignup(){
   const current=()=>attempt===_authAttempt && $('acctStatus')===node;
   if(node)node.textContent='Creating account…';if(button)button.disabled=true;
   try{
+    if(await passwordLeaked(pw)){if(current())node.textContent='✗ '+LEAKED_PASSWORD_TEXT;return;}
+    if(!current())return;
     try{localStorage.setItem(AGE_PENDING_KEY,JSON.stringify({e:email.toLowerCase(),d:dob,t:Date.now()}));}catch(_){}   // build 376 - checked on the server at first sign-in, then removed
     const {data,error}=await supa.auth.signUp({email,password:pw,options:{data:{display_name:name}}});
     if(!current())return;
@@ -28114,6 +28304,7 @@ function openNewPasswordDialog(){
       if(a!==b){err.textContent='The two passwords do not match.';return;}
       err.textContent='Saving…';btn.disabled=true;
       try{
+        if(await passwordLeaked(a)){err.textContent='✗ '+LEAKED_PASSWORD_TEXT;return;}
         const {error}=await supa.auth.updateUser({password:a});
         if(error){err.textContent='✗ '+authErrorText(error);return;}   // build 378
         $('newPass1').value='';$('newPass2').value='';d.close();toast('Password changed');
@@ -28717,16 +28908,34 @@ $('tzSel').addEventListener('change', ()=>{
    the browser could skip. */
 $('aiShadowBtn').addEventListener('click', ()=>{ loadAiShadow(true); });   // build 339
 var _accountDeletionDialogFinish=null;
+/* BUILD 387 - an account made with Google has no password. It confirms with a Google sign-in from the last ten minutes
+   (the server checks the time) and the typed word. `how`: '' = password, 'google' = confirmed, 'google-first' = go to Google. */
+const DELETION_RETURN_KEY='mm_deletion_return_v1';
+function accountUsesGoogle(user){
+  const p=user&&user.app_metadata&&user.app_metadata.providers,ids=Array.isArray(p)?p:[user&&user.app_metadata&&user.app_metadata.provider];
+  return ids.includes('google')&&!ids.includes('email');
+}
+function accountDeletionResume(user){
+  let v=null;try{v=JSON.parse(sessionStorage.getItem(DELETION_RETURN_KEY)||'null');sessionStorage.removeItem(DELETION_RETURN_KEY);}catch(e){}
+  if(!v||!user||!(Date.now()-(+v.t||0)<900000))return;
+  if(v.owner!==user.id){toast('That is a different Google account. Nothing was deleted.');return;}
+  setTimeout(()=>{try{navTo('data');_deletionResumed=true;$('delAcctBtn').click();}catch(e){}},300);
+}
+let _deletionResumed=false;
 function accountDeletionDecision(current){
+  const how=arguments[1]||'';
   if(_accountDeletionDialogFinish)_accountDeletionDialogFinish(null);
   const dialog=$('accountDeletionDialog'),form=$('accountDeletionForm'),password=$('accountDeletionPassword'),confirm=$('accountDeletionConfirm'),error=$('accountDeletionError');
   password.value='';confirm.value='';error.textContent='';
+  password.closest('.field').classList.toggle('hidden',!!how);confirm.closest('.field').classList.toggle('hidden',how==='google-first');
+  $('accountDeletionDescription').textContent=how==='google-first'?'First confirm it’s you with Google. Nothing is deleted yet.':'This permanently deletes your account and cloud data.';
+  $('accountDeletionSubmit').textContent=how==='google-first'?'Continue with Google':'Delete account';
   return new Promise(resolve=>{
     const finish=value=>{password.value='';confirm.value='';form.onsubmit=null;dialog.oncancel=null;$('accountDeletionCancel').onclick=null;if(_accountDeletionDialogFinish===finish)_accountDeletionDialogFinish=null;dialog.close();resolve(value);};
     _accountDeletionDialogFinish=finish;
-    form.onsubmit=event=>{event.preventDefault();if(!current()){finish(null);return;}if(!password.value){error.textContent='Enter your password.';password.focus();return;}if(confirm.value.trim()!=='DELETE'){error.textContent='Type DELETE to confirm.';confirm.focus();return;}finish({password:password.value,typed:confirm.value});};
+    form.onsubmit=event=>{event.preventDefault();if(!current()){finish(null);return;}if(how==='google-first'){finish({google:true});return;}if(!how&&!password.value){error.textContent='Enter your password.';password.focus();return;}if(confirm.value.trim()!=='DELETE'){error.textContent='Type DELETE to confirm.';confirm.focus();return;}finish({password:password.value,typed:confirm.value});};
     dialog.oncancel=event=>{event.preventDefault();finish(null);};$('accountDeletionCancel').onclick=()=>finish(null);
-    dialog.showModal();password.focus();
+    dialog.showModal();(how==='google-first'?$('accountDeletionSubmit'):how?confirm:password).focus();
   });
 }
 $('delAcctBtn').addEventListener('click', async ()=>{
@@ -28737,10 +28946,32 @@ $('delAcctBtn').addEventListener('click', async ()=>{
   const user=appUser||paused.user, owner=paused?paused.owner:user.id, epoch=_cloudAccountEpoch, client=supa;
   const current=()=>supa===client && authUser===appUser && user.id===owner && (paused?deletionPausedCurrent()===paused:personalIdentity(owner,epoch)) && epoch===_cloudAccountEpoch && $('delAcctNote')===note;
   if(!current()){note.textContent='Your account changed. Please sign in again.';return;}
-  const decision=await accountDeletionDecision(current);
+  const google=accountUsesGoogle(user),resumed=_deletionResumed;_deletionResumed=false;
+  let how='';
+  if(google){
+    note.textContent='Checking…';
+    try{
+      const {data}=await client.auth.getSession(),s=data&&data.session;
+      if(!current())return;
+      if(!s||!s.user||s.user.id!==owner){note.textContent='Please sign in again to delete your account.';return;}
+      const r=await fetch(SUPA_URL+'/functions/v1/delete-account',{method:'GET',headers:{authorization:'Bearer '+s.access_token,apikey:SUPA_KEY}}),c=await r.json();
+      if(r.ok&&c.version>=4&&c.capabilities?.verification==='google')how=c.capabilities.fresh===true?'google':'google-first';
+    }catch{}
+    if(!current())return;
+    note.textContent='';
+    if(!how){note.textContent='Account deletion is temporarily unavailable. Please try again later.';return;}
+    if(resumed&&how!=='google'){note.textContent='Google did not confirm it was you. Nothing was deleted.';return;}
+  }
+  const decision=await accountDeletionDecision(current,how);
   if(!current()||!decision)return;
+  if(decision.google){
+    try{sessionStorage.setItem(DELETION_RETURN_KEY,JSON.stringify({owner,t:Date.now()}));
+      const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)throw error;
+    }catch{try{sessionStorage.removeItem(DELETION_RETURN_KEY);}catch(e){}if(current())note.textContent='Could not open Google. Please try again.';}
+    return;
+  }
   const {password,typed}=decision;
-  if(typeof password!=='string'||!password||password.length>1024||typed.trim()!=='DELETE'){note.textContent='Enter your password and type DELETE to confirm.';return;}
+  if(google?typed.trim()!=='DELETE':typeof password!=='string'||!password||password.length>1024||typed.trim()!=='DELETE'){note.textContent='Enter your password and type DELETE to confirm.';return;}
   note.textContent = 'Deleting…';
   // Bind SDK lookups to the initiating client. Never sign out through a mutable shared
   // client: an asynchronous SDK signOut could select a later user's session internally.
@@ -28756,7 +28987,7 @@ $('delAcctBtn').addEventListener('click', async ()=>{
     if(!session){ note.textContent='Please sign in again to delete your account.'; return; }
     sessionToken=session.access_token;
     let compatible=false;
-    try{const r=await fetch(SUPA_URL+'/functions/v1/delete-account',{method:'GET',headers:{authorization:'Bearer '+sessionToken,apikey:SUPA_KEY}});const c=await r.json();compatible=r.ok&&c.version>=3&&c.protocol==='matchmind-account-deletion/1'&&c.capabilities?.password_required===true&&c.capabilities?.mode==='immediate'&&c.capabilities?.confirmation==='DELETE';}catch{}
+    try{const r=await fetch(SUPA_URL+'/functions/v1/delete-account',{method:'GET',headers:{authorization:'Bearer '+sessionToken,apikey:SUPA_KEY}});const c=await r.json();compatible=r.ok&&c.version>=3&&c.protocol==='matchmind-account-deletion/1'&&(google?c.capabilities?.verification==='google':c.capabilities?.password_required===true)&&c.capabilities?.mode==='immediate'&&c.capabilities?.confirmation==='DELETE';}catch{}
     if(!current())return;
     if(!compatible){note.textContent='Account deletion is temporarily unavailable. Please try again later.';return;}
     const priorIntent=accountDeletionRead(owner),cloudReadyBefore=_personalCloudReady;
@@ -28768,15 +28999,15 @@ $('delAcctBtn').addEventListener('click', async ()=>{
     const res = await fetch(SUPA_URL + '/functions/v1/delete-account', {
       method:'POST',
       headers:{ 'content-type':'application/json', 'authorization':'Bearer '+sessionToken, 'apikey': SUPA_KEY },
-      body: JSON.stringify({ confirmation:'DELETE',password })
+      body: JSON.stringify(google?{ confirmation:'DELETE',verification:'google' }:{ confirmation:'DELETE',password })
     });
     if(!current()) return;
     const j = await res.json().catch(()=>({}));
     if(!current()) return;
     if(!res.ok || !j || j.ok!==true){
-      if(j?.state==='verification_failed'){
+      if(j?.state==='verification_failed'||j?.state==='reauth_required'){
         if(priorIntent.state==='none'&&accountDeletionUndoVerificationIntent(owner,intent)&&current())_personalCloudReady=cloudReadyBefore;
-        note.textContent='Incorrect password. Please try again.';
+        note.textContent=google?'Please confirm with Google again. Press Delete to start.':'Incorrect password. Please try again.';
       }else note.textContent='We could not finish deleting your account. Please try again.';
       return;
     }
@@ -29524,10 +29755,10 @@ $('lineupsHead').addEventListener('click', async ()=>{
     if(!lu.length){ $('luBox').innerHTML='<div class="subnote">Lineups not available yet.</div>'; return; }
     $('luBox').dataset.loaded=String(curDetail.fxid);
     $('luBox').innerHTML = lu.map(t=>
-      `<div class="sec-label" style="margin:10px 0 4px">${t.team.name} <span class="muted">${t.formation||''}</span></div>`+
-      (t.startXI||[]).map(p=>`<div class="frow"><span class="muted" style="width:30px">${p.player.number||''}</span><span style="flex:1">${p.player.name}</span><span class="muted">${p.player.pos||''}</span></div>`).join('')
+      `<div class="sec-label" style="margin:10px 0 4px">${escapeHtml(t.team.name)} <span class="muted">${escapeHtml(t.formation||'')}</span></div>`+
+      (t.startXI||[]).map(p=>`<div class="frow"><span class="muted" style="width:30px">${escapeHtml(p.player.number||'')}</span><span style="flex:1">${escapeHtml(p.player.name)}</span><span class="muted">${escapeHtml(p.player.pos||'')}</span></div>`).join('')
     ).join('');
-  }catch(e){ $('luBox').innerHTML='<div class="subnote">Lineups unavailable: '+e.message+'</div>'; }
+  }catch(e){ $('luBox').innerHTML='<div class="subnote">Lineups unavailable: '+escapeHtml(e.message)+'</div>'; }
 });
 
 

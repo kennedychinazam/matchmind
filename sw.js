@@ -1,5 +1,5 @@
 // MatchMind PRO service worker — offline app shell + push notifications
-const CACHE = 'matchmind-v386';
+const CACHE = 'matchmind-v387';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 /* ══ BUILD 371 FINAL — LOGOS ARE KEPT, IN THEIR OWN BOUNDED STORE ════════════════════════════════
    Owner (2026-12-08): logos restored within the API-Football approval, and "previously loaded logos
@@ -27,7 +27,7 @@ const LOGO_MAX = 400;
 /* Build 371 final: the one cross-origin script the app needs to read anything, its Supabase client.
    Without it an offline reopen has no client and so cannot read its own saved editions. Network
    first, kept in the app cache, served from there only when the network fails. This exact URL only. */
-const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
 const LOGO_META = 'matchmind-logos-meta-v1';    // one small JSON record per logo URL: {at, fails, next, bg}
 const LOGO_OPAQUE_TTL = 24*3600*1000;
 const LOGO_BACKOFF = [60e3, 300e3, 1800e3, 7200e3, 21600e3];   // 1 min, 5 min, 30 min, 2 h, then 6 h
