@@ -1448,6 +1448,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
       <div class="setrow aboutrow">
         <div class="setleft"><span class="setico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11.5v4.5"/><circle cx="12" cy="7.8" r="0.9" fill="var(--gold)" stroke="none"/></svg></span><div><div class="sl" data-i18n="About">About</div><div class="sd"><span id="aboutName"></span> · <span id="verLabel">App v1.0</span></div></div></div>
         <span class="muted" style="font-size:.72rem">Statistical football forecasts</span>
+        <span class="muted hidden" id="buildLabel" style="font-size:.72rem"></span>
       </div>
     </div>
 
@@ -1629,7 +1630,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 389;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 390;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -21858,7 +21859,9 @@ let _batchSaving = false;
 function renderSlipBatch(){
   const field = $('slipBatchField'); if(!field) return;
   if(batchStale() && batchOwner() && cloudEnabled() && supa) batchEnsure().catch(() => {});   // it draws this again when it has read
-  const show = _batch.mine && _batch.owner === batchOwner(); field.classList.toggle('hidden', !show); if(!show){ $('slipBatch').innerHTML = ''; return; }
+  const show = _batch.mine && _batch.owner === batchOwner(); field.classList.toggle('hidden', !show);
+  { const b = $('buildLabel'); if(b){ b.classList.toggle('hidden', !show); b.textContent = show ? 'Build ' + APP_BUILD : ''; } }   // build 390 - More > About, the owner's account only
+  if(!show){ $('slipBatch').innerHTML = ''; return; }
   const now = batchUsable() ? _batch.batch : null;
   $('slipBatch').innerHTML = SLIP_BATCHES.map(([n, l]) => `<button class="sfchip${now === n ? ' active' : ''}" data-b="${n}"${_batchSaving ? ' disabled' : ''}>${l}</button>`).join('');
   if(!_batchSaving) $('slipBatchNote').textContent = now ? `Feeds this generator and every new card, for all users. ${_batch.fx.length} upcoming matches answered.` : 'The current choice could not be read.';
@@ -26356,8 +26359,8 @@ function recordMarketsHtml(){
    The EU representative question is NOT RAISED on any page: Ken has ruled out a caveat either way
    and no name or address exists to print, so the honest position is silence rather than a sentence
    in either direction. */
-const LEGAL_VERSION = '1.3';
-const LEGAL_UPDATED = '15 December 2026';
+const LEGAL_VERSION = '1.4';
+const LEGAL_UPDATED = '24 December 2026';
 /* THE THREE FIGURES, MEASURED AND DATED. `wo13-gap.js`, run 2026-10-17 20:28 UTC, GET only, over
    the record's own population: `engineRecordPayload`'s rows from the record's own start, graded by
    the app's own `pickVerdict`, voids out of the denominator. 1,654 graded picks, 133 voids excluded.
@@ -26409,7 +26412,7 @@ const LEGAL_PAGES = {
 <li><b>Void.</b> A match not played within ${VOID_AFTER_HOURS} hours of its original kick-off time is void. It is never graded, and it counts as neither a hit nor a miss. A bookmaker returns the stake on a postponed bet, and this is the same idea.</li>
 <li><b>Multiples.</b> A card is lost the moment one of its selections loses. We don’t hold it open pending the rest.</li>
 <li><b>Prices.</b> Any price you see is a real bookmaker’s price. Where there is none, no price is shown, and we don’t build a card from a selection that has no price.</li>
-<li><b>Withheld forecasts.</b> Where the engine’s confidence for a match falls below the threshold measured for that competition, we publish no forecast for that match.</li>
+<li><b>Withheld forecasts.</b> Where the engine’s confidence for a match falls below the threshold measured for that competition, we publish no forecast for that match. We also hold back a win, draw no bet or double chance forecast when bookmakers’ prices favour the other team. If those prices can’t be read, the forecast waits for a later update.</li>
 </ul>
 <h3>5. Accuracy: the only representation the app makes</h3>
 <p>${APP_NAME} is provided on an “as is” and “as available” basis. A forecast is a statement of probability, not a statement of fact, and forecasts are often wrong.</p>
@@ -26452,7 +26455,7 @@ const LEGAL_PAGES = {
 <p>Think Green Solutions, based in Nigeria, is responsible for the personal data described in this notice.</p>
 <p>Send privacy requests, including the requests in clause 8, by email to <a href="mailto:thinkgreensolutions@gmail.com">thinkgreensolutions@gmail.com</a>.</p>
 <h3>2. If you do not have an account</h3>
-<p>Nothing about you is sent anywhere. The app loads public football data and stores it on your device. No account, no personal data, nothing transmitted.</p>
+<p>We don’t ask for your name, email address or any other personal details. The app loads public football data and stores it on your device. To deliver the app and its data, some services receive your IP address, as with any website: GitHub Pages, Supabase, Google Fonts, jsDelivr and API-Football’s image server. Clause 6 says what each one does.</p>
 <h3>3. What is held if you do have an account, and why</h3>
 <ul>
 <li><b>Your email address and password</b>, to create your account and sign you in. Basis: performance of our contract with you (GDPR and UK GDPR Article 6(1)(b), and the equivalent basis under the Nigeria Data Protection Act 2023). Supabase operates authentication. The app sends your password to that service and does not store it. <b>Account-deletion requests</b> and their verification limits are described in clause 8.</li>
@@ -26476,13 +26479,14 @@ const LEGAL_PAGES = {
 <p>The published forecasts are stored against a match, not against a person, and they are kept indefinitely. The record exists precisely so that it cannot be altered after the event. Deleting your account does not remove them, because they are not information about you.</p>
 <h3>6. Who else is involved, and where data goes</h3>
 <ul>
-<li><b>Supabase</b>: database, authentication and server functions, acting as our processor.</li>
+<li><b>Supabase</b>: database, authentication and server functions, acting as our processor. Its servers receive your IP address when the app loads data.</li>
 <li><b>Google</b>: only if you choose Continue with Google. Google confirms who you are and shares your name and email address with us.</li>
 <li><b>GitHub Pages</b>: serves the app. Its servers receive your IP address as part of delivering it.</li>
-<li><b>API-Football</b>: supplies results, fixtures and odds. No personal data is sent to it.</li>
+<li><b>API-Football</b>: supplies results, fixtures and odds. We send it no account details. Your device loads team and competition images from its image server, which receives your IP address.</li>
 <li><b>Google, Apple or Mozilla</b>, according to your browser: the push service that delivers a notification to your device, if you have switched notifications on.</li>
 <li><b>Google Fonts and jsDelivr</b>: serve the typeface and one software library. They receive your IP address when the app loads.</li>
-<li><b>An AI provider</b>: only when you ask for a written analysis of a match, and only if you are signed in. ${APP_NAME} sends the match data without information that identifies you. The count described above is what applies the shared allowance.</li>
+<li><b>Have I Been Pwned</b>: when you choose a password, checks whether it has appeared in a known data leak. It receives your IP address and the first five characters of a scrambled code made from the password, never the password itself.</li>
+<li><b>An AI provider</b>: only when you ask for a written analysis of a match, and only if you are signed in. ${APP_NAME} sends the match data without information that identifies you. The count described above is what applies the shared allowance. AI models also read match data to help choose slips and cards; no personal data is involved.</li>
 </ul>
 <p>No personal data is sold or rented. None is used for advertising. None is disclosed to anyone else except where the law requires it.</p>
 <h3>7. International transfers</h3>
@@ -26510,7 +26514,7 @@ const LEGAL_PAGES = {
   play: { title: 'Responsible play', body: function(){ return `
 <div class="notice">18 and over. The forecasts here are often wrong, and this page prints how often.</div>
 <h3>18 and over</h3>
-<p>${APP_NAME} is for adults. The app does not check your age.</p>
+<p>${APP_NAME} is for adults. Every account confirms a date of birth once before it can use Analysis, Tips and Favourites. Without an account, the app does not ask your age.</p>
 <h3>The record, and the gap</h3>
 ${legalRecordLine()}
 <p>Across the picks in that record the engine’s own average stated confidence was <b>${LEGAL_CLAIMED.toFixed(1)}%</b> while <b>${LEGAL_LANDED.toFixed(1)}%</b> landed, so it <b>over-claims by ${LEGAL_GAP.toFixed(1)} points</b>. Measured on ${LEGAL_GAP_AT} over ${LEGAL_GAP_N} graded picks.</p>
@@ -26533,11 +26537,12 @@ ${legalRecordLine()}
   how: { title: 'How it works', body: function(){ return `
 <div class="notice">The engine rates teams from matches that have finished, publishes a forecast before kick-off, and never changes it afterwards.</div>
 <h3>Where the numbers come from</h3>
-<p>Results, fixtures and bookmakers’ odds come from API-Football. Teams are rated from matches that have actually been played, and from nothing else. No tips, no opinion, no form guide.</p>
+<p>Results, fixtures and bookmakers’ odds come from API-Football. Teams are rated from matches that have actually been played, and from nothing else.</p>
+<p>AI models also help choose the selections on slips and cards. The engine and the AI models can both be wrong.</p>
 <h3>When a forecast is published</h3>
 <p>No earlier than ${PUBLISH_AHEAD_DAYS} days before kick-off. Once published it is written once and never rewritten, before the match or after it. One account does the publishing, so every device shows the same forecasts and the same record.</p>
 <h3>When no forecast is offered</h3>
-<p>Where the engine’s confidence for a match is below the threshold measured for that competition, nothing is published for it and the screen says why. Some competitions are out of scope and never get a forecast at all.</p>
+<p>Where the engine’s confidence for a match is below the threshold measured for that competition, nothing is published for it and the screen says why. We also hold back a win, draw no bet or double chance forecast when bookmakers’ prices favour the other team. If those prices can’t be read, the forecast waits for a later update. Some competitions are out of scope and never get a forecast at all.</p>
 <h3>What the record counts</h3>
 <ul>
 <li>A finished match is a hit or a miss.</li>
@@ -28480,6 +28485,7 @@ function cloudPush(){
   },1200);
 }
 function renderAccount(){
+  try{ renderSlipBatch(); }catch(e){}   // build 390 - the owner's build line in More follows the signed-in account
   try{guestGateSync();}catch(e){}   // build 374 B7 - sign in or out opens or closes the gate
   try{ aiShadowGate().catch(()=>{}); }catch(e){}   // build 339 - the owner card follows the account
   const fillBtn = $('archFillBtn'); if(fillBtn) fillBtn.classList.toggle('hidden', !isPublisher());   // build 340
