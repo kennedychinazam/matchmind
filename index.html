@@ -1630,7 +1630,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 390;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 391;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -6654,7 +6654,7 @@ const GATE_WHY = {
   nobase: p => `The engine can price this match, but at ${pct(p)} it is not saying anything an average match in this competition would not already say. A pick that only repeats the league's own base rate is not a prediction, so it is withheld.`,
   unpriced: () => `There is not enough history behind these two teams for the engine to price this fixture.`,
   /* build 324 — the bar is one shared fact, so a device that has not got it says so rather than guessing one. */
-  outofscope: () => `${APP_NAME} does not predict this competition. Predictions cover the top three divisions in England, Spain, Italy, Germany, France, the Netherlands and Portugal, the top two elsewhere, and the cups. Scores and results here still update.`,   // build 327
+  outofscope: () => `${APP_NAME} does not predict this competition. Predictions cover the top five divisions in England, the top three in Spain, Italy, Germany, France, the Netherlands and Portugal, the top two elsewhere, and the cups. Scores and results here still update.`,   // build 327
   unmeasured: () => `This competition's publishing bar has not loaded from the shared record, so nothing is published here yet. Every device reads the same bar, and none guesses one.`,
   /* The published record stamped this one, so the reason is read rather than recomputed. */
   withheld: () => `Previously issued. No longer backed.`,
@@ -21476,7 +21476,7 @@ function showNoAnalysis(home, away, info){
       `<p><b>There is no prediction for this fixture, and that is deliberate.</b></p>`
     + (info && info.outOfScope
         ? `<p><b>${escapeHtml(String(info.comp||'This competition'))}</b> is not a competition ${APP_NAME} predicts.</p>
-           <p>Predictions cover the top three divisions in England, Spain, Italy, Germany, France, the Netherlands and Portugal, the top two divisions elsewhere, and the cups. The fixture, kick-off time and result still work here.</p>`
+           <p>Predictions cover the top five divisions in England, the top three in Spain, Italy, Germany, France, the Netherlands and Portugal, the top two elsewhere, and the cups. The fixture, kick-off time and result still work here.</p>`
       : info && info.thin
         ? `<p><b>${escapeHtml(String(info.comp||'This competition'))}</b> has only <b>${info.n}</b> completed match${info.n===1?'':'es'} loaded so far — the engine needs at least 15 before it will price a fixture. In early August that simply means the season has just started and the results have not arrived yet.</p>
            <p><b>Why the engine waits.</b> It rates a team from the goals it has scored and conceded against the specific opponents it has faced. With a handful of matches, the competition's own scoring average is not yet known either, so every number would be built on top of a guess about the league itself. It will start predicting these fixtures on its own once the results are in — nothing needs to be switched on.</p>
@@ -22832,7 +22832,10 @@ const LEAGUE_UNFITTED = [531,15,12,20,533,1,4,6,19,32,29,960,36,5,10,37,3,848,13
    4-7. They keep LOADING - Scores shows them, and a National League side's league record is what prices
    it in an FA Cup tie (`xcAdjust`) - but no screen offers a pick for them and nothing new is published.
    `MatchMind-BUILD-327-LEAGUE-SCOPE.md`. */
-const NO_PREDICT_COMPS = [42,43,50,51,58,59,60,931];
+/* BUILD 391 - League Two (42) and the National League (43) JOIN, Ken's yes 2026-12-24, so England is divisions 1-5.
+   Walk-forward from 2025-07-01 with the bar fitted on earlier matches only: League Two 272 picks, 78.3% won v 77.6%
+   claimed; National League 251, 79.7% v 78.2%. The six leagues below them stay out (75.8-76.0% v 78.2%). */
+const NO_PREDICT_COMPS = [50,51,58,59,60,931];
 function predictsComp(L){ return !!L && NO_PREDICT_COMPS.indexOf(+L.id) < 0; }
 /* == BUILD 328 - WHICH COMPETITION A STORED LEG BELONGS TO ======================================
    A stored leg carries only `fxid`, so the competition has to be looked up. Upcoming fixtures
