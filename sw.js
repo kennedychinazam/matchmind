@@ -1,5 +1,5 @@
 // MatchMind PRO service worker — offline app shell + push notifications
-const CACHE = 'matchmind-v391';
+const CACHE = 'matchmind-v392';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 /* ══ BUILD 371 FINAL — LOGOS ARE KEPT, IN THEIR OWN BOUNDED STORE ════════════════════════════════
    Owner (2026-12-08): logos restored within the API-Football approval, and "previously loaded logos

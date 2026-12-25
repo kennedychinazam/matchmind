@@ -1630,7 +1630,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 391;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 392;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -9105,14 +9105,7 @@ function bankerOf(){   // build 387 - a leg the whole batch backs at its safe li
   try{ cands = slipCandidates({ markets: DAILY_MARKETS, until: until,
                                 todayOnly: tipState.days === 0 }); }
   catch(e){ return null; }
-  let elig;
-  try{ elig = dailyEligible(batchFilter(cands, true).filter(c => !opposesMainPick(c.f, c.code)), null) || []; }catch(e){ return null; }
-  let best = null;
-  for(const c of elig){
-    if(c.prob == null) continue;
-    if(!best || c.prob > best.prob) best = c;
-  }
-  return best ? { L: best.L, f: best.f, pick: best.code, prob: best.prob, market: best.market } : null;
+  try{ return bankerBest(batchFilter(cands, true).filter(c => !opposesMainPick(c.f, c.code))); }catch(e){ return null; }   // build 392
 }
 
 function nextMatchday(){
@@ -9508,8 +9501,56 @@ const DAILY_TIER_FLOORS = {
 const DAILY_VB_RULES = {
   value: { floor: 0.58 },
   bold:  { floor: 0.50 },
+  banker:{ floor: 0.58 },  // build 392: see BANKER_MIN_ODDS
+  bankerpair:{ floor: 0.70 },   // build 392: each match of a two-match Banker
   safe:  { floor: 0.65 }   // build 382: Ken chose "Use 65%" for the 3.00 Safe card, 2026-12-20
 };
+/* BUILD 392 - THE BANKER PAYS AT LEAST 1.50. Ken, 2026-12-25: "The banker should be at least 1.5odds from now". The 51
+   settled single-leg Bankers from 18 Oct won 88% at an average 1.14 and none reached 1.50. A 1.50 price is about a 63%
+   chance, so the 0.75+ floors of `dailyEligible` can never meet it honestly: a leg that does is one the bookmaker
+   rates far lower. So the Banker takes Value's two-sided check (both chances at the floor, and in agreement), then the
+   price minimum, then the HIGHEST chance. Nothing qualifies = no Banker that day; the minimum is never lowered.
+   Today's card, the issued row and the forward card all choose through `bankerBest`. */
+/* Ken, the same day: "I want a maximum of 2 matches on it. May be 1.25 each." ONE MATCH FIRST, TWO ONLY AS BACKUP.
+   On 121 past days one match first won 68 of 100 (+6.1 units); always two won 57 of 97 (-8.1), because both must land.
+   The pair: two different matches of the same local day, each priced 1.20 to 1.35 with both chances at 0.70 or more,
+   together at least 1.50, and of those the pair most likely to land. */
+const BANKER_MIN_ODDS = 1.5;
+const BANKER_PAIR_ODDS = [1.20, 1.35];
+function bankerPick(legs){
+  const l = legs.map(c => ({ L: c.L, f: c.f, pick: c.code, prob: c.prob, market: c.market, px: c._real }));
+  return Object.assign({}, l[0], { legs: l, odds: l.reduce((a, x) => a * x.px, 1) });
+}
+function bankerBest(cands){
+  let best = null;
+  for(const c of dailyEligibleVB(cands || [], { key: 'banker' })){
+    if(!(c._real >= BANKER_MIN_ODDS)) continue;
+    if(!best || c.prob > best.prob) best = c;
+  }
+  if(best) return bankerPick([best]);
+  const pool = dailyEligibleVB(cands || [], { key: 'bankerpair' })
+    .filter(c => c._real >= BANKER_PAIR_ODDS[0] && c._real <= BANKER_PAIR_ODDS[1]);
+  let pair = null, top = 0;
+  for(let i = 0; i < pool.length; i++) for(let j = i + 1; j < pool.length; j++){
+    const x = pool[i], y = pool[j];
+    if(x.f.fxid === y.f.fxid || slipLocalDate(x.f) !== slipLocalDate(y.f)) continue;
+    if(x._real * y._real < BANKER_MIN_ODDS - 1e-9) continue;
+    if(x.prob * y.prob > top){ top = x.prob * y.prob; pair = [x, y]; }
+  }
+  return pair ? bankerPick(pair) : null;
+}
+/* The forward window's prices are not in today's request, and without a price there is no Banker. Asked for once per
+   set of fixtures; false until they are in. */
+let _bankerFwd = { key: null, done: false };
+function bankerForwardPriced(days){
+  const ids = boardForwardRows(days).map(x => x.f.fxid).filter(id => id != null);
+  if(!ids.length || !supa || !cloudEnabled()) return true;
+  const key = slipToday() + ':' + ids.slice().sort().join(',');
+  if(_bankerFwd.key === key) return _bankerFwd.done;
+  const mine = _bankerFwd = { key: key, done: false };
+  slipOddsEnsure(ids).then(() => { mine.done = true; if(_bankerFwd === mine && tipState.days !== 0) renderBanker(); });
+  return false;
+}
 const DAILY_VB_CODES = new Set(['1','2','1X','X2','O15','O25','O35','U35','BTS']);
 const DAILY_VB_AGREE = [0.85, 1.05];
 const DAILY_VB_MARGIN = 1.05;
@@ -11444,20 +11485,24 @@ async function bankerFrozenSeed(day){
   try{ await aiAgreeEnsure(day); }catch(e){}
   try{ await batchEnsure(); }catch(e){}
   if(!fixtureInventoryCurrent(inventory))return false;
-  let b = null, px = null;
+  let b = null, px = 1;
   try{ b = bankerOf(); }catch(e){ return false; }
   if(!b || b.prob == null || !b.pick || !b.f) return false;
-  px = dailyRealPrice(b.f.fxid, b.pick);
-  if(px == null || !(px > 1)) return false;        // no priced leg -> no Banker card today
+  const legs = [];
+  for(const x of (b.legs || [b])){                 // build 392 - one match, or two
+    const o = dailyRealPrice(x.f.fxid, x.pick);
+    if(o == null || !(o > 1)) return false;        // no priced leg -> no Banker card today
+    px *= +o; legs.push({ x: x, o: +o });
+  }
   const q = await fixtureTable('daily_slips').insert(
     { day: day, tier: 'banker', odds: +(+px).toFixed(4), build: APP_BUILD, step: 'banker',
-      legs: [{ fxid: b.f.fxid, d: b.f.date, t: b.f.time || '', h: b.f.home, a: b.f.away,
-               code: b.pick, market: b.market || 'Winner', p: +b.prob.toFixed(4),
+      legs: legs.map(({ x, o }) => ({ fxid: x.f.fxid, d: x.f.date, t: x.f.time || '', h: x.f.home, a: x.f.away,
+               code: x.pick, market: x.market || 'Winner', p: +x.prob.toFixed(4),
                /* build 329 - the price a bookmaker actually showed when the card was issued,
                   frozen with it exactly as a slip leg's `o` is (build 305). Never null from build
                   351: a leg with no price is not issued at all. */
-               o: +(+px).toFixed(4) }] });
-  if(!q.error) aiAgreeNote(day, 'banker', [{ f: b.f, code: b.pick }]);   // build 383
+               o: +o.toFixed(4) })) });
+  if(!q.error) aiAgreeNote(day, 'banker', legs.map(({ x }) => ({ f: x.f, code: x.pick })));   // build 383
   return !q.error;
 }
 /* One attempt per day per tab session. A conflict is the SUCCESS case - another device issued the
@@ -12623,8 +12668,28 @@ function legStillToPlay(l, f){
   const d = kickoffUTC(x.date, x.time);
   return !!d && Date.now() - d.getTime() < 3 * 3600000;
 }
+/* build 392 - the last line of a two-match Banker: the odds of both together, and its result once it is known. */
+function bankerPairLine(odds, grades){
+  const g = grades || [];
+  const res = g.includes('miss') ? '<span style="color:var(--red)">Lost</span>'
+            : g.length && g.every(x => x === 'void') ? '<span style="color:var(--gold)">Void</span>'
+            : g.length && g.every(x => x === 'hit' || x === 'void') ? '<span style="color:var(--green2)">Won</span>' : '';
+  return '<div class="frow" id="bankerPair" style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px"><span>Both must win</span><span>' + res
+    + (odds > 1 ? ' <span class="predchip sm">@ ' + odds.toFixed(2) + '</span>' : '') + '</span></div>';
+}
 function renderBankerFrozen(row, label, box){
-  const l = row.legs[0];
+  const many = row.legs.length > 1, open = [];
+  const body = row.legs.map((l, i) => bankerFrozenLeg(row, l, i, open)).join('');
+  const gr = many ? tipsGradeLegs(row.legs).map(g => g && g.grade) : [];
+  const px = row.legs.map((l, i) => gr[i] === 'void' ? 1 : storedLegPrice(l, row.build));   // a void match pays 1.00
+  box.innerHTML = '<div class="card" style="border:1px solid var(--gold)">'
+    + '<h2>&#9889; ' + escapeHtml(String(label)) + (+row.build >= 392 ? ' — banker' : ' — strongest read') + '</h2>'
+    + body + (many ? bankerPairLine(px.every(x => x != null) ? px.reduce((a, x) => a * x, 1) : 0, gr) : '') + '</div>';
+  const l = row.legs[0], r = open[0], r2 = open[1];   // `l` is read by the preview's own copy of the next line
+  const btn = $('bankerOpen'); if(btn && r) btn.addEventListener('click', () => openFixture(r.L.id, r.f));
+  const btn2 = $('bankerOpen2'); if(btn2 && r2) btn2.addEventListener('click', () => openFixture(r2.L.id, r2.f));
+}
+function bankerFrozenLeg(row, l, i, open){
   const _bkPx = storedLegPrice(l, row.build);      // build 351 - a bookmaker's price, or null
   /* 🔑 BUILD 353 (WO-58) — BOTH SUBNOTES ARE GONE AND NOTHING REPLACES THEM. Ken, 2026-10-17,
      of the two lines this card carried: *"REMOVE THIS, KEEP IT SIMPLE, THESE EXPLANATIONS AREN'T
@@ -12644,9 +12709,9 @@ function renderBankerFrozen(row, label, box){
                : g.grade === 'void' ? '<span style="color:var(--gold)">Void</span>'
                : legNotGraded(g.grade, g.score) ? '<span class="muted">Not graded</span>'
                : '<span class="muted">'+(g.availability==='stale'?'Result unavailable — refresh pending':g.availability==='unavailable'&&(unresolved90Fixture(l.fxid)||!legStillToPlay(l,r&&r.f))?'90-minute result unavailable':'Not settled')+'</span>';
-  box.innerHTML = '<div class="card" style="border:1px solid var(--gold)">'
-    + '<h2>&#9889; ' + escapeHtml(String(label)) + ' — strongest read</h2>'
-    + '<div class="frow"><span class="muted">' + (r ? escapeHtml(leagueTitle(r.L)) : '') + '</span>'
+  const id = i ? 'bankerOpen' + (i + 1) : 'bankerOpen';
+  open[i] = r;
+  return '<div class="frow"' + (i ? ' style="margin-top:12px"' : '') + '><span class="muted">' + (r ? escapeHtml(leagueTitle(r.L)) : '') + '</span>'
     + '<span class="muted">' + escapeHtml(fmtDayShort(kickoffLocalDay(l.d, l.t || ''))) + ' '   // build 385 - B-01
     + escapeHtml(String(localHM(l.d, l.t||'')))
     /* 🔑 BUILD 352 (WO-57) — THE LIVE MINUTE, WHICH THIS CARD HAS NEVER CARRIED. `renderBankerFrozen`
@@ -12674,13 +12739,12 @@ function renderBankerFrozen(row, label, box){
                   : realOddsChip(l.fxid, l.code)) + '</span></div>'   // build 329
     + '<div class="frow"><span class="muted">Result</span><span>' + status
     + (g.score ? ' <span class="muted">' + escapeHtml(String(g.score)) + '</span>' : '') + '</span></div>'
-    + (r ? '<button class="sfchip" id="bankerOpen" style="margin-top:8px">Open this match</button>' : '')
+    + (r ? '<button class="sfchip" id="' + id + '" style="margin-top:8px">Open this match</button>' : '')
     /* 🔑 BUILD 353 (WO-58) — NOTHING FOLLOWS THE BUTTON. The stored `odds` of the row is not read
        by this renderer at all any more, so the Banker's own figure cannot reach the screen even as a
        quoted number inside a sentence. That is the rule stated structurally rather than conditionally
        - build 351's reason for deleting `fairOdds` instead of leaving it unread. */
-    + '</div>';
-  const btn = $('bankerOpen'); if(btn && r) btn.addEventListener('click', () => openFixture(r.L.id, r.f));
+    ;
 }
 function renderBanker(){
   const box=$('bankerCard'); if(!box) return;
@@ -12712,28 +12776,35 @@ function renderBanker(){
              widen the window above to see it.` : '') + `</div></div>`;
     return;
   }
-  if(!b){
-    box.innerHTML = `<div class="card"><h2>\u26A1 ${escapeHtml(label)}</h2>
-      <div class="subnote"><b style="color:var(--gold)">No eligible slip leg in this window.</b>
-       ${inWindow} fixture${inWindow===1?'':'s'} in this window. A listed prediction is not automatically a slip leg:
-       slip selections must also pass the competition and market checks.</div></div>`;
+  /* build 392 - a price is part of the rule, so no verdict is given before the prices are in. */
+  if(!b && !(tipState.days === 0 ? (_dailyOdds.loaded || !supa || !cloudEnabled()) : bankerForwardPriced(tipState.days))){
+    box.innerHTML = `<div class="card"><h2>\u26A1 ${escapeHtml(label)}</h2><div class="subnote" id="bankerPricing">Loading prices\u2026</div></div>`;
     return;
   }
-  const {L,f} = b;
+  if(!b){
+    box.innerHTML = `<div class="card"><h2>\u26A1 ${escapeHtml(label)}</h2>
+      <div class="subnote" id="bankerNone"><b style="color:var(--gold)">No banker in this window.</b>
+       A banker needs odds of ${BANKER_MIN_ODDS.toFixed(2)} or more from one match or two, with our prediction and the bookmakers both behind it.
+       Fixtures checked: ${inWindow}. None qualified.</div></div>`;
+    return;
+  }
   /* build 289 — the selection now comes from the vetted pool, so the pick, its market and its
      probability are the CANDIDATE's, not whatever the fixture happens to carry. */
-  const mk = b.market || pickMarket(b.pick) || 'Winner';
+  const legs = b.legs || [b];
   box.innerHTML = `<div class="card" style="border:1px solid var(--gold)">
-      <h2>\u26A1 ${escapeHtml(label)} \u2014 strongest read</h2>
-      <div class="frow"><span class="muted">${escapeHtml(leagueTitle(L))}</span>
+      <h2>\u26A1 ${escapeHtml(label)} \u2014 banker</h2>` + legs.map((x, i) => {
+    const {L,f} = x, mk = x.market || pickMarket(x.pick) || 'Winner';
+    return `<div class="frow"${i ? ' style="margin-top:12px"' : ''}><span class="muted">${escapeHtml(leagueTitle(L))}</span>
         <span class="muted">${escapeHtml(fmtDayShort(kickoffLocalDay(f.date, f.time)))} ${escapeHtml(localHM(f.date,f.time))}</span></div>
       <div style="font-weight:700;margin:4px 0">${crest(f.home)}${escapeHtml(f.home)} v ${crest(f.away)}${escapeHtml(f.away)}</div>
-      <div class="frow"><span>${escapeHtml(mk)}: <b style="color:var(--gold)">${escapeHtml(chipCode(b.pick))}</b></span>
-        <span><span class="predchip sm">${(100*b.prob).toFixed(0)}%</span>
-              ${realOddsChip(f.fxid, b.pick)}</span></div>
-      <button class="sfchip" id="bankerOpen" style="margin-top:8px">Open this match</button>
-    </div>`;
+      <div class="frow"><span>${escapeHtml(mk)}: <b style="color:var(--gold)">${escapeHtml(chipCode(x.pick))}</b></span>
+        <span><span class="predchip sm">${(100*x.prob).toFixed(0)}%</span>
+              ${realOddsChip(f.fxid, x.pick)}</span></div>
+      <button class="sfchip" id="bankerOpen${i ? i + 1 : ''}" style="margin-top:8px">Open this match</button>`;
+  }).join('') + (legs.length > 1 ? bankerPairLine(b.odds) : '') + `</div>`;
+  const {L,f} = b, two = legs[1];
   const btn=$('bankerOpen'); if(btn) btn.addEventListener('click',()=>openFixture(L.id,f));
+  const btn2 = $('bankerOpen2'); if(btn2 && two) btn2.addEventListener('click', () => openFixture(two.L.id, two.f));
 }
 
 function renderTipTabs(){ const box=$('tipTabs'); if(!box) return;
@@ -13272,7 +13343,7 @@ function renderTipListForward(market, box){
     const r = refs[+row.dataset.i]; if(r) openFixture(r.L.id, r.f); }));
 }
 /* BUILD 345 (WO-38) — the forward top card: the board's highest passed row that Today's banker rule admits
-   (`DAILY_MARKETS` through `slipMarketMatch`, then `dailyEligible`). ⚠ That rule has no Draw No Bet, so a DNB pick is
+   (`DAILY_MARKETS` through `slipMarketMatch`, then `bankerBest`). ⚠ That rule has no Draw No Bet, so a DNB pick is
    never the forward card, exactly as it is never Today's. It never falls back to the phone's `bankerOf`. */
 function boardBankerOf(days){
   const cands = [];
@@ -13282,10 +13353,7 @@ function boardBankerOf(days){
     if(!ok) continue;
     cands.push({ key: x.f.fxid, L: x.L, f: x.f, market: r.m, sel: sel.sel, code: r.p, prob: r.q, pDraw: r.pd });
   }
-  let elig; try{ elig = dailyEligible(cands, null) || []; }catch(e){ return null; }
-  let best = null;
-  for(const c of elig){ if(c.prob == null) continue; if(!best || c.prob > best.prob) best = c; }
-  return best ? { L: best.L, f: best.f, pick: best.code, prob: best.prob, market: best.market } : null;
+  try{ return bankerBest(cands); }catch(e){ return null; }   // build 392 - the same rule as Today's
 }
 
 /* ---------- slip generator: markets + country groups (#6) ---------- */
