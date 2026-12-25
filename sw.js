@@ -1,5 +1,5 @@
 // MatchMind PRO service worker — offline app shell + push notifications
-const CACHE = 'matchmind-v392';
+const CACHE = 'matchmind-v393';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 /* ══ BUILD 371 FINAL — LOGOS ARE KEPT, IN THEIR OWN BOUNDED STORE ════════════════════════════════
    Owner (2026-12-08): logos restored within the API-Football approval, and "previously loaded logos
@@ -210,7 +210,9 @@ self.addEventListener('push', event=>{
 self.addEventListener('notificationclick', event=>{
   event.notification.close();
   const data = event.notification.data || {};
-  const target = new URL(data.url || './', self.location.origin).href;
+  let target;
+  try { const _u = new URL(data.url || './', self.location.origin); target = (_u.origin === self.location.origin) ? _u.href : new URL('./', self.location.origin).href; }
+  catch(_) { target = new URL('./', self.location.origin).href; }
 
   event.waitUntil(
     self.clients.matchAll({ type:'window', includeUncontrolled:true }).then(list=>{

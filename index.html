@@ -1630,7 +1630,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 392;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 393;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -8294,6 +8294,8 @@ function realOddsChip(fxid, code){
    a rebuilt pick cannot traverse a bounded edition - but a pick value on the raw publisher path
    carries no client-side pattern. Escaping the quotes costs nothing in text positions. */
 function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* build 393 — security audit 2026-12-25: AI provider labels, scores and source links escaped; safeUrl blocks non-http(s) link schemes; notification taps clamped to same origin. */
+function safeUrl(u){ try{ const p=new URL(String(u==null?'':u), location.origin); return (p.protocol==='http:'||p.protocol==='https:') ? p.href : '#'; }catch(_){ return '#'; } }
 
 /* ---------- detail-header meta: competition + date/time + score (#16) ---------- */
 /* BUILD 376 - DATES ON ANALYSIS AND THE MATCH PAGE. Ken, 14 Dec 2026: "Put date in that analysis
@@ -8351,7 +8353,7 @@ function setHeroMeta(meta){
   const exceptional=fixtureExceptionalStatus(meta);
   const dt = exceptional || (meta.date ? `${heroDateLine(meta.time ? kickoffLocalDay(meta.date, meta.time) : meta.date)}${meta.time?` · ${localHM(meta.date, meta.time)}`:''}` : '');   // build 385 - B-01
   let sc='';
-  if(meta.score) sc = meta.live ? ` · <b style="color:var(--green2)">● ${meta.score}</b>` : ` · <b style="color:var(--text)">${meta.score} ${meta.aet ? meta.aet : 'FT'}</b>`;
+  if(meta.score) sc = meta.live ? ` · <b style="color:var(--green2)">● ${escapeHtml(meta.score)}</b>` : ` · <b style="color:var(--text)">${escapeHtml(meta.score)} ${meta.aet ? escapeHtml(meta.aet) : 'FT'}</b>`;
   box.innerHTML = `${comp?`<div class="hm-comp">🏆 ${escapeHtml(comp)}</div>`:''}${(dt||sc)?`<div class="hm-dt">${dt}${sc}</div>`:''}`;
 }
 
@@ -13841,7 +13843,7 @@ async function analyze(){
           const r2 = await runAIWriter(aiCompare, payload, credential);
           if(analysisTurn!==_analysisGeneration) return;
           $('analysisHeading').textContent = 'AI write-up · ' + r.label + ' vs ' + r2.label;
-          $('analysisText').innerHTML = `<div class="cmp"><div class="cmp-h">${r.label}</div>${escapeHtml(deLatex(r.text))}</div><div class="cmp"><div class="cmp-h">${r2.label}</div>${escapeHtml(deLatex(r2.text))}</div>`;
+          $('analysisText').innerHTML = `<div class="cmp"><div class="cmp-h">${escapeHtml(r.label)}</div>${escapeHtml(deLatex(r.text))}</div><div class="cmp"><div class="cmp-h">${escapeHtml(r2.label)}</div>${escapeHtml(deLatex(r2.text))}</div>`;
           $('verdictBox').textContent = `✨ ${r.label} vs ${r2.label} — compare their takes above.` + quotaNote(r2.via);
         }catch(e2){ if(analysisTurn!==_analysisGeneration) return; $('verdictBox').textContent += `  (${_p2.name} compare unavailable: ${e2.message})`; }
       }
@@ -14181,7 +14183,7 @@ async function fetchMatchContext(){
       compare = `<div class="subnote">No adjustment made — the engine's odds above stand unchanged.</div>`;
     }
     const srcHTML = srcs.length
-      ? `<div class="subnote">Sources: ${srcs.map(x=>`<a href="${escapeHtml(x.uri)}" target="_blank" rel="noopener" style="color:var(--gold)">${escapeHtml(x.title).slice(0,48)}</a>`).join(' · ')}</div>`
+      ? `<div class="subnote">Sources: ${srcs.map(x=>`<a href="${escapeHtml(safeUrl(x.uri))}" target="_blank" rel="noopener" style="color:var(--gold)">${escapeHtml(x.title).slice(0,48)}</a>`).join(' · ')}</div>`
       : `<div class="subnote">No sources returned, so nothing was allowed to move the odds.</div>`;
     box.innerHTML = (notes || '<div class="subnote">No material team news found.</div>') +
       (C.risk ? `<div class="verdict" style="border-color:var(--gold)">${escapeHtml(C.risk)}</div>` : '') +
