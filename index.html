@@ -1630,7 +1630,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 393;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 394;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -9566,6 +9566,8 @@ function dailyMarketChance(px){ return (px != null && px > 1) ? (1 / px) / DAILY
    recomputed here for Value and Bold rows from build 380 on, and nothing new is written. */
 function slipLegMarketChance(row, l){
   if(!row || !l) return null;
+  /* build 394 - a market-built card stores the chance the leg does not lose as `p`, so it is shown as stored. */
+  if(cardMarketRow(row)) return (l.p != null && isFinite(+l.p)) ? +l.p : null;
   const vb = (row.tier === 'value' || row.tier === 'bold') && +row.build >= 380;
   const sf = row.tier === 'safe' && +row.build >= 382;   // build 382: Safe uses the same rule
   if(!vb && !sf) return null;
@@ -9912,8 +9914,9 @@ const DAILY_TIERS = [
      3.00 to 3.60 from 3 to 4 legs, and "Use 65%" with the bookmaker check (DAILY_VB_RULES.safe). Replayed on
      12 to 19 Dec: at the old 0.70 floor a 3.00 Safe builds on 1 day of 8; with this rule on the same 5 days as
      the 2.00 card. A 3.00 card wins about 1 in 4 at bookmaker prices, whatever the floor. */
-  { key:'safe',  name:'Safe',  target:3,  band:[3.00,  3.60], minLegs:3, maxLegs:4,
-    blurb:'At least 3.00 at real bookmaker prices, from three or four legs.' },
+  /* build 394 (CARDS-20261226-01) - Safe 3.00-4.50 from 2-4 legs, built from the market (cardMarketPick). */
+  { key:'safe',  name:'Safe',  target:3,  band:[3.00,  4.50], minLegs:2, maxLegs:4,
+    blurb:'At least 3.00 at real bookmaker prices, from two to four legs.' },
   /* BUILD 301 - FOUR IS A HARD MAXIMUM, NOT A PREFERENCE. Build 297 restored Ken's build-235 spec as
      a LADDER - try four, fall back to seven - and on 2026-09-07 it fell back and issued a six-leg
      card. Ken: *"i also said maximum 4 matches for the value bet, you must stick to these
@@ -9942,7 +9945,8 @@ const DAILY_TIERS = [
      band is set from what the market actually pays, never from what the tier would like to say.
 
      BUILD 301/302's OTHER RULE STILL BINDS: `band[0] == target`. 5.00 promised is 5.00 minimum. */
-  { key:'value', name:'Value', target:5,  band:[5.00,  6.00], minLegs:3, maxLegs:4,   // build 380: Ken's "maximum of four legs"
+  /* build 394 (CARDS-20261226-01) - Value 5.00-7.50 from 2-4 legs (Ken's "maximum of four legs" kept). */
+  { key:'value', name:'Value', target:5,  band:[5.00,  7.50], minLegs:2, maxLegs:4,   // build 380: Ken's "maximum of four legs"
     blurb:'At least 5.00 at real bookmaker prices, from four legs at most.' },
   /* 🔑 BUILD 355 (WO-61 scope 3) - BOLD IS EIGHT LEGS, DOWN FROM ELEVEN. Ken, 2026-10-17:
      *"the legs in the bold are too much"* and *"10 odds max is 8."* Value stays at five on the same
@@ -10382,6 +10386,7 @@ async function dailyOddsLoad(day, fxids){
       byFx[sn.fxid] = sn;
     }
   }
+  try{ await cardPinnacleMerge(byFx, fxids); }catch(e){}   // build 394 (CARDS-20261226-01) - Pinnacle, publisher only
   _dailyOdds = { day: day, byFx: byFx, loaded: true };
   return _dailyOdds;
 }
@@ -10710,6 +10715,284 @@ function dailyBestEffort(pool, tier){
 /* Exhaustive over combinations up to maxLegs, keeping the product nearest the target that lands
    inside the band. Bounded deliberately: the pool is capped so the search cannot blow up if the
    fixture list grows, and the cap is reported rather than silent. */
+/* 🔑 BUILD 394 (CARDS-20261226-01) - VALUE AND SAFE ARE BUILT FROM THE BOOKMAKERS' OWN 1X2 PRICES.
+   Ken, 2026-12-26: *"I want to launch already"*, and on the research behind this: *"I don't want to run another test."*
+   The card research of 26 Dec ran every card rule we had over 18 Aug to 25 Dec, at day-before prices and at prices
+   3 hours before kick-off. Goals and BTTS cards lost in every test (the app's own Value card won 2 of 25 since 7 Sep).
+   The rule that won in every test, and that is built here:
+     1. The chance of each result is the POWER de-vig of the match's 1X2 prices: find k with
+        (1/h)^k + (1/d)^k + (1/a)^k = 1 (bisection on k in [0.3, 4], 50 steps), then P = (1/price)^k. Plain 1/price
+        rates favourites too low (the favourite-longshot bias); the power method corrects most of it.
+        From those: double chance 1X = H + D, X2 = D + A, 12 = H + A; draw no bet home = H / (H + A), away = A / (H + A)
+        (the chance given there is no draw, the same conditional the app already shows on DNB picks, build 356).
+     2. Per match the candidates are the most likely side of each market: the more likely of home and away win, the
+        draw no bet on that side, and the most likely double chance. Each is priced at the average bookmaker price the
+        app already prints (`odds_latest`). Only legs priced 1.15 to 3.20. score = chance x price - 1. Best score wins.
+        A straight win under 50% is never a leg (CARD_MKT_MIN_WIN; Ken, 26 Dec: never the lower chance).
+     3. Best leg per league, the 14 best leagues by score. Every combination of the tier's legs whose total price is
+        inside its band is tried, and the one with the highest product of chances is taken. One league once, one match
+        once.
+     4. Value 5.00-7.50 from 2-4 legs, Safe 3.00-4.50 from 2-4 legs (DAILY_TIERS). Built Value, then Safe. A match on
+        an earlier card, the Banker's included, is left out of both. No combination in the band: no card that day.
+        BOLD KEEPS ITS OLD BUILDER, band and match rule, as in build 393 (the new Bold lost in the replay). It is
+        built last.
+     5. WHAT THE CARD SAYS. A draw no bet leg that draws is void: its stake comes back and the card pays the other
+        legs. So the leg shows, and stores as `p`, the chance it does not lose (win + draw), and the card shows
+        "Chance it pays", the product of those. The search in step 3 still ranks on the chance given no draw. A
+        postponed match shows as postponed and is void after 48 hours (Ken's void rule, build 349).
+   Research result at day-before prices (Value, the same rule): 23 wins in 80 cards, paying about 4.5 on a win because a
+   draw voids a DNB leg. Replay of this exact code: replay/REPLAY-CARDS.md in the order folder.
+   ⚠ PINNACLE. The research de-vigged Pinnacle's prices where all three exist (odds_snapshots.prices -> 'Pinnacle'). The
+   view `odds_latest` does not carry them yet. This build asks for them once per load, publisher only
+   (`cardPinnacleMerge`, columns ph, pd, pa). Until the order's optional SQL step adds those columns the read fails
+   quietly and the average prices are de-vigged instead. Replayed both ways: the report in the order folder.
+   ⚠ NOTHING NEW IS STORED (the build 381 lesson). A leg keeps fxid, d, h, a, code, market, p, lid, o. `p` is the market
+   chance (step 5) and `o` the price, so the display edition and FIXTURE_DISPLAY_SCHEMA need no change.
+   KEPT FROM BEFORE: postponed or moved games (build 385), kicked-off and finished games, competitions we do not predict
+   (build 327), the team-history minimums (builds 277, 331) and the main-pick rule (build 386, Ken: "Bold can't go
+   against main pick"). DROPPED FOR THESE CARDS: the predictors' batch (build 387), `skillProven` (build 274) and the
+   engine's strong-read gate (`engineBacksFixture`, build 288; see CARD_MKT_ENGINE_BACKED). They judge the engine, and
+   these legs are chosen on the market's numbers. The AI predictors review these legs in the hidden tests instead. */
+const CARDS_MARKET_BUILD = 394;
+const CARD_MKT_ORDER = ['value', 'safe'];
+const CARD_MKT_MIN_WIN = 0.50;
+const CARD_MKT_PRICE = [1.15, 3.20];
+const CARD_MKT_TOP = 14;
+const CARD_MKT_COL = { '1':'h', '2':'a', '1D':'dnbh', '2D':'dnba', '1X':'dc1x', 'X2':'dcx2', '12':'dc12' };
+const CARD_MKT_MARKET = { '1':'Winner', '2':'Winner', '1D':'Draw No Bet', '2D':'Draw No Bet',
+                          '1X':'Double Chance', 'X2':'Double Chance', '12':'Double Chance' };
+const CARD_MKT_NONE = 'No card today: no mix of today\u2019s priced favourites lands in this band.';
+function cardMarketTier(tier){ return !!tier && CARD_MKT_ORDER.indexOf(tier.key) >= 0; }
+/* A stored card this builder made (Value or Safe, from this build on). */
+function cardMarketRow(row){ return !!row && +row.build >= CARDS_MARKET_BUILD && cardMarketTier({ key: row.tier }); }
+/* The build order: Value, Safe first, then any other tier (Bold) in its DAILY_TIERS place. Display keeps DAILY_TIERS. */
+function cardBuildOrder(){
+  const at = t => { const i = CARD_MKT_ORDER.indexOf(t.key); return i < 0 ? CARD_MKT_ORDER.length : i; };
+  return DAILY_TIERS.map((t, i) => ({ t: t, i: i })).sort((x, y) => (at(x.t) - at(y.t)) || (x.i - y.i)).map(x => x.t);
+}
+/* Step 1. Power de-vig of three prices. Null unless all three are real prices. */
+function cardPowerDevig(h, d, a){
+  h = +h; d = +d; a = +a;
+  if(!(h > 1 && d > 1 && a > 1) || !isFinite(h + d + a)) return null;
+  const q = [1 / h, 1 / d, 1 / a];
+  let lo = 0.3, hi = 4.0;
+  for(let i = 0; i < 50; i++){
+    const k = (lo + hi) / 2, s = Math.pow(q[0], k) + Math.pow(q[1], k) + Math.pow(q[2], k);
+    if(s > 1) lo = k; else hi = k;
+  }
+  const k = (lo + hi) / 2;
+  return { H: Math.pow(q[0], k), D: Math.pow(q[1], k), A: Math.pow(q[2], k) };
+}
+/* Every 1X2-family chance from one de-vig. DNB is the conditional chance (no draw). */
+function cardMarketChances(P){
+  if(!P) return null;
+  const nd = P.H + P.A;
+  return { '1': P.H, 'X': P.D, '2': P.A, '1X': P.H + P.D, 'X2': P.D + P.A, '12': P.H + P.A,
+           '1D': nd > 0 ? P.H / nd : null, '2D': nd > 0 ? P.A / nd : null };
+}
+/* The market chance of one code on one price row (`odds_latest` shape), or null. */
+function cardDevigOf(sn){
+  if(!sn) return null;
+  if(+sn.ph > 1 && +sn.pd > 1 && +sn.pa > 1) return cardPowerDevig(sn.ph, sn.pd, sn.pa);   // Pinnacle, as researched
+  return cardPowerDevig(sn.h, sn.d, sn.a);                                                  // else the average prices
+}
+function cardMarketChanceOf(sn, code){
+  const ch = sn ? cardMarketChances(cardDevigOf(sn)) : null;
+  const v = ch ? ch[String(code)] : null;
+  return (typeof v === 'number' && isFinite(v)) ? v : null;
+}
+function cardSnapPrice(sn, code){
+  const col = CARD_MKT_COL[String(code)] || (String(code) === 'X' ? 'd' : null);
+  const v = (sn && col) ? +sn[col] : NaN;
+  return (v > 1 && isFinite(v)) ? v : null;
+}
+/* Step 2. The candidate legs of one match, best score first. The chances come from Pinnacle's three prices when the
+   row carries them (ph, pd, pa), else from the average prices; every leg is PRICED at the average price either way. */
+function cardMarketLegs(sn){
+  if(!sn) return [];
+  const P = cardDevigOf(sn);
+  const ch = cardMarketChances(P); if(!ch) return [];
+  const home = P.H >= P.A;
+  let dc = '1X';
+  if(ch['X2'] > ch[dc]) dc = 'X2';
+  if(ch['12'] > ch[dc]) dc = '12';
+  const out = [];
+  for(const code of [home ? '1' : '2', home ? '1D' : '2D', dc]){
+    const price = cardSnapPrice(sn, code), chance = ch[code];
+    if(price == null || chance == null) continue;
+    if(price < CARD_MKT_PRICE[0] || price > CARD_MKT_PRICE[1]) continue;
+    if((code === '1' || code === '2') && chance < CARD_MKT_MIN_WIN) continue;   // never a straight win under 50%
+    /* `pay` = the chance the leg does not lose: win + draw for a draw no bet leg, the chance itself for the others. */
+    const pay = code === '1D' ? P.H + P.D : code === '2D' ? P.A + P.D : chance;
+    out.push({ code: code, chance: chance, price: price, score: chance * price - 1, pay: pay });
+  }
+  return out.sort((x, y) => y.score - x.score);
+}
+/* Step 3. The best leg per league (by score), the CARD_MKT_TOP best leagues, then every combination of
+   tier.minLegs..tier.maxLegs legs whose total price is inside tier.band, keeping the highest product of chances.
+   `items` = one leg per match: { lid, prob (chance), _real (price), score, ... }. Logs as in the research. */
+function cardMarketPick(items, tier){
+  const seen = new Set(), c = [];
+  for(const x of (items || []).slice().sort((p, q) => q.score - p.score)){
+    const lk = String(x.lid);
+    if(seen.has(lk)) continue;
+    seen.add(lk); c.push(x);
+    if(c.length >= CARD_MKT_TOP) break;
+  }
+  const lp = c.map(x => Math.log(x.prob)), lo = c.map(x => Math.log(x._real));
+  const a = Math.log(tier.band[0]), b = Math.log(tier.band[1]);
+  let best = null, bv = -1e9;
+  const pick = [];
+  const walk = (start, k, so, sp) => {
+    if(pick.length === k){
+      if(a <= so && so <= b && sp > bv){ bv = sp; best = pick.slice(); }
+      return;
+    }
+    for(let i = start; i < c.length; i++){
+      pick.push(i); walk(i + 1, k, so + lo[i], sp + lp[i]); pick.pop();
+    }
+  };
+  for(let k = tier.minLegs; k <= tier.maxLegs && k <= c.length; k++) walk(0, k, 0, 0);
+  const legs = best ? best.map(i => c[i]) : [];
+  return { legs: legs, reached: legs.reduce((s, x) => s * x._real, 1), chance: legs.reduce((s, x) => s * x.prob, 1),
+           pool: c.length };
+}
+/* The day's fixtures for these cards, with the same safety exclusions the slip code uses (kicked off, postponed or
+   moved by build 385's `issueBlocked`, not on the slip day, already finished) and nothing that judges the engine.
+   CARD_MKT_ENGINE_BACKED = true would also require `engineBacksFixture` (the engine's own strong-read gate, build 288).
+   Replayed with a published pick as its proxy it removes about half the fixtures and about a quarter of the cards, so
+   it is off: these legs are chosen on the market's numbers. One word changes it. */
+const CARD_MKT_ENGINE_BACKED = false;
+function cardMarketFixtures(){
+  const today = slipToday(), smap = scoreMap(), out = [];
+  for(const L of footballLeagues()){
+    for(const f of (L.upcoming || [])){
+      if(!f || f.fxid == null) continue;
+      if(kickoffPassed(f)) continue;
+      if(issueBlocked(f, smap)) continue;                    // build 385
+      if(slipLocalDate(f) !== today) continue;               // build 384 slip day
+      if(isFinishedScore(smap[f.fxid])) continue;
+      if(CARD_MKT_ENGINE_BACKED && !engineBacksFixture(L, f)) continue;
+      out.push({ key: f.fxid, L: L, f: f });
+    }
+  }
+  return out;
+}
+/* The app's pool: one leg per match from the day's fixtures. Gates in the order they are asked. */
+function cardMarketPool(cands, placed){
+  const seen = new Set(), out = [];
+  for(const c of (cands || [])){
+    const f = c && c.f; if(!f || f.fxid == null) continue;
+    const id = String(f.fxid);
+    if(seen.has(id)) continue;
+    seen.add(id);
+    if(placed && placed[id] && placed[id].length) continue;          // on an earlier card today (Banker included)
+    if(!predictsComp(c.L)) continue;                                  // build 327
+    if(fixtureEvidence(c.L, f) < DAILY_MIN_TEAM_HISTORY) continue;   // build 277
+    if(backableEvidence(f) < DAILY_MIN_BACKABLE_HISTORY) continue;   // build 331
+    const sn = (_dailyOdds.loaded && _dailyOdds.byFx) ? _dailyOdds.byFx[f.fxid] : null;
+    const leg = cardMarketLegs(sn).find(x => !opposesMainPick(f, x.code));   // build 386
+    if(!leg) continue;
+    const sel = leg.code === '1D' ? f.home + ' (DNB)' : leg.code === '2D' ? f.away + ' (DNB)' : pickLabel(leg.code, f.home, f.away);
+    out.push({ key: c.key, L: c.L, f: f, lid: c.L ? c.L.id : null, code: leg.code, market: CARD_MKT_MARKET[leg.code],
+               sel: sel, prob: leg.chance, _mkt: leg.chance, pay: leg.pay, _real: leg.price, score: leg.score,
+               rank: DAILY_MARKET_RANK({ code: leg.code, market: CARD_MKT_MARKET[leg.code] }) });
+  }
+  return out;
+}
+/* One tier's card, in the shape the card loop reads (`legs`, `reached`, `pool`), plus `note` when nothing fits. */
+function cardMarketSearch(pool, tier){
+  const r = cardMarketPick(pool, tier);
+  /* chosen on the chance given no draw, shown and stored as the chance the leg does not lose */
+  return { legs: r.legs.map(l => Object.assign({}, l, { prob: l.pay, _mkt: l.pay })), reached: r.reached, pool: r.pool,
+           note: r.legs.length ? null : (tier.band[0].toFixed(2) + ' is not in reach today: no mix of priced favourites lands in '
+                                          + tier.band[0].toFixed(2) + '\u2013' + tier.band[1].toFixed(2) + '.') };
+}
+/* What the results read last saw of a leg's fixture: { status, date, time, gh, ga }. Written by `sharedResultsLoad`. */
+const _sharedFxSeen = new Map();
+/* A leg whose match is off: { word, isVoid }, or null. `word` is the provider's state (Postponed, Abandoned ...).
+   `isVoid` is Ken's 48-hour rule through the same `pickPlayState` the tips use, and only when the match is known to be
+   off or moved, so a late result feed never voids a leg. The daily cards store no kick-off time, so the fixture's own
+   time of day is used with the leg's stored date. */
+function cardLegOff(l, nowMs){
+  if(!l || l.fxid == null) return null;
+  const id = String(l.fxid), read = _sharedResReads.get(id), f = _sharedFxSeen.get(id);
+  if(!f || !read || read.observedAt == null || Date.now() - read.observedAt >= SHARED_RES_TTL_MS) return null;
+  const word = fixtureExceptionalLabel(f), pred = { kickoff: l.d, ktime: l.t || f.time || '' };
+  const k0 = pickOriginalKick(pred), k1 = fixtureCurrentKick(f);
+  const moved = k0 != null && k1 != null && (k1 - k0) >= VOID_AFTER_HOURS * 3600000;
+  if(!word && !moved) return null;
+  return { word: word || 'Moved', isVoid: pickPlayState(pred, f, nowMs) === 'void' };
+}
+/* The one line under a Value or Safe card. `g` is the graded row, or null on a card just built. */
+function cardMarketLine(odds, legs, g){
+  const n = legs.length, x = v => (+v).toFixed(2);
+  if(g && (g.allVoid || g.lost)) return cardLine(n, cardState(g), 'primary');
+  if(g && g.hadVoid) return 'A void leg returned its stake, so the card ' + (g.complete ? 'paid ' : 'now pays ') + x(g.realisedOdds)
+       + ', not ' + x(odds) + '.' + (g.complete ? '' : ' Every other leg must win.');
+  if(g && g.complete) return 'All ' + n + ' legs won.';
+  return 'Pays ' + x(odds) + ' if all ' + n + ' legs win. ' + (legs.some(l => l.code === '1D' || l.code === '2D')
+       ? 'A draw on a DNB leg, or a postponed match, returns that leg\u2019s stake, so the card pays less.'
+       : 'A postponed match returns that leg\u2019s stake, so the card pays less.');
+}
+/* Pinnacle's 1X2 prices for the publisher's card build, read from `odds_latest` (ph, pd, pa) when the database has them.
+   Before the optional SQL step the columns do not exist: PostgREST answers an error, the state becomes 'no' for this
+   page and nothing else changes (the average prices are used). Any other failure leaves the rows as they were. */
+let _cardPinnacle = 'unknown';
+async function cardPinnacleMerge(byFx, fxids){
+  if(!isPublisher() || _cardPinnacle === 'no' || !fxids || !fxids.length) return;
+  for(let i = 0; i < fxids.length; i += 150){
+    let q = null;
+    try{ q = await fixtureTable(ODDS_LATEST_VIEW).select('fxid,ph,pd,pa').in('fxid', fxids.slice(i, i + 150)); }catch(e){ q = null; }
+    if(!q) return;
+    if(q.error){
+      if(String(q.error.code || '') === '42703' || /column/i.test(String(q.error.message || ''))) _cardPinnacle = 'no';
+      return;
+    }
+    _cardPinnacle = 'yes';
+    for(const r of (q.data || [])){
+      const sn = r && byFx[r.fxid]; if(!sn) continue;
+      const ph = +r.ph, pd = +r.pd, pa = +r.pa;
+      if(ph > 1 && pd > 1 && pa > 1 && isFinite(ph + pd + pa)){ sn.ph = ph; sn.pd = pd; sn.pa = pa; }
+    }
+  }
+}
+/* A frozen card re-published later must find its legs among the candidates (dailySharedSeedRow). */
+function cardMarketSeedCands(cands){
+  const out = [], seen = new Set();
+  for(const c of (cands || [])){
+    if(!c || !c.f || c.f.fxid == null || seen.has(String(c.f.fxid))) continue;
+    seen.add(String(c.f.fxid));
+    for(const code of Object.keys(CARD_MKT_COL)) out.push({ f: c.f, code: code });
+  }
+  return out;
+}
+/* 🔑 BUILD 394 - THE WINNER TAB. Ken's rules of 26 Dec, measured the same day on the research bench:
+   - a double chance tip becomes the draw no bet on the same side when the DNB's market chance x price is higher
+     (a draw then returns the stake instead of winning a short price);
+   - a tip is held back when the engine's chance for it is 15 points or more above the market chance: 348 such
+     outcomes, the engine said 53%, the market 31%, and 30% happened.
+   No price on file: nothing is swapped and nothing is held back (there is nothing to measure against). */
+const TIP_HOLD_GAP = 0.15;
+const TIP_DNB_OF = { '1X': '1D', 'X2': '2D' };
+function tipWinnerAdjust(f, P, lp){
+  if(!lp || !lp.code) return lp || null;
+  const sn = (f && f.fxid != null && _dailyOdds.loaded && _dailyOdds.byFx) ? _dailyOdds.byFx[f.fxid] : null;
+  let code = String(lp.code), prob = lp.prob;
+  const dnb = TIP_DNB_OF[code];
+  if(dnb && P && sn){
+    const cDc = cardMarketChanceOf(sn, code), cDn = cardMarketChanceOf(sn, dnb);
+    const oDc = cardSnapPrice(sn, code), oDn = cardSnapPrice(sn, dnb);
+    const nd = (+P.pW) + (+P.pL);
+    if(cDc != null && cDn != null && oDc != null && oDn != null && cDn * oDn > cDc * oDc && nd > 0){
+      code = dnb; prob = calibrate(dnb, (dnb === '1D' ? +P.pW : +P.pL) / nd);
+    }
+  }
+  const mk = cardMarketChanceOf(sn, code);
+  if(mk != null && typeof prob === 'number' && prob - mk >= TIP_HOLD_GAP - 1e-9) return null;
+  return { code: code, prob: prob };
+}
+
 function dailyBandSearch(pool, tier){
   /* 🚨 BUILD 272 — THE SEARCH WINDOW WAS ALWAYS THE 18 LONGEST LEGS, AND THAT CANNOT BUILD A SAFE
      SLIP. `pool.sort(by prob ascending).slice(0, 18)` takes the eighteen longest-PAYING legs, which
@@ -11046,7 +11329,7 @@ async function sharedResultsLoad(rows){
     const chunk=ids.slice(i,i+200),request=++_sharedResRequest;
     for(const id of chunk)_sharedResReads.set(id,{..._sharedResReads.get(id),attemptAt:Date.now(),request});
     try{
-      const q=await fixtureTable('fixtures').select('fxid,gh,ga,ft_h,ft_a,ht_h,ht_a,status,updated_at').in('fxid',chunk);
+      const q=await fixtureTable('fixtures').select('fxid,date,time,gh,ga,ft_h,ft_a,ht_h,ht_a,status,updated_at').in('fxid',chunk);   // build 394 - date, time
       if(q.error||!Array.isArray(q.data))throw q.error||Error('result response unavailable');
       const seen=new Set();
       for(const raw of q.data){
@@ -11054,6 +11337,7 @@ async function sharedResultsLoad(rows){
         if(!want[id]||!chunk.includes(id)||read.request!==request)continue;
         seen.add(id);const f=observeResultRow(raw);
         _sharedResReads.set(id,{attemptAt:read.attemptAt,observedAt:Date.now(),request,available:!!f});
+        _sharedFxSeen.set(id,{status:raw.status,date:raw.date,time:raw.time,gh:raw.gh,ga:raw.ga});   // build 394 - cardLegOff
         delete _liveByFx[id]; // display only; no live goals enter a grade
         if(f){
           _sharedResFinal.add(id);
@@ -11430,6 +11714,8 @@ function tipsGradeLegs(legs){
 async function tipsFrozenSeed(day){
   if(!fixtureInventoryCurrent())return false;
   if(!cloudEnabled() || !supa || !authUser || !isPublisher() || !_leaguesLoadedAt) return false;
+  /* build 394 - the prices first, as the Banker does: the Winner tab's DNB swap and hold-back read them. */
+  { const inv = _fixtureInventory; try{ await dailyOddsEnsure(); }catch(e){ return false; } if(!fixtureInventoryCurrent(inv)) return false; }
   const legs = [];
   for(const tab of TIPS_FREEZE_TABS){
     let rows = []; try{ rows = tipRankedRows(tab, 0) || []; }catch(e){ return false; }
@@ -11721,7 +12007,13 @@ function dailyLogGrade(rows){
        re-fetched and no new source is consulted; the number simply stops being thrown away. */
     const legScores = r.legs.map(()=>null);
     const legAvailability=r.legs.map(l=>{const read=_sharedResReads.get(String(l.fxid));return unresolved90Fixture(l.fxid)||read&&read.available===false?'unavailable':read&&read.observedAt!=null&&Date.now()-read.observedAt>=SHARED_RES_TTL_MS?'stale':'current-or-pending';});
+    /* build 394 - a postponed match is named on every card; it is settled as void (48 hours) on Value and Safe
+       cards from this build on. Older cards and Bold keep the grading they had. */
+    const legOff = r.legs.map(l => cardLegOff(l)), _mktRow = cardMarketRow(r);
     for(const l of r.legs){
+      if(_mktRow && legOff[r.legs.indexOf(l)] && legOff[r.legs.indexOf(l)].isVoid){
+        legGrades[r.legs.indexOf(l)] = 'void'; settled++; won++; voidOdds *= 1 / (+l.o); continue;
+      }
       const m = sharedResultFor(l,res);
       if(!m) continue;
       const li = r.legs.indexOf(l);
@@ -11740,7 +12032,8 @@ function dailyLogGrade(rows){
            New daily slips cannot contain DNB at all (see DAILY_MARKETS); this path exists because
            rows written BEFORE build 248 can, and a ledger that silently re-prices its own history
            would be worse than the bug. */
-        settled++; won++; voidOdds *= (l.p != null ? l.p : 1);
+        /* build 394 - a Value or Safe card is a product of bookmaker prices, so a void leg leaves at its price */
+        settled++; won++; voidOdds *= (_mktRow ? 1 / (+l.o) : l.p != null ? l.p : 1);
       }
     }
     /* ══ BUILD 349 — A CARD IS LOST THE MOMENT ONE LEG LOSES ══════════════════════════════════
@@ -11764,7 +12057,7 @@ function dailyLogGrade(rows){
     return Object.assign({}, r, { complete: complete, lost: lost, allVoid: allVoid,
                                   hit: complete && !lost && won === r.legs.length,
                                   realisedOdds: realised, hadVoid: voidOdds !== 1,
-                                  legGrades: legGrades, legScores: legScores, legAvailability:legAvailability, settledLegs: settled,
+                                  legGrades: legGrades, legScores: legScores, legOff: legOff, legAvailability:legAvailability, settledLegs: settled,
                                   ungradedLegs: legGrades.filter((x, i) => legNotGraded(x, legScores[i])).length });
   });
 }
@@ -12032,7 +12325,7 @@ function dailyFrozenCard(tier, r, isShared){
   return '<div class="sliphead">'
     + (realTotal ? '<div class="shcell"><span class="k">Bookmaker odds</span><span class="v">' + odds.toFixed(2) + '</span></div>' : '')
     + '<div class="shcell"><span class="k">Result</span>' + status + '</div>'
-    + '<div class="shcell"><span class="k">' + (legs.some(l => slipLegMarketChance(_row, l) != null) ? 'Win chance' : 'Engine win chance') + '</span><span class="v">' + (100 * comb).toFixed(1) + '%</span></div>'
+    + '<div class="shcell"><span class="k">' + (cardMarketRow(_row) ? 'Chance it pays' : legs.some(l => slipLegMarketChance(_row, l) != null) ? 'Win chance' : 'Engine win chance') + '</span><span class="v">' + (100 * comb).toFixed(1) + '%</span></div>'
     + '</div>'
     + (realTotal ? '' : '<div class="subnote"><b style="color:var(--gold)">' + SLIP_NO_PRICE + '</b></div>')
     + legs.map((l, i) => {
@@ -12040,6 +12333,7 @@ function dailyFrozenCard(tier, r, isShared){
         const mark = lg === 'hit' ? '<span style="color:var(--green2)">&#10003;</span>'
                    : lg === 'miss' ? '<span style="color:var(--red)">&#10007;</span>'
                    : lg === 'void' ? '<span style="color:var(--gold)">VOID</span>'
+                   : (lg == null && g.legOff && g.legOff[i]) ? '<span style="color:var(--gold)">' + escapeHtml(g.legOff[i].word.toUpperCase()) + '</span>'   // build 394
                    : legNotGraded(lg, g.legScores ? g.legScores[i] : null) ? LEG_NOT_GRADED
                    : '<span style="color:var(--muted)">&middot;</span>';
         /* 🔑 BUILD 355 (WO-61, Amendment 1 item 12) — EVERY LEG SHOWS A SCORE. Ken, of his Value
@@ -12077,7 +12371,7 @@ function dailyFrozenCard(tier, r, isShared){
        longer changes any wording: the uniformity promise was one of the four lines Ken struck, and
        a card that asserts nothing about other devices cannot assert it falsely (build 300's worry
        answered by saying less rather than by saying it more carefully). */
-    + '<div class="subnote">' + cardLine(legs.length, cardState(g), g.step) + '</div>';
+    + '<div class="subnote">' + (cardMarketRow(_row) ? cardMarketLine(odds, legs, g) : cardLine(legs.length, cardState(g), g.step)) + '</div>';   // build 394
 }
 function dailyPastCards(day){
   const rows = dailyLogGrade(dailySharedDayRows(day));   // build 325 - never this device's log
@@ -12118,6 +12412,7 @@ function dailyPastCards(day){
              const mark = g === 'hit' ? '<span style="color:var(--green2)">&#10003;</span>'
                         : g === 'miss' ? '<span style="color:var(--red)">&#10007;</span>'
                         : g === 'void' ? '<span style="color:var(--gold)">VOID</span>'
+                        : (g == null && r.legOff && r.legOff[i]) ? '<span style="color:var(--gold)">' + escapeHtml(r.legOff[i].word.toUpperCase()) + '</span>'   // build 394
                         : legNotGraded(g, r.legScores ? r.legScores[i] : null) ? LEG_NOT_GRADED
                         : '<span style="color:var(--muted)">&middot;</span>';
              /* build 265 — the score sits on the teams row, right-aligned, and appears ONLY when
@@ -12148,11 +12443,11 @@ function dailyPastCards(day){
            }).join('')
          /* A slip that contained a voided leg did NOT pay the price on its card. Build 248 fixed the
             arithmetic; this says so on the row itself, because a silent re-price is its own defect. */
-         + (realTotal && r.hadVoid && !r.allVoid ? '<div class="subnote">A leg voided — paid at ' + paid.toFixed(2)
+         + (realTotal && r.hadVoid && !r.allVoid && !cardMarketRow(r) ? '<div class="subnote">A leg voided — paid at ' + paid.toFixed(2)
                         + ', not ' + r.odds.toFixed(2) + '.</div>' : '')
          /* 🔑 BUILD 355 (WO-61 scope 5) — the same one line today's card carries, from the same
             function, so a past day and today cannot word the same fact differently. */
-         + '<div class="subnote">' + cardLine(r.legs.length, cardState(r), r.step) + '</div>'
+         + '<div class="subnote">' + (cardMarketRow(r) ? cardMarketLine(r.odds, r.legs, r) : cardLine(r.legs.length, cardState(r), r.step)) + '</div>'   // build 394
          + '</div>';
   }
   return out;
@@ -12410,7 +12705,8 @@ function renderDailySlips(){
   const _takeLegs = legs => { for(const l of (legs || [])){
       const fx = (l && l.fxid != null) ? l.fxid : (l && l.f && l.f.fxid != null ? l.f.fxid : null);
       const cd = (l && l.code != null) ? String(l.code) : '';
-      if(fx != null && fx !== '') (_placed[String(fx)] = _placed[String(fx)] || []).push(cd);
+      /* build 394 - an issued card is taken before the loop and again inside it, so a pick counts once */
+      if(fx != null && fx !== ''){ const a = (_placed[String(fx)] = _placed[String(fx)] || []); if(a.indexOf(cd) < 0) a.push(cd); }
     } };
   /* The Banker first. Its ISSUED row, not `bankerOf()`: the card a reader is looking at is the one
      that must come out of the pool, and a live re-search can disagree with it. */
@@ -12422,7 +12718,19 @@ function renderDailySlips(){
      showing different cards on the same morning. `daily_slips` is the single copy; the local ledger
      survives only as the tracker's grading history and is re-seeded FROM the shared row, so the two
      can no longer disagree. See the block above `dailyLogRead` for the full diagnosis. */
-  for(const tier of DAILY_TIERS){
+  /* 🔑 BUILD 394 (CARDS-20261226-01) - BUILT VALUE, SAFE, THEN BOLD; SHOWN IN DAILY_TIERS ORDER. Every card already issued
+     today (shared row, or this device's frozen row) takes its matches out of the pool FIRST, so a card built later in
+     the day never repeats a match of a card issued earlier, whatever the order. Each tier's html is collected and the
+     cards are drawn in DAILY_TIERS order after the loop (the `finally` runs on every `continue` too). */
+  for(const t of DAILY_TIERS){
+    const s = dailySharedRow(t);
+    if(s && s.legs && s.legs.length) _takeLegs(s.legs);
+    else if(_frozen[t.key] && _frozen[t.key].legs && _frozen[t.key].legs.length) _takeLegs(_frozen[t.key].legs);
+  }
+  const _tierHtml = Object.create(null);
+  for(const tier of cardBuildOrder()){
+    const _mark = cards.length;
+    try{
     const shared = dailySharedRow(tier);
     if(shared && shared.legs && shared.legs.length){
       /* Mirror it locally so the tracker grades exactly what everyone was shown. Insert-once keeps
@@ -12441,7 +12749,7 @@ function renderDailySlips(){
       const _pk = _today + '|' + tier.key;
       if(fixtureInventoryCurrent() && authUser && !_slipPublishTried[_pk] && fz.build >= DAILY_SHARED_MIN_BUILD){
         _slipPublishTried[_pk] = 1;
-        dailySharedSeedRow(_today, tier, fz, cands)
+        dailySharedSeedRow(_today, tier, fz, cardMarketTier(tier) ? cands.concat(cardMarketSeedCands(cardMarketFixtures())) : cands)   // build 394
           .then(() => dailySharedLoad(_today, true))
           .then(() => renderDailySlips())
           .catch(() => {});
@@ -12465,6 +12773,7 @@ function renderDailySlips(){
                 grader and the tracker; that is its own order, and this line is
                 the half that can be said truthfully without one. */
              + (_sharedSlips.error ? 'Could not read today’s issued cards. Try again shortly.'
+                                   : cardMarketTier(tier) ? CARD_MKT_NONE   // build 394
                                    : 'No card today: priced legs that pass the predictors’ check at ' + Math.round(100 * (dailyVBRule(tier) ? dailyVBRule(tier).floor : DAILY_CARD_FLOOR_LO)) + '%+ do not reach this band.')   // build 368 - one line
              + '</div></div>';
       continue;
@@ -12509,6 +12818,10 @@ function renderDailySlips(){
        The PRICE ladder takes its place: market prices first, engine prices only if no market-priced
        card exists at any floor. */
     let aim = null, step = null, priceStep = null;
+    if(cardMarketTier(tier)){   // build 394 (CARDS-20261226-01) - the market-built card; the old path stays below
+      aim = cardMarketSearch(cardMarketPool(cardMarketFixtures(), _placed), tier);
+      pools = [[]];
+    } else {
     pools = dailyVBRule(tier) ? [dailyEligibleVB(_free.filter(_backed).map(batchChance), tier)]
           : DAILY_FLOOR_STEPS.map(st => dailyEligible(_free.filter(_backed).map(batchChance), floorsForTier(st.floors, tier)));
     for(const pm of DAILY_PRICE_STEPS){
@@ -12522,6 +12835,7 @@ function renderDailySlips(){
       }
       if(aim) break;
     }
+    }   // build 394 - end of the old builder path
     /* 🚨 BUILD 292 — THE BEST-EFFORT SLIP IS GONE. Ken: "never dish odds lower that the expected
        marks." A card headed Bold that pays 5.85 fails the request even with a note attached, and a
        note is not a substitute for not doing it. What survives is best-effort as a MEASUREMENT:
@@ -12556,7 +12870,8 @@ function renderDailySlips(){
          day actually offers. */
       /* build 292 — two different reasons, and they must not read alike. Build 256's rule: an
          empty day and an unreachable target are not the same fact. Kept to one line each. */
-      body = (ceiling != null)
+      body = aim.note ? '<div class="subnote"><b style="color:var(--gold)">' + escapeHtml(aim.note) + '</b></div>'   // build 394
+        : (ceiling != null)
         ? '<div class="subnote"><b style="color:var(--gold)">' + tier.target.toFixed(2)
           + ' is out of reach today.</b> Best reachable: ' + ceiling.toFixed(2) + '.</div>'
         : '<div class="subnote"><b style="color:var(--gold)">Not enough legs today</b> ('
@@ -12580,8 +12895,8 @@ function renderDailySlips(){
             labelled. It shows PROFIT now, signed. */
       body = '<div class="sliphead">'
            + '<div class="shcell"><span class="k">Bookmaker odds</span><span class="v">' + reached.toFixed(2) + '</span></div>'
-           + '<div class="shcell"><span class="k">' + (legs.some(l => l._mkt != null) ? 'Win chance' : 'Engine win chance') + '</span><span class="v">' + (100 * comb).toFixed(1) + '%</span></div>'
-           + '<div class="shcell"><span class="k">Profit on $10</span><span class="v" style="color:var(--green2)">+$' + (10 * (reached - 1)).toFixed(2) + '</span></div>'
+           + '<div class="shcell"><span class="k">' + (cardMarketTier(tier) ? 'Chance it pays' : legs.some(l => l._mkt != null) ? 'Win chance' : 'Engine win chance') + '</span><span class="v">' + (100 * comb).toFixed(1) + '%</span></div>'
+           + '<div class="shcell"><span class="k">' + (cardMarketTier(tier) ? 'Top profit on $10' : 'Profit on $10') + '</span><span class="v" style="color:var(--green2)">+$' + (10 * (reached - 1)).toFixed(2) + '</span></div>'
            + '</div>'
            /* build 267 — today's legs are tappable too. Ken asked for "the matches on the slip",
               and this is the card he looks at every morning; the past cards are the smaller half. */
@@ -12598,7 +12913,7 @@ function renderDailySlips(){
                + '<span class="lgodds">' + ((l._real != null && l._real > 1) ? (+l._real).toFixed(2) : '') + '</span></div></button>').join('')
            /* 🔑 BUILD 355 (WO-61 scope 5) — one line, the same function every other surface uses.
               A freshly built card has no grade yet, so its state is always the default. */
-           + '<div class="subnote">' + cardLine(legs.length, 'open', (step && step.key) || 'primary') + '</div>'
+           + '<div class="subnote">' + (cardMarketTier(tier) ? cardMarketLine(reached, legs, null) : cardLine(legs.length, 'open', (step && step.key) || 'primary')) + '</div>'   // build 394
            /* 🚨 BUILD 296 — THE STEP IS NOW SAID ON THE CARD, AND UNTIL THIS BUILD IT WAS NOT.
               The ladder's own comment claims "which step answered is carried through to the card,
               because a slip built from the wider range is a different claim from one built at the
@@ -12638,7 +12953,11 @@ function renderDailySlips(){
     /* BUILD 250 — `tier.blurb` is gone. It restated the target and the leg count, which the header
        and the legs line already carry. Ken: "there are too much writings there." */
     cards += '<div class="card"><h2>' + escapeHtml(tier.name) + '</h2>' + body + '</div>';
+    } finally {
+      _tierHtml[tier.key] = cards.slice(_mark); cards = cards.slice(0, _mark);   // build 394
+    }
   }
+  cards += DAILY_TIERS.map(t => _tierHtml[t.key] || '').join('');   // build 394 - Safe, Value, Bold as before
   /* BUILD 250 — the long footer moved into a <details>. Ken: "there are too much writings there."
      COLLAPSED, NOT DELETED: every clause in it is an honesty obligation (which floors, why a
      fallback exists, what is excluded and why, that the tiers are chosen rather than measured) and
@@ -12646,14 +12965,12 @@ function renderDailySlips(){
      making the card unreadable. */
   box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today\u2019s slips</div>' + navBar + cards
     + '<details class="subnote"><summary style="cursor:pointer">How these are built</summary>'
-    + 'Targets 3.00 / 5.00 / 10.00. <b>Floors are per selection and measured</b> - each is the lowest '
-    + 'confidence at which that selection still lands as often as it claims, over 15,022 walk-forward '
-    + 'fixtures. If the primary floors cannot fill a tier, a wider calibrated range is tried and the '
-    + 'card says so. Draw No Bet is excluded because a voided leg makes the payout indeterminate; '
-    + 'BTTS No is excluded because it has no honest threshold at any confidence. BTTS and Over rank '
-    + 'ahead of Under. Odds are real bookmaker prices, so a tier target is a PRICE and not a win '
-    + 'chance; the two differ by the bookmaker\'s margin. '
-    + 'bookmaker price will differ. Tiers are a product choice, not a measured result.</details>';
+    /* build 394 (CARDS-20261226-01) - the footer describes the market-built cards */
+    + 'Value 5.00\u20137.50 and Safe 3.00\u20134.50, at real bookmaker prices. Each leg is the most likely side of a '
+    + 'match\'s win, draw no bet or double chance market, never a straight win under 50%. The chances are the '
+    + 'bookmakers\' own, with their margin taken out. A draw no bet leg shows the chance of a win or a draw, because a '
+    + 'draw returns its stake. One match per league. No card when no mix lands in the band. '
+    + 'Bold 10.00\u201312.50 is built separately, from the engine\'s picks.</details>';
   wire();
   try{ renderDailyTracker(); }catch(e){ try{ console.warn('tracker:', e); }catch(_){ } }
 }
@@ -13155,12 +13472,14 @@ function tipRankedRows(market, days){
        both the live lists and `tipsFrozenSeed`, so the issued day and the tab cannot disagree. */
     if(!engineBacksFixture(L, f)) continue;
     const P=fxPredict(L,f);
-    if(!P){ if(market==='winner'&&f.pick&&TIP_RESULT_CODES.indexOf(f.pick)>=0) rows.push({L,f,sel:pickLabel(f.pick,f.home,f.away),prob:f.prob,tag:'',code:f.pick}); continue; }
+    if(!P){ if(market==='winner'&&f.pick&&TIP_RESULT_CODES.indexOf(f.pick)>=0&&tipWinnerAdjust(f, null, { code: f.pick, prob: f.prob })) rows.push({L,f,sel:pickLabel(f.pick,f.home,f.away),prob:f.prob,tag:'',code:f.pick}); continue; }   // build 394 - hold-back
     if(market==='winner'){   // build 368 - the result rung at the Strong bar; a goals pick is the Goals tab's
       /* a published pick is the record's answer and is never re-priced (build 199) */
       const lp = (f.frozen && f.pick && f.prob != null) ? { code: f.pick, prob: f.prob } : ladderPick(P, f.home, f.away, L);
       if(!lp || TIP_RESULT_CODES.indexOf(lp.code) < 0) continue;
-      rows.push({L,f,sel:pickLabel(lp.code,f.home,f.away),prob:lp.prob,tag:'',code:lp.code});
+      const tw = tipWinnerAdjust(f, P, lp);   // build 394 - DNB swap, and the 15-point hold-back
+      if(!tw) continue;
+      rows.push({L,f,sel:pickLabel(tw.code,f.home,f.away),prob:tw.prob,tag:'',code:tw.code});
       continue;
     }
     const tp=tipPickFor(market,P,f,L);
