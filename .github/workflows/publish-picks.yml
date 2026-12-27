@@ -68,7 +68,10 @@ jobs:
     # the board had been written, and the `summary` line (publish.mjs:373-382) carrying
     # newPredictions, board.notPassed and issuedRowsToday was lost exactly when it was needed.
     # 150 leaves the measurement budget intact and lets the script own its own failure.
-    timeout-minutes: 150  # build 324: the publisher measures every competition's bar before it publishes
+    timeout-minutes: 175  # build 324: the publisher measures every competition's bar before it publishes (build 395: next-day step and card check added)
+    outputs:   # build 395 - the card check (robot/publish.mjs cardAudit); plain words, no secrets
+      cards_missing: ${{ steps.robot.outputs.missing }}
+      cards_report: ${{ steps.robot.outputs.report }}
     steps:
       - uses: actions/checkout@v4
 
@@ -81,6 +84,7 @@ jobs:
         run: npm install --no-save --no-audit --no-fund playwright-core@1.63.0
 
       - name: Open the app as the publisher
+        id: robot
         working-directory: robot
         env:
           MM_PUBLISHER_EMAIL: ${{ secrets.MM_PUBLISHER_EMAIL }}
@@ -97,9 +101,12 @@ jobs:
   # A SEPARATE job, deliberately: it needs `issues: write`, and the publisher job holds the
   # publisher's credentials. Keeping them apart means the token that can open an issue never sits
   # in the same job as the sign-in secrets, and this job is given no secrets at all.
+  #
+  # BUILD 395, STANDING RULE (Ken, 2026-12-27): a skipped Safe or Value card is never silent. This job also runs when
+  # the run passed but the card check found one missing, or when the run hit its time limit, and the comment says which card and why.
   report-failure:
-    needs: publish
-    if: failure()
+    needs: [gate, publish]
+    if: always() && (failure() || needs.gate.result == 'cancelled' || needs.publish.result == 'cancelled' || needs.publish.outputs.cards_missing == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -110,9 +117,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           REPO: ${{ github.repository }}
+          RESULT: ${{ needs.publish.result }}
+          CARDS: ${{ needs.publish.outputs.cards_report }}
         run: |
           set -euo pipefail
           TITLE='Publisher robot run failed'
+          CARDS="${CARDS:-- The card check did not run, so the Safe and Value cards of today are not confirmed.}"
+          if [ "$RESULT" = "success" ]; then
+          BODY="The publisher run finished, but a Safe or Value card is missing or could not be checked.
+
+          Run: $RUN_URL
+
+          Card check:
+          $CARDS
+
+          Opened automatically by the Publish picks workflow."
+          else
           BODY="The scheduled publisher did not complete.
 
           Run: $RUN_URL
@@ -122,7 +142,11 @@ jobs:
           successful run will carry no issued forecast. Picks are never backfilled automatically
           after kick-off, by design, so a missed window is not recoverable by re-running later.
 
+          Card check:
+          $CARDS
+
           Opened automatically by the Publish picks workflow."
+          fi
           EXISTING=$(gh issue list --repo "$REPO" --state open --search "$TITLE in:title" \
             --json number --jq '.[0].number // empty')
           if [ -n "$EXISTING" ]; then

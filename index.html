@@ -1630,7 +1630,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 394;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 395;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -4385,6 +4385,7 @@ async function loadFixturePresentation(){
   _archiveRead=fullRecord?'loaded':'window';
   {const cl=_coldLoadState();cl.accepted=true;cl.retries=0;cl.last=null;cl.epoch++;cl.pending=false;clearTimeout(cl.timer);cl.timer=null;cl.token=null;}
   publicReadFinish('analysis',attempt,cards.size?'loaded':'empty',{asOf:_presentationAsOf,until:_presentationUntil});
+  try{detailForecastArrived();}catch(_){}   // build 395
    _presentationLeanSnapshot=_leans;
   renderFixtures();renderFavs();renderTips();refreshDataChip();
   loadLeans();   // build 362 - the frozen Leans of this edition, not awaited
@@ -4438,6 +4439,7 @@ async function loadFixturePresentation(){
    _boardRecord={state:'failed',why,payload:null,computedAt:null,build:null,at:Date.now()};}
   renderFixtures();
   publicReadFinish('analysis',attempt,'failed');
+  try{detailForecastArrived();}catch(_){}   // build 395
  }})();attempt.promise=run;try{return await run;}finally{if(publicReadCurrent('analysis',attempt))attempt.promise=null;}
 }
 /* Public detail panels consume only the bounded published edition. They never fit a model,
@@ -4729,7 +4731,7 @@ if(guestLocked()) return; // build 374 C2 B4 - the guest card, not the pick hero
   {const ep=document.getElementById('earlyPop');if(ep)ep.remove();$('heroPick').classList.remove('early-hero');$('heroConf').classList.remove('early-hero');}   // build 374 C12
   if(_mps.boardOnly&&f&&f.pick&&!(p&&p.pick)){$('heroPick').textContent='Early: '+pickLabel(f.pick,f.home,f.away);$('heroPick').insertAdjacentHTML('beforeend',' <button type="button" class="early-bang" aria-label="What is an early pick?" onclick="earlyInfo(event)">!</button>');$('heroConf').textContent=probabilityPercent(f.prob,0)+' early probability';$('heroPick').classList.add('early-hero');$('heroConf').classList.add('early-hero');}   // build 374 C12 - Ken: a ! on the match page explains Early
   else if(_mps.lean){$('heroPick').textContent=(_mps.cached?'Cached Lean: ':'Lean: ')+leanSelection(_mps.lean.c,f.home,f.away);$('heroConf').textContent=Math.round(_mps.lean.q*100)+'% Lean probability';}
-  else{$('heroPick').textContent=_mps.withheld&&!(p&&p.pick)?'No pick':_mps.withheld?'Withheld':(p&&!p.pick)||(f&&f.gated==='withheld')?'No pick':_mps.boardOnly?'Early: '+pickLabel(f.pick,f.home,f.away):_mps.code==='nostub'?'No qualifying pick':_mps.provenanceUnavailable?'Published pick unavailable':_mps.archiveStatus?PICK_STATUS[_mps.code].label:_mps.specific?absenceLabel(_mps):_mps.availability==='checking'?'Checking…':_mps.availability!=='loaded'?'No qualifying pick':(_mps.gate==='low'||_mps.gate==='nobase')?absenceLabel(_mps):_mps.informational?'Informational':'No pick';$('heroConf').textContent='';}
+  else{$('heroPick').textContent=_mps.withheld&&!(p&&p.pick)?'No pick':_mps.withheld?'Withheld':(p&&!p.pick)||(f&&f.gated==='withheld')?'No pick':_mps.boardOnly?'Early: '+pickLabel(f.pick,f.home,f.away):_mps.code==='loading'?'Loading forecast\u2026':_mps.code==='nostub'?'No qualifying pick':_mps.provenanceUnavailable?'Published pick unavailable':_mps.archiveStatus?PICK_STATUS[_mps.code].label:_mps.specific?absenceLabel(_mps):_mps.availability==='checking'?'Checking…':_mps.availability!=='loaded'?'No qualifying pick':(_mps.gate==='low'||_mps.gate==='nobase')?absenceLabel(_mps):_mps.informational?'Informational':'No pick';$('heroConf').textContent='';}
 }
 function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
  const a=f._displayCard&&f._displayCard.analysis||{},same=kind==='prediction';
@@ -4746,7 +4748,7 @@ function renderPublishedAnalysis(L,f,p=null,kind='prediction'){
   const detailIssued=!!(fixturePrediction&&fixturePrediction.pick),detailRebuilt=!!(fixturePrediction&&fixturePrediction.build===RECONSTRUCTED);
   const _mps = _hps.issued===detailIssued&&_hps.rebuilt===detailRebuilt&&_hps.hasVector===!!v?_hps:presentationState(L, f, fixturePrediction,v); const _ln = _mps.lean;
   { const status=publishedStatusChip(f,_mps,fixturePrediction);
-    $('outcomeRows').innerHTML=(v||status?'<div style="margin:2px 0 10px"><span class="pub-status">'+status+'</span>'+(v?fixtureBarHtml({pW:v.pW,pD:v.pD,pL:v.pL}):'')+'</div>':'')+(v?probRow(esc(fixturePrediction?fixturePrediction.home:f.home),v.pW)+probRow('Draw',v.pD)+probRow(esc(fixturePrediction?fixturePrediction.away:f.away),v.pL):empty(f._pickUnavailable?'Result probabilities could not load.':'Result probabilities not published.')); }
+    $('outcomeRows').innerHTML=(v||status?'<div style="margin:2px 0 10px"><span class="pub-status">'+status+'</span>'+(v?fixtureBarHtml({pW:v.pW,pD:v.pD,pL:v.pL}):'')+'</div>':'')+(v?probRow(esc(fixturePrediction?fixturePrediction.home:f.home),v.pW)+probRow('Draw',v.pD)+probRow(esc(fixturePrediction?fixturePrediction.away:f.away),v.pL):empty(f._pickUnavailable?'Result probabilities could not load.':_mps.code==='loading'?'Loading result probabilities\u2026':'Result probabilities not published.')); }
  $('acc-result').classList.remove('hidden');
  $('resultSide').textContent='';$('formNote').classList.add('hidden');
  const xh=fixturePrediction&&typeof fixturePrediction.xg_home==='number'?fixturePrediction.xg_home:a.xg_home,xa=fixturePrediction&&typeof fixturePrediction.xg_away==='number'?fixturePrediction.xg_away:a.xg_away;
@@ -7320,16 +7322,43 @@ const PICK_STATUS = {
     why:'This device has no current access to the published forecast record for this competition, so nothing about a pick is known for this match.' },
   unread: { label:'Unavailable',
     why:'The published forecast record has not been read on this device yet, so this match has no established status.' },
+  /* build 395 - Ken's Coventry v Chelsea, 27 Dec: opened before the forecasts were in, the page said there was none */
+  loading: { label:'Loading\u2026',
+    why:'The forecast for this match is still loading.' },
   failed: { label:'Unavailable',
     why:'Published forecast record could not be read. Its status is unknown.' },
   rebuilt: { label:'rebuilt',
     why:'Rebuilt from a later model after the match, not a forecast issued before kick-off. It is not graded and is not counted in the accuracy record.' }
 };
+/* build 395 - true while the published forecasts have been asked for, or are about to be, and have not arrived. */
+function forecastsLoading(){
+  if(!supa) return false;
+  if(fixtureRawCurrent()) return !_leaguesLoadedAt;
+  const s = publicReadState('analysis').state;
+  return s === 'idle' || s === 'loading' || _coldLoadState().pending === true;
+}
+/* The forecasts arrived (or the read failed) while a match page was still waiting for them: draw that page again from
+   the row that is now in hand. The page stays the same history entry, so Back still goes where it went. */
+let _detailQuiet = false;
+function detailForecastArrived(){
+  const d = _publishedDetail;
+  if(!d || d.gen !== _analysisGeneration || curView !== 'detail' || !d.f || !d.f._cardUnread || forecastsLoading()) return false;
+  let L = d.L, f = null;
+  for(const id of Object.keys(afState.leagues || {})){
+    const x = afState.leagues[id], y = x && (x.upcoming || []).find(q => String(q.fxid) === String(d.f.fxid) && !q._cardUnread);
+    if(y){ L = x; f = y; break; }
+  }
+  _detailQuiet = true;
+  setTimeout(() => { _detailQuiet = false; }, 0);          // openFixture reaches its page within this turn
+  if(f) openFixture(L.id, f); else showPublishedFixture(L, d.f);
+  return true;
+}
 function pickStatusCode(L, f){
   if(!f) return 'failed';
   /* MM-PD - matchDetail sets _pickUnavailable only when the issued record could not be read and the card
      itself carries no prediction. That is an unread record, so the status is unknown, not "no pick". */
   if(f._pickUnavailable) return 'failed';
+  if(f._cardUnread) return forecastsLoading() ? 'loading' : (!fixtureRawCurrent() && !(_presentationUntil > Date.now())) ? 'failed' : 'nostub';   // build 395
   /* A presentation row proves things only while the edition it came from is still live. An expired
      edition and a failed board read are both "unknown", and neither may pass for "no pick". */
   if(f._presentation && f._displayCard){
@@ -7387,7 +7416,7 @@ function presentationFacts(L, f, prediction){
   const withheld=code==='withheld';
   const exceptional=fixtureExceptionalStatus(f), expired=forecastDisplayExpired(f);
   const rebuilt=prediction===undefined?!!(f&&f.pick&&pickIsRebuilt(f)):!!(prediction&&prediction.build===RECONSTRUCTED);
-  const provenanceUnavailable=!issued&&['failed','nostub','noauthority','unread'].includes(code);
+  const provenanceUnavailable=!issued&&['failed','nostub','noauthority','unread','loading'].includes(code);
   const checking=status==='pending'||status==='loading'||!!(f&&f._presentation&&_leans===_presentationLeanSnapshot);
   const unavailable=readError||!supa||status==='failed'||!!(f&&f._pickUnavailable)||!!(f&&f.pick&&!issued&&code!=='boardgate');   // build 374 C9 - a board suggestion is not a missing pick
   const availability=unavailable?'unavailable':checking?'checking':status==='loaded'?'loaded':'unavailable';
@@ -7414,6 +7443,7 @@ function presentationState(L, f, prediction, vector){
     :state.expired?'Pick expired. Original forecast retained.'
     :state.rebuilt?'Rebuilt after the match. Not an issued forecast.'
     :state.issued?'Published pick. Probabilities are not guarantees.'
+    :state.code==='loading'?PICK_STATUS.loading.why   // build 395
     :state.provenanceUnavailable?'Published prediction unavailable.'
     :state.lean?(state.cached?'Cached Lean. '+state.reason:'Lean. Not an issued Strong pick.')
     :state.boardOnly?'Early pick. It can change before it is published.'   // build 374 C12
@@ -8666,6 +8696,7 @@ function restoreNavigationTree(tree){
   }
 }
 function prepareNavigation(){
+  if(_detailQuiet) return;   // build 395 - the open page redraws itself, it is not a new page
   if(!_navPrepared && (curView==='detail'||curView==='legal')){captureNavigation();_navPrepared=true;}
 }
 function navigationRetains(view){
@@ -10356,14 +10387,14 @@ async function publicOddsMerge(byFx, fxids){
 
 async function dailyOddsLoad(day, fxids){
   if(!cloudEnabled() || !supa || !fxids || !fxids.length){
-    _dailyOdds = { day: day, byFx: {}, loaded: true }; return _dailyOdds;
+    _dailyOdds = { day: day, byFx: {}, loaded: true, asked: new Set() }; return _dailyOdds;   // build 395 - nothing asked for yet
   }
-  const byFx = {};
+  const byFx = {}, read = new Set(), pub = isPublisher();   // build 395 - ids whose request answered, and only those a known publisher asked for: a read made before the sign-in is confirmed is asked again
   /* Build 366: without current raw authority the view cannot answer, so the edition's prices are
      the source and no raw request is made. */
   if(!fixtureRawCurrent() && !isPublisher()){
     try{ await publicOddsMerge(byFx, fxids); }catch(_){}
-    _dailyOdds = { day: day, byFx: byFx, loaded: true };
+    _dailyOdds = { day: day, byFx: byFx, loaded: true, asked: new Set(), failed: new Set() };
     return _dailyOdds;
   }
   for(let i = 0; i < fxids.length; i += 150){
@@ -10380,6 +10411,7 @@ async function dailyOddsLoad(day, fxids){
             .in('fxid', fxids.slice(i, i + 150));
     }catch(e){ q = null; }
     if(!q || q.error) continue;
+    for(const id of fxids.slice(i, i + 150)) read.add(String(id));
     for(const sn of (q.data || [])){
       /* Captures taken AFTER kick-off are not a price anyone could have taken. */
       if(sn.mins_to_kick == null || sn.mins_to_kick < 0) continue;
@@ -10387,8 +10419,44 @@ async function dailyOddsLoad(day, fxids){
     }
   }
   try{ await cardPinnacleMerge(byFx, fxids); }catch(e){}   // build 394 (CARDS-20261226-01) - Pinnacle, publisher only
-  _dailyOdds = { day: day, byFx: byFx, loaded: true };
+  _dailyOdds = { day: day, byFx: byFx, loaded: true, asked: pub ? read : new Set(), failed: new Set() };   // build 395 - see dailyOddsMissing
   return _dailyOdds;
+}
+/* BUILD 395 - A CARD IS BUILT ONLY WHEN EVERY MATCH OF THE DAY HAS BEEN PRICED. The prices were read once, as soon as the
+   issued rows were in hand, and on the robot's same-day runs that is BEFORE the match list has loaded: 26 Dec 23:22 UTC
+   asked for 16 matches of 28 (the ones already on a card or a tip) and never for the rest, so one usable match was left
+   for Safe and the day had none. The publisher now asks for what is missing once the list is in. Two tries, then the
+   day goes on with what it has, as before. Publisher only: no other device builds a card. */
+function dailyOddsMissing(){
+  if(!_dailyOdds.loaded || !_dailyOdds.asked || _dailyOdds.day !== slipToday() || !isPublisher() || !fixtureInventoryCurrent()) return [];
+  return cardMarketFixtures().map(c => c.f.fxid).filter(id => !_dailyOdds.asked.has(String(id)));
+}
+let _dailyOddsTopUp = null;
+function dailyOddsTopUp(ids){
+  if(_dailyOddsTopUp) return _dailyOddsTopUp;
+  const held = _dailyOdds;
+  const run = async () => {
+    for(let i = 0; i < ids.length; i += 150){
+      const part = ids.slice(i, i + 150);
+      let ok = false;
+      for(let n = 0; n < 2; n++){
+        let q = null;
+        try{
+          q = await fixtureTable(ODDS_LATEST_VIEW)
+                .select('fxid,mins_to_kick,h,d,a,o15,u15,o25,u25,o35,u35,bttsy,bttsn,dc1x,dc12,dcx2,dnbh,dnba,htft').in('fxid', part);
+        }catch(e){ q = null; }
+        if(!q || q.error) continue;
+        for(const sn of (q.data || [])) if(sn.mins_to_kick != null && sn.mins_to_kick >= 0) held.byFx[sn.fxid] = sn;
+        ok = true; break;
+      }
+      if(!ok){ held.failed = held.failed || new Set(); for(const id of part) held.failed.add(String(id)); }   // said by cardMissingWhy
+    }
+    try{ await cardPinnacleMerge(held.byFx, ids); }catch(e){}
+    for(const id of ids) held.asked.add(String(id));
+    return _dailyOdds;
+  };
+  _dailyOddsTopUp = run().finally(() => { _dailyOddsTopUp = null; });
+  return _dailyOddsTopUp;
 }
 /* ══ BUILD 342 — TODAY'S PRICES HAVE ONE STARTER, AND EVERY TIPS VIEW USES IT (WO-35) ════════════
    Ken, on mobile data: no prices on Winner until he had opened Smart Bet and come back. The only
@@ -10542,10 +10610,13 @@ function dailyOddsIds(){
 }
 function dailyOddsEnsure(){
   const day = slipToday();   // build 384
-  if(_dailyOdds.loaded && _dailyOdds.day === day) return Promise.resolve(_dailyOdds);
+  if(_dailyOdds.loaded && _dailyOdds.day === day){
+    const miss = dailyOddsMissing();   // build 395
+    return miss.length ? dailyOddsTopUp(miss) : Promise.resolve(_dailyOdds);
+  }
   if(_dailyOddsInflight && _dailyOddsInflight.day === day) return _dailyOddsInflight.p;
   const p = dailyOddsLoad(day, dailyOddsIds())
-    .catch(() => (_dailyOdds = { day: day, byFx: {}, loaded: true }));
+    .catch(() => (_dailyOdds = { day: day, byFx: {}, loaded: true, asked: new Set() }));
   _dailyOddsInflight = { day: day, p: p };
   return p;
 }
@@ -10732,8 +10803,10 @@ function dailyBestEffort(pool, tier){
      3. Best leg per league, the 14 best leagues by score. Every combination of the tier's legs whose total price is
         inside its band is tried, and the one with the highest product of chances is taken. One league once, one match
         once.
-     4. Value 5.00-7.50 from 2-4 legs, Safe 3.00-4.50 from 2-4 legs (DAILY_TIERS). Built Value, then Safe. A match on
-        an earlier card, the Banker's included, is left out of both. No combination in the band: no card that day.
+     4. Value 5.00-7.50 from 2-4 legs, Safe 3.00-4.50 from 2-4 legs (DAILY_TIERS). BUILD 395: built Safe, then Value,
+        and a match on one other card may be used again with a different pick (`cardLegAllowed`, the rule Bold has: never
+        the same pick or one CARD_PICK_CONFLICTS lists with it, never a third card), and never against that card's pick. Ken, 27 Dec: "2 outcomes
+        of a match can be bet. They must be most likely outcomes." No combination in the band: no card that day.
         BOLD KEEPS ITS OLD BUILDER, band and match rule, as in build 393 (the new Bold lost in the replay). It is
         built last.
      5. WHAT THE CARD SAYS. A draw no bet leg that draws is void: its stake comes back and the card pays the other
@@ -10754,7 +10827,8 @@ function dailyBestEffort(pool, tier){
    engine's strong-read gate (`engineBacksFixture`, build 288; see CARD_MKT_ENGINE_BACKED). They judge the engine, and
    these legs are chosen on the market's numbers. The AI predictors review these legs in the hidden tests instead. */
 const CARDS_MARKET_BUILD = 394;
-const CARD_MKT_ORDER = ['value', 'safe'];
+/* build 395 - Safe first. Ken, 27 Dec: "Safe and value is a must." */
+const CARD_MKT_ORDER = ['safe', 'value'];
 const CARD_MKT_MIN_WIN = 0.50;
 const CARD_MKT_PRICE = [1.15, 3.20];
 const CARD_MKT_TOP = 14;
@@ -10765,7 +10839,7 @@ const CARD_MKT_NONE = 'No card today: no mix of today\u2019s priced favourites l
 function cardMarketTier(tier){ return !!tier && CARD_MKT_ORDER.indexOf(tier.key) >= 0; }
 /* A stored card this builder made (Value or Safe, from this build on). */
 function cardMarketRow(row){ return !!row && +row.build >= CARDS_MARKET_BUILD && cardMarketTier({ key: row.tier }); }
-/* The build order: Value, Safe first, then any other tier (Bold) in its DAILY_TIERS place. Display keeps DAILY_TIERS. */
+/* The build order: Safe, Value (build 395), then any other tier (Bold) in its DAILY_TIERS place. Display keeps DAILY_TIERS. */
 function cardBuildOrder(){
   const at = t => { const i = CARD_MKT_ORDER.indexOf(t.key); return i < 0 ? CARD_MKT_ORDER.length : i; };
   return DAILY_TIERS.map((t, i) => ({ t: t, i: i })).sort((x, y) => (at(x.t) - at(y.t)) || (x.i - y.i)).map(x => x.t);
@@ -10863,6 +10937,9 @@ function cardMarketPick(items, tier){
    Replayed with a published pick as its proxy it removes about half the fixtures and about a quarter of the cards, so
    it is off: these legs are chosen on the market's numbers. One word changes it. */
 const CARD_MKT_ENGINE_BACKED = false;
+/* BUILD 395 - the robot's last run that can add to a Lagos day starts at 17:17 UTC on that day. */
+const CARD_MKT_WAIT = 'Not issued yet. It can still come later today.';
+function cardMayStillIssue(day, now){ const end = Date.parse(day + 'T17:45:00Z'); return isFinite(end) && now < end; }
 function cardMarketFixtures(){
   const today = slipToday(), smap = scoreMap(), out = [];
   for(const L of footballLeagues()){
@@ -10878,27 +10955,54 @@ function cardMarketFixtures(){
   }
   return out;
 }
+/* BUILD 395 - may this pick join a match another card already holds? The day's sharing rule (`cardLegAllowed`), and
+   never the opposite side of the other card's pick: two cards must not bet against each other. */
+function cardMarketShareOk(placed, fxid, code){
+  if(!cardLegAllowed(placed, fxid, code)) return false;
+  for(const p of ((placed && placed[String(fxid)]) || [])) if((p === '12' && code === 'X') || (p === 'X' && code === '12')) return false;   // opposites; a win and '12' are two different picks, which Ken allows
+  for(const p of ((placed && placed[String(fxid)]) || [])){ const row = MAIN_PICK_AGAINST[p]; if(row && row.indexOf(String(code)) >= 0) return false; }
+  return true;
+}
 /* The app's pool: one leg per match from the day's fixtures. Gates in the order they are asked. */
-function cardMarketPool(cands, placed){
-  const seen = new Set(), out = [];
+function cardMarketPool(cands, placed, why){   // build 395 - `why` counts what each gate left out, for cardMissingWhy
+  const seen = new Set(), out = [], cut = k => { if(why) why[k] = (why[k] || 0) + 1; };
   for(const c of (cands || [])){
     const f = c && c.f; if(!f || f.fxid == null) continue;
     const id = String(f.fxid);
     if(seen.has(id)) continue;
     seen.add(id);
-    if(placed && placed[id] && placed[id].length) continue;          // on an earlier card today (Banker included)
-    if(!predictsComp(c.L)) continue;                                  // build 327
-    if(fixtureEvidence(c.L, f) < DAILY_MIN_TEAM_HISTORY) continue;   // build 277
-    if(backableEvidence(f) < DAILY_MIN_BACKABLE_HISTORY) continue;   // build 331
+    if(!predictsComp(c.L)){ cut('league'); continue; }                                  // build 327
+    if(fixtureEvidence(c.L, f) < DAILY_MIN_TEAM_HISTORY){ cut('history'); continue; }   // build 277
+    if(backableEvidence(f) < DAILY_MIN_BACKABLE_HISTORY){ cut('history'); continue; }   // build 331
     const sn = (_dailyOdds.loaded && _dailyOdds.byFx) ? _dailyOdds.byFx[f.fxid] : null;
-    const leg = cardMarketLegs(sn).find(x => !opposesMainPick(f, x.code));   // build 386
-    if(!leg) continue;
+    const leg = cardMarketLegs(sn).find(x => !opposesMainPick(f, x.code) && cardMarketShareOk(placed, f.fxid, x.code));   // build 386; sharing build 395
+    if(!leg){ cut(!sn ? (_dailyOdds.asked && (!_dailyOdds.asked.has(id) || (_dailyOdds.failed && _dailyOdds.failed.has(id))) ? 'unread' : 'price') : cardMarketLegs(sn).length ? 'clash' : 'range'); continue; }
     const sel = leg.code === '1D' ? f.home + ' (DNB)' : leg.code === '2D' ? f.away + ' (DNB)' : pickLabel(leg.code, f.home, f.away);
     out.push({ key: c.key, L: c.L, f: f, lid: c.L ? c.L.id : null, code: leg.code, market: CARD_MKT_MARKET[leg.code],
                sel: sel, prob: leg.chance, _mkt: leg.chance, pay: leg.pay, _real: leg.price, score: leg.score,
                rank: DAILY_MARKET_RANK({ code: leg.code, market: CARD_MKT_MARKET[leg.code] }) });
   }
   return out;
+}
+/* BUILD 395 - why the slip day has no card of this tier, in one line. Ken, 27 Dec: a skipped Safe must say why. Reads
+   only; `rows` are the day's issued rows. It asks the same functions that build the card, so it cannot disagree with them. */
+function cardMissingWhy(tierKey, rows){
+  const tier = DAILY_TIERS.filter(t => t.key === tierKey)[0];
+  if(!tier) return 'unknown card';
+  if(!fixtureInventoryCurrent()) return 'the match list was not loaded';
+  if(!_dailyOdds.loaded || _dailyOdds.day !== slipToday()) return 'the prices were not loaded';
+  const open = cardMarketFixtures(), placed = Object.create(null), why = {};
+  for(const r of (rows || [])) if(r && (r.tier === 'banker' || DAILY_TIERS.some(t => t.key === r.tier)))
+    for(const l of (r.legs || [])) if(l && l.fxid != null) (placed[String(l.fxid)] = placed[String(l.fxid)] || []).push(String(l.code));
+  if(!open.length) return 'no match is left to kick off on that day';
+  const pool = cardMarketPool(open, placed, why), hit = cardMarketSearch(pool, tier);
+  const words = { league: 'in a league the app does not predict', history: 'too little team history', price: 'no bookmaker price', unread: 'price could not be read',
+                  range: 'no pick in the price range', clash: 'only against the main pick or another card' };
+  const cuts = Object.keys(words).filter(k => why[k]).map(k => why[k] + ' ' + words[k]).join(', ');
+  const head = open.length + ' match(es) still to start, ' + pool.length + ' usable from ' + new Set(pool.map(x => String(x.lid))).size + ' league(s)'
+             + (cuts ? ' (left out: ' + cuts + ')' : '') + '. ';
+  return head + (hit.legs.length ? 'A card paying ' + hit.reached.toFixed(2) + ' can be built, but it was not saved.'
+                                 : 'No mix of ' + tier.minLegs + ' to ' + tier.maxLegs + ' lands in ' + tier.band[0].toFixed(2) + ' to ' + tier.band[1].toFixed(2) + '.');
 }
 /* One tier's card, in the shape the card loop reads (`legs`, `reached`, `pool`), plus `note` when nothing fits. */
 function cardMarketSearch(pool, tier){
@@ -10911,9 +11015,17 @@ function cardMarketSearch(pool, tier){
 /* What the results read last saw of a leg's fixture: { status, date, time, gh, ga }. Written by `sharedResultsLoad`. */
 const _sharedFxSeen = new Map();
 /* A leg whose match is off: { word, isVoid }, or null. `word` is the provider's state (Postponed, Abandoned ...).
-   `isVoid` is Ken's 48-hour rule through the same `pickPlayState` the tips use, and only when the match is known to be
-   off or moved, so a late result feed never voids a leg. The daily cards store no kick-off time, so the fixture's own
+   BUILD 395 - `off`: Ken, 27 Dec, a leg is void as soon as its match shows Postponed or Cancelled. It replaces the 48-hour
+   wait of build 349 for those two states, on every card. `isVoid` is still the 48-hour rule through the same
+   `pickPlayState` the tips use, for an abandoned or suspended match: a late result feed never voids a leg. `moved`: the new
+   kick-off is 48 hours or more after the first one, which already settles it. The daily cards store no kick-off time, so the fixture's own
    time of day is used with the leg's stored date. */
+/* Legs dated from this day stay void once their match is moved 48 hours or more, whatever build issued the card, so a card
+   settled on a postponed match is not reopened when the match gets its new date. Older cards keep the grading they had. */
+const CARD_VOID_FROM = '2026-12-26';
+function cardLegVoid(l, off, marketRow){
+  return !!(off && (off.off || ((off.moved || off.isVoid) && (marketRow || String((l && l.d) || '') >= CARD_VOID_FROM))));
+}
 function cardLegOff(l, nowMs){
   if(!l || l.fxid == null) return null;
   const id = String(l.fxid), read = _sharedResReads.get(id), f = _sharedFxSeen.get(id);
@@ -10922,7 +11034,11 @@ function cardLegOff(l, nowMs){
   const k0 = pickOriginalKick(pred), k1 = fixtureCurrentKick(f);
   const moved = k0 != null && k1 != null && (k1 - k0) >= VOID_AFTER_HOURS * 3600000;
   if(!word && !moved) return null;
-  return { word: word || 'Moved', isVoid: pickPlayState(pred, f, nowMs) === 'void' };
+  /* BUILD 395 - a leg stored without its kick-off time (before 395) is moved for sure only when the new kick-off is 48 hours
+     past the END of its first day; otherwise the 48-hour clock below decides, as before. */
+  const kEnd = l.t ? k0 : Date.parse(String(l.d || '').slice(0, 10) + 'T23:59:00Z');
+  const movedForSure = moved && (k1 - kEnd) >= VOID_AFTER_HOURS * 3600000;
+  return { word: word || 'Moved', off: ['PST','CANC'].includes(normStatus(f.status)), moved: movedForSure, isVoid: pickPlayState(pred, f, nowMs) === 'void' };
 }
 /* The one line under a Value or Safe card. `g` is the graded row, or null on a card just built. */
 function cardMarketLine(odds, legs, g){
@@ -11222,7 +11338,7 @@ async function dailySharedSeed(day, tier, legs, reached, step){
   if(!cloudEnabled() || !supa || !authUser || !isPublisher()) return false;
   const row = { day: day, tier: tier.key, odds: +reached.toFixed(4), build: APP_BUILD,
                 step: step || 'primary',
-                legs: legs.map(l => ({ fxid: l.f.fxid, d: l.f.date, h: l.f.home, a: l.f.away,
+                legs: legs.map(l => ({ fxid: l.f.fxid, d: l.f.date, t: l.f.time || '', h: l.f.home, a: l.f.away,   // build 395 - t, for the 48-hour rule
                                        code: l.code, market: l.market, p: +l.prob.toFixed(4),
                                        lid: l.L ? +l.L.id : null,   // build 329
                                        o: +dailyLegOdds(l).toFixed(4) })) };   // build 381: no m field, see slipLegMarketChance
@@ -11960,7 +12076,7 @@ function dailyLogRecord(tier, legs, reached, floorStep, effort){
                  Value card showed legs of 1.62/1.24/1.50/1.66/1.24 - a product of 6.15 - beneath a
                  total of 5.00. **The card contradicted itself, and the legs were the fair prices Ken
                  has twice said he does not want.** */
-              legs: legs.map(l => ({ fxid: l.f.fxid, d: l.f.date, h: l.f.home, a: l.f.away,
+              legs: legs.map(l => ({ fxid: l.f.fxid, d: l.f.date, t: l.f.time || '', h: l.f.home, a: l.f.away,
                                      code: l.code, market: l.market, p: +l.prob.toFixed(4),
                                      lid: l.L ? +l.L.id : null,
                                      o: +dailyLegOdds(l).toFixed(4) })) });   // build 381: no m field, see slipLegMarketChance
@@ -12007,12 +12123,13 @@ function dailyLogGrade(rows){
        re-fetched and no new source is consulted; the number simply stops being thrown away. */
     const legScores = r.legs.map(()=>null);
     const legAvailability=r.legs.map(l=>{const read=_sharedResReads.get(String(l.fxid));return unresolved90Fixture(l.fxid)||read&&read.available===false?'unavailable':read&&read.observedAt!=null&&Date.now()-read.observedAt>=SHARED_RES_TTL_MS?'stale':'current-or-pending';});
-    /* build 394 - a postponed match is named on every card; it is settled as void (48 hours) on Value and Safe
-       cards from this build on. Older cards and Bold keep the grading they had. */
+    /* build 394 - a postponed match is named on every card. BUILD 395 - and it is void at once, on every card
+       (`cardLegVoid`). The leg leaves the card at its own price when the card's odds are the product of its legs' prices. */
     const legOff = r.legs.map(l => cardLegOff(l)), _mktRow = cardMarketRow(r);
+    const _prod = r.legs.reduce((s, l) => s * (+l.o > 1 ? +l.o : NaN), 1), _byPrice = _mktRow || Math.abs(_prod / r.odds - 1) < 0.01;
     for(const l of r.legs){
-      if(_mktRow && legOff[r.legs.indexOf(l)] && legOff[r.legs.indexOf(l)].isVoid){
-        legGrades[r.legs.indexOf(l)] = 'void'; settled++; won++; voidOdds *= 1 / (+l.o); continue;
+      if(cardLegVoid(l, legOff[r.legs.indexOf(l)], _mktRow)){
+        legGrades[r.legs.indexOf(l)] = 'void'; settled++; won++; voidOdds *= (_byPrice ? 1 / (+l.o) : l.p != null ? l.p : 1); continue;
       }
       const m = sharedResultFor(l,res);
       if(!m) continue;
@@ -12328,6 +12445,8 @@ function dailyFrozenCard(tier, r, isShared){
     + '<div class="shcell"><span class="k">' + (cardMarketRow(_row) ? 'Chance it pays' : legs.some(l => slipLegMarketChance(_row, l) != null) ? 'Win chance' : 'Engine win chance') + '</span><span class="v">' + (100 * comb).toFixed(1) + '%</span></div>'
     + '</div>'
     + (realTotal ? '' : '<div class="subnote"><b style="color:var(--gold)">' + SLIP_NO_PRICE + '</b></div>')
+    + (realTotal && g.hadVoid && !g.allVoid && !g.lost && !cardMarketRow(_row) ? '<div class="subnote">A leg voided, so the card pays '
+        + paid.toFixed(2) + ', not ' + odds.toFixed(2) + '.</div>' : '')   // build 395
     + legs.map((l, i) => {
         const lg = g.legGrades ? g.legGrades[i] : null;
         const mark = lg === 'hit' ? '<span style="color:var(--green2)">&#10003;</span>'
@@ -12371,7 +12490,7 @@ function dailyFrozenCard(tier, r, isShared){
        longer changes any wording: the uniformity promise was one of the four lines Ken struck, and
        a card that asserts nothing about other devices cannot assert it falsely (build 300's worry
        answered by saying less rather than by saying it more carefully). */
-    + '<div class="subnote">' + (cardMarketRow(_row) ? cardMarketLine(odds, legs, g) : cardLine(legs.length, cardState(g), g.step)) + '</div>';   // build 394
+    + '<div class="subnote">' + (cardMarketRow(_row) ? cardMarketLine(odds, legs, g) : g.hit && g.hadVoid && !g.allVoid ? 'Every other leg won.' : cardLine(legs.length, cardState(g), g.step)) + '</div>';   // build 394
 }
 function dailyPastCards(day){
   const rows = dailyLogGrade(dailySharedDayRows(day));   // build 325 - never this device's log
@@ -12443,11 +12562,11 @@ function dailyPastCards(day){
            }).join('')
          /* A slip that contained a voided leg did NOT pay the price on its card. Build 248 fixed the
             arithmetic; this says so on the row itself, because a silent re-price is its own defect. */
-         + (realTotal && r.hadVoid && !r.allVoid && !cardMarketRow(r) ? '<div class="subnote">A leg voided — paid at ' + paid.toFixed(2)
+         + (realTotal && r.hadVoid && !r.allVoid && !r.lost && !cardMarketRow(r) ? '<div class="subnote">A leg voided — paid at ' + paid.toFixed(2)
                         + ', not ' + r.odds.toFixed(2) + '.</div>' : '')
          /* 🔑 BUILD 355 (WO-61 scope 5) — the same one line today's card carries, from the same
             function, so a past day and today cannot word the same fact differently. */
-         + '<div class="subnote">' + (cardMarketRow(r) ? cardMarketLine(r.odds, r.legs, r) : cardLine(r.legs.length, cardState(r), r.step)) + '</div>'   // build 394
+         + '<div class="subnote">' + (cardMarketRow(r) ? cardMarketLine(r.odds, r.legs, r) : r.hit && r.hadVoid && !r.allVoid ? 'Every other leg won.' : cardLine(r.legs.length, cardState(r), r.step)) + '</div>'   // build 394
          + '</div>';
   }
   return out;
@@ -12595,7 +12714,7 @@ function renderDailySlips(){
      the render is synchronous, so a cold tab kicks the fetch off and paints a waiting state that
      still carries the day navigation (build 256). `loaded` is set even on failure, so an outage
      falls through to engine prices - labelled - rather than waiting forever. */
-  if(!_dailyOdds.loaded || _dailyOdds.day !== slipToday()){   // build 384
+  if(!_dailyOdds.loaded || _dailyOdds.day !== slipToday() || dailyOddsMissing().length){   // build 384; every match priced, build 395
     dailyOddsEnsure().then(() => renderDailySlips());   // build 342 - the shared starter, never a second fetch
     box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today’s slips</div>' + navBar
       + '<div class="subnote"><span class="spinner"></span>Reading today’s bookmaker prices…</div>';
@@ -12617,7 +12736,7 @@ function renderDailySlips(){
      Two reads of the same localStorage key per render is the kind of waste that only shows on a
      slow phone, and the lock asserts there is exactly one. */
   const _log = isPublisher() ? dailyLogRead() : [], _today = slipToday();   // build 325; build 384 slipToday - the publisher's own log only
-  if(!cands.length){
+  if(!cands.length && !(isPublisher() && cardMarketFixtures().length)){   // build 395 - Safe and Value do not need an engine pick
     /* \u2550\u2550 BUILD 256 \u2014 THIS BRANCH USED TO DELETE THE LOOK-BACK \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
        Ken, 2026-09-01: "there were predictions there today and the buttons to see previous bets
        were there, suddenly, this evening has none of that."
@@ -12718,7 +12837,7 @@ function renderDailySlips(){
      showing different cards on the same morning. `daily_slips` is the single copy; the local ledger
      survives only as the tracker's grading history and is re-seeded FROM the shared row, so the two
      can no longer disagree. See the block above `dailyLogRead` for the full diagnosis. */
-  /* 🔑 BUILD 394 (CARDS-20261226-01) - BUILT VALUE, SAFE, THEN BOLD; SHOWN IN DAILY_TIERS ORDER. Every card already issued
+  /* 🔑 BUILD 394 (CARDS-20261226-01), order changed in 395 - BUILT SAFE, VALUE, THEN BOLD; SHOWN IN DAILY_TIERS ORDER. Every card already issued
      today (shared row, or this device's frozen row) takes its matches out of the pool FIRST, so a card built later in
      the day never repeats a match of a card issued earlier, whatever the order. Each tier's html is collected and the
      cards are drawn in DAILY_TIERS order after the loop (the `finally` runs on every `continue` too). */
@@ -12773,7 +12892,7 @@ function renderDailySlips(){
                 grader and the tracker; that is its own order, and this line is
                 the half that can be said truthfully without one. */
              + (_sharedSlips.error ? 'Could not read today’s issued cards. Try again shortly.'
-                                   : cardMarketTier(tier) ? CARD_MKT_NONE   // build 394
+                                   : cardMarketTier(tier) ? (cardMayStillIssue(_today, Date.now()) ? CARD_MKT_WAIT : CARD_MKT_NONE)   // build 394; 395 - a later robot run can still issue it
                                    : 'No card today: priced legs that pass the predictors’ check at ' + Math.round(100 * (dailyVBRule(tier) ? dailyVBRule(tier).floor : DAILY_CARD_FLOOR_LO)) + '%+ do not reach this band.')   // build 368 - one line
              + '</div></div>';
       continue;
@@ -13007,6 +13126,7 @@ function renderBankerFrozen(row, label, box){
   const l = row.legs[0], r = open[0], r2 = open[1];   // `l` is read by the preview's own copy of the next line
   const btn = $('bankerOpen'); if(btn && r) btn.addEventListener('click', () => openFixture(r.L.id, r.f));
   const btn2 = $('bankerOpen2'); if(btn2 && r2) btn2.addEventListener('click', () => openFixture(r2.L.id, r2.f));
+  bankerLegKeys(row.legs, open);   // build 395 - the leg is the button
 }
 function bankerFrozenLeg(row, l, i, open){
   const _bkPx = storedLegPrice(l, row.build);      // build 351 - a bookmaker's price, or null
@@ -13023,47 +13143,42 @@ function bankerFrozenLeg(row, l, i, open){
      and otherwise `realOddsChip` draws a live one or nothing. */
   const g = tipsGradeLegs([l])[0] || { grade:null, score:null };
   const r = tipsResolveFixture(l.d, l.h, l.a);
-  const status = g.grade === 'hit'  ? '<span style="color:var(--green2)">Won</span>'
-               : g.grade === 'miss' ? '<span style="color:var(--red)">Lost</span>'
-               : g.grade === 'void' ? '<span style="color:var(--gold)">Void</span>'
-               : legNotGraded(g.grade, g.score) ? '<span class="muted">Not graded</span>'
-               : '<span class="muted">'+(g.availability==='stale'?'Result unavailable — refresh pending':g.availability==='unavailable'&&(unresolved90Fixture(l.fxid)||!legStillToPlay(l,r&&r.f))?'90-minute result unavailable':'Not settled')+'</span>';
-  const id = i ? 'bankerOpen' + (i + 1) : 'bankerOpen';
+  /* BUILD 395 - Ken, 27 Dec: "The banker looks too much. Just the circle part in red is all I need. The open the match
+     button isn't necessary. Tapping on the card opens it." So a leg is three lines: league and time, teams, pick. The
+     score sits at the right end of the teams line: blank before kick-off, the live chip in play, then the final score,
+     green when the pick won and red when it lost. A match that is off, or whose result cannot be read, says so there. */
   open[i] = r;
-  return '<div class="frow"' + (i ? ' style="margin-top:12px"' : '') + '><span class="muted">' + (r ? escapeHtml(leagueTitle(r.L)) : '') + '</span>'
-    + '<span class="muted">' + escapeHtml(fmtDayShort(kickoffLocalDay(l.d, l.t || ''))) + ' '   // build 385 - B-01
-    + escapeHtml(String(localHM(l.d, l.t||'')))
-    /* 🔑 BUILD 352 (WO-57) — THE LIVE MINUTE, WHICH THIS CARD HAS NEVER CARRIED. `renderBankerFrozen`
-       has drawn its leg with no `liveChip` call since build 334, and WO-53 deliberately left the Tips
-       tab out; Ken ruled it in on 2026-10-17. It sits BESIDE THE KICK-OFF TIME, which is build 342's
-       own placement for every other list row and keeps Ken's rule of 2026-09-25 - the minute played
-       never collides with the odds, which are in the row below this one.
-       NOTHING ELSE WAS NEEDED, and that is the point: `renderTips` already runs `liveResultsTick` over
-       `_sharedSlips.rows`, which carries the `banker` row (`dailySharedFetch` selects every tier for
-       the day), so this leg's fixture is already in `_liveByFx` and the 120-second cycle already
-       re-draws this tab. A second live store would have been the drift this project keeps paying for.
-       🚨 THE SAFETY RULE IS UNCHANGED: `_liveByFx` is DISPLAY ONLY - `liveRowFor` is its only reader,
-       `liveChip` is `liveRowFor`'s only caller, and no live score can reach `_sharedResByKey`,
-       `_sharedResFinal` or a grade. A leg in play still grades null and still reads "Not settled". */
-    + liveChip(l.fxid) + '</span></div>'
-    + '<div style="font-weight:700;margin:4px 0">' + crest(l.h) + escapeHtml(String(l.h))
-    + ' v ' + crest(l.a) + escapeHtml(String(l.a)) + '</div>'
-    + '<div class="frow"><span>' + escapeHtml(String(l.market || 'Winner')) + ': '
-    + '<b style="color:var(--gold)">' + escapeHtml(String(chipCode(l.code))) + '</b></span>'
-    + '<span><span class="predchip sm">' + probabilityPercent(l.p,0) + '</span> '   // build 342 - a gap, as the live card has
-    /* 🔑 BUILD 351 (WO-44) - the stored price is shown only if it IS a bookmaker's price
-       (`storedLegPrice`); otherwise the live chip, which is a real price or nothing. A pre-351 row
-       whose `o` is 1/p shows no price at all rather than a fair one dressed as a market quote. */
-    + (_bkPx != null ? '<span class="predchip sm">@ ' + _bkPx.toFixed(2) + '</span>'
-                  : realOddsChip(l.fxid, l.code)) + '</span></div>'   // build 329
-    + '<div class="frow"><span class="muted">Result</span><span>' + status
-    + (g.score ? ' <span class="muted">' + escapeHtml(String(g.score)) + '</span>' : '') + '</span></div>'
-    + (r ? '<button class="sfchip" id="' + id + '" style="margin-top:8px">Open this match</button>' : '')
-    /* 🔑 BUILD 353 (WO-58) — NOTHING FOLLOWS THE BUTTON. The stored `odds` of the row is not read
-       by this renderer at all any more, so the Banker's own figure cannot reach the screen even as a
-       quoted number inside a sentence. That is the rule stated structurally rather than conditionally
-       - build 351's reason for deleting `fairOdds` instead of leaving it unread. */
-    ;
+  const live = liveChip(l.fxid), off = cardLegOff(l), col = { hit:'var(--green2)', miss:'var(--red)', void:'var(--gold)' }[g.grade];
+  const say = off && !g.score ? off.word : g.score || g.grade ? ''
+            : g.availability === 'unavailable' && (unresolved90Fixture(l.fxid) || !legStillToPlay(l, r && r.f)) ? '90-minute result unavailable'
+            : g.availability === 'stale' && !legStillToPlay(l, r && r.f) ? 'Result unavailable — refresh pending' : '';
+  const score = live || (g.score ? '<b' + (col ? ' style="color:' + col + '"' : '') + '>' + escapeHtml(String(g.score)) + '</b>'
+              : say ? '<span class="muted" style="font-weight:400;font-size:.72rem">' + escapeHtml(say) + '</span>' : '');
+  return bankerLegHtml({ i: i, league: r ? leagueTitle(r.L) : '', day: kickoffLocalDay(l.d, l.t || ''), time: localHM(l.d, l.t || ''),
+    h: l.h, a: l.a, score: score, market: l.market || 'Winner', code: l.code, prob: probabilityPercent(l.p, 0),
+    /* build 351 - the stored price only if it IS a bookmaker's price; otherwise the live chip, or nothing */
+    price: _bkPx != null ? '<span class="predchip sm">@ ' + _bkPx.toFixed(2) + '</span>' : realOddsChip(l.fxid, l.code),
+    tap: !!r || l.fxid != null });
+}
+/* One Banker leg, for the issued card and the live one. */
+function bankerLegHtml(o){
+  return '<div class="bkleg" id="bankerOpen' + (o.i ? o.i + 1 : '') + '"' + (o.tap ? ' role="button" tabindex="0" aria-label="' + escapeHtml('Open ' + o.h + ' v ' + o.a) + '"' : '')
+    + ' style="' + (o.tap ? 'cursor:pointer;' : '') + (o.i ? 'margin-top:12px' : '') + '">'
+    + '<div class="frow"><span class="muted">' + escapeHtml(o.league) + '</span><span class="muted">' + escapeHtml(fmtDayShort(o.day)) + ' ' + escapeHtml(String(o.time)) + '</span></div>'
+    + '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:700"><span style="flex:1;min-width:0">' + crest(o.h) + escapeHtml(String(o.h)) + ' v ' + crest(o.a) + escapeHtml(String(o.a)) + '</span>'
+    + (o.score ? '<span class="bkscore" style="flex:none;max-width:45%;text-align:right">' + o.score + '</span>' : '') + '</div>'
+    + '<div class="frow"><span>' + escapeHtml(String(o.market)) + ': <b style="color:var(--gold)">' + escapeHtml(String(chipCode(o.code))) + '</b></span>'
+    + '<span><span class="predchip sm">' + o.prob + '</span> ' + o.price + '</span></div></div>';
+}
+/* The leg is the button, so it keeps the button's id (`bankerOpen`, `bankerOpen2`) and the click lines stay as they were:
+   the preview builder reads them word for word. Enter and Space do what a tap does. A leg whose match is not in the
+   loaded lists opens by its id. */
+function bankerLegKeys(legs, open){
+  legs.forEach((l, i) => {
+    const el = $('bankerOpen' + (i ? i + 1 : '')); if(!el) return;
+    el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); } });
+    if(open && !open[i] && l.fxid != null) el.addEventListener('click', () => openFixtureById(l.fxid));
+  });
 }
 function renderBanker(){
   const box=$('bankerCard'); if(!box) return;
@@ -13113,17 +13228,13 @@ function renderBanker(){
   box.innerHTML = `<div class="card" style="border:1px solid var(--gold)">
       <h2>\u26A1 ${escapeHtml(label)} \u2014 banker</h2>` + legs.map((x, i) => {
     const {L,f} = x, mk = x.market || pickMarket(x.pick) || 'Winner';
-    return `<div class="frow"${i ? ' style="margin-top:12px"' : ''}><span class="muted">${escapeHtml(leagueTitle(L))}</span>
-        <span class="muted">${escapeHtml(fmtDayShort(kickoffLocalDay(f.date, f.time)))} ${escapeHtml(localHM(f.date,f.time))}</span></div>
-      <div style="font-weight:700;margin:4px 0">${crest(f.home)}${escapeHtml(f.home)} v ${crest(f.away)}${escapeHtml(f.away)}</div>
-      <div class="frow"><span>${escapeHtml(mk)}: <b style="color:var(--gold)">${escapeHtml(chipCode(x.pick))}</b></span>
-        <span><span class="predchip sm">${(100*x.prob).toFixed(0)}%</span>
-              ${realOddsChip(f.fxid, x.pick)}</span></div>
-      <button class="sfchip" id="bankerOpen${i ? i + 1 : ''}" style="margin-top:8px">Open this match</button>`;
+    return bankerLegHtml({ i: i, league: leagueTitle(L), day: kickoffLocalDay(f.date, f.time), time: localHM(f.date, f.time), h: f.home, a: f.away,
+      score: liveChip(f.fxid), market: mk, code: x.pick, prob: (100*x.prob).toFixed(0) + '%', price: realOddsChip(f.fxid, x.pick), tap: true });   // build 395
   }).join('') + (legs.length > 1 ? bankerPairLine(b.odds) : '') + `</div>`;
   const {L,f} = b, two = legs[1];
   const btn=$('bankerOpen'); if(btn) btn.addEventListener('click',()=>openFixture(L.id,f));
   const btn2 = $('bankerOpen2'); if(btn2 && two) btn2.addEventListener('click', () => openFixture(two.L.id, two.f));
+  bankerLegKeys(legs);
 }
 
 function renderTipTabs(){ const box=$('tipTabs'); if(!box) return;
@@ -13167,7 +13278,7 @@ function renderTips(){
   /* build 342 - today's prices, for every Tips view and not only Smart Bet. Started once the issued rows
      are in hand, so their legs are in the id list; the re-render cannot loop because `loaded` is set. */
   if(_sharedSlips.loaded && _sharedSlips.day === slipToday()
-     && !(_dailyOdds.loaded && _dailyOdds.day === slipToday()))
+     && (!(_dailyOdds.loaded && _dailyOdds.day === slipToday()) || dailyOddsMissing().length))   // build 395
     dailyOddsEnsure().then(() => renderTips()).catch(() => {});
   if(_sharedSlips.loaded) sharedResultsTick(() => renderTips());   // build 325
   /* build 350 — the live minute and score for this tab's own legs. Started from the same place and
@@ -24795,6 +24906,9 @@ async function loadCloudLeagues(force){
          and the WeakMap keys the object, not its contents — build 106's own note at the `afFetch`
          site says the same. */
       if(L.upcoming.length || L.matches.length){ registerLeagueDampen(L); leagues[L.id]=L; order.push(L.id); }
+      /* BUILD 395 - a good read with nothing usable in it (Coppa Italia, 27 Dec: only postponed ties left once its last
+         result was over 10 days old) is resting, like a read of zero rows. Counted as missing, it refused every league. */
+      else restingIds[f0.lid]=1;
     }
     {
       /* BUILD 215 — THE BACKSTOP, and it is the half that cannot be argued with. `_loadIssues`
@@ -24977,6 +25091,7 @@ async function loadCloudLeagues(force){
         localStorage.setItem('mm_fdmig','1');
       } }catch(e){}
       _leaguesLoadedAt = Date.now();
+      try{ detailForecastArrived(); }catch(_){}   // build 395 - a match page opened before the slate was in
       /* BUILD 299 - the day is issued as soon as the whole slate is in hand, NOT when someone
          happens to open the Tips tab. `tipsFrozenEnsure` seeds from `collectUpcoming`, which drops
          a fixture once it finishes, so a first issue at 20:00 publishes only what is left of the
@@ -26273,11 +26388,14 @@ function ensureLeagueFromScore(s){
   const L = afState.leagues[s.lid];
   if(!(fixtureRawCurrent()))L._presentation=true;
   let f = L.upcoming.find(x=>x.fxid===s.fxid);
+  /* build 395 - a scores row with no edition card never replaces the edition's own row for that match */
+  if(!s._displayCard&&!fixtureRawCurrent()&&f&&f._displayCard&&!f._cardUnread)return {L,f};
   if(s._displayCard||!fixtureRawCurrent()){
     // A same-fixture league row may carry a different edition's prediction.
     // Only the selected card and history matching its provenance may supply a claim.
     const card=s._displayCard||{...s,prediction:null};
-    const published={...fixturePresentationRow(card,null),_displayEdition:s._displayEdition||null};
+    /* build 395 - `_cardUnread`: no edition card came with this row, so its missing prediction proves nothing yet */
+    const published={...fixturePresentationRow(card,null),_displayEdition:s._displayEdition||null,_cardUnread:!s._displayCard};
     if(f){const i=L.upcoming.indexOf(f);L.upcoming[i]=published;}else L.upcoming.push(published);
     f=published;
   }else if(!f){f={fxid:s.fxid,date:s.date,time:s.time,home:s.home,away:s.away,status:s.status,_presentation:!fixtureRawCurrent()};L.upcoming.push(f);}

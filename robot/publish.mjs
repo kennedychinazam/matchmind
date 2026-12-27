@@ -31,6 +31,7 @@
    app reported an archive failure. MM_DRY_RUN=1 runs signed out for local testing and fails only if the
    app does not load. */
 import { chromium } from 'playwright-core';
+import { appendFileSync } from 'node:fs';
 import { openPublisherBrowser } from './session.mjs';
 
 const APP_URL  = process.env.MM_APP_URL || 'https://kennedychinazam.github.io/matchmind/';
@@ -374,9 +375,14 @@ async function issueNextDay(page, today) {
     await page.evaluate(() => { renderTips(); });
     await sleep(15000);
     const issued = await page.evaluate(async (d) => {
-      const r = await dailySharedFetch(d);
-      return { error: r.error || null, tiers: (r.rows || []).map(x => x.tier + ':' + (x.legs || []).length + ':' + x.build).sort() };
+      const r = await dailySharedFetch(d), rows = r.rows || [], why = {};
+      /* BUILD 395 - why a Safe or Value card is missing, asked while the app is still on that day (see cardAudit) */
+      for (const t of ['safe', 'value']) if (!r.error && !rows.some(x => x.tier === t && (x.legs || []).length)) {
+        try { why[t] = typeof cardMissingWhy === 'function' ? cardMissingWhy(t, rows) : null; } catch (e) { why[t] = null; }
+      }
+      return { error: r.error || null, tiers: rows.map(x => x.tier + ':' + (x.legs || []).length + ':' + x.build).sort(), why };
     }, day);
+    nextDayWhy = issued.why;
     log('next-day slips', { day, agreementUsable: s.agreeUsable, issued });
     if (issued.error) throw new Error('could not read back the next-day slips: ' + issued.error);
     if (!issued.tiers.length) log('WARN: no card was issued for ' + day + ' (no fixtures, or none passed the rules)');
@@ -387,6 +393,88 @@ async function issueNextDay(page, today) {
   }
 }
 
+/* BUILD 395 - THE CARD CHECK. Ken, 2026-12-27: "ensure this mistake never happens again (skipping safe card), put it on
+   record." STANDING RULE: after every run, passed or failed, read back the Safe and Value rows of today and of tomorrow.
+   A missing row is written to the publisher issue with its reason (the report-failure job reads the two outputs below).
+   Tomorrow is due only from the run that starts at 08:00 UTC or later (nextDayWanted); before that it says "not due yet".
+   It only reads. It never issues a card, never fails a run that published, and stops after CARD_CHECK_MS. */
+const CARD_CHECK_MS = 60 * 1000;
+let nextDayWhy = null;
+const cardText = (v) => String(v == null ? '' : v).replace(/[^\s@]+@[^\s@]+/g, '(hidden)').replace(/[\r\n`]+/g, ' ').slice(0, 300);
+async function cardAudit(page, today, failure) {
+  const h = ND_RUN_START.getUTCHours();
+  const days = [{ day: today, name: 'Today', due: true }, { day: lagosNextDay(today), name: 'Tomorrow', due: nextDayWanted() || (h >= 12 && h < 23) }];
+  const lines = [];
+  let missing = 0;
+  for (const d of days) {
+    if (!d.due) { lines.push(d.name + ' (' + d.day + '): not due yet.'); continue; }
+    let r = null;
+    try {
+      r = await Promise.race([page.evaluate(async (day) => {
+        const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const t0 = Date.now();
+        let q = null, raw = false;
+        /* One failed read is not a missing card. An answer from the public copy (no publisher access) counts as a failed try. */
+        for (let n = 0; n < 3; n++) {
+          let x = null, ok = true;
+          try {
+            x = await Promise.race([(async () => {
+              if (typeof fixtureAccess === 'function') ok = !!(await fixtureAccess());
+              return dailySharedFetch(day);
+            })(), wait(15000).then(() => ({ error: 'the read took too long' }))]);
+          } catch (e) { x = { error: String((e && e.message) || e) }; }
+          const own = ok && (typeof fixtureRawCurrent !== 'function' || !!fixtureRawCurrent());
+          if (!q || !x.error) { q = x; raw = own; }
+          if (!x.error && own) break;
+          if (n < 2) await wait(3000);
+        }
+        const rows = q.rows || [], out = { error: q.error || null, have: {}, why: {}, raw };
+        for (const t of ['safe', 'value']) out.have[t] = rows.some(x => x.tier === t && (x.legs || []).length > 0);
+        /* after a stopped next-day step the prices in hand can still be tomorrow's; this only reads */
+        if (!out.error && !(out.have.safe && out.have.value) && slipToday() === day && typeof dailyOddsEnsure === 'function') {
+          try { await Promise.race([dailyOddsEnsure(), wait(Math.max(0, Math.min(20000, 55000 - (Date.now() - t0))))]); } catch (e) { /* the reason below says so */ }
+        }
+        for (const t of ['safe', 'value']) {
+          if (!out.error && !out.have[t] && slipToday() === day && typeof cardMissingWhy === 'function') {
+            try { out.why[t] = cardMissingWhy(t, rows); } catch (e) { /* the fallback words below are used */ }
+          }
+        }
+        return out;
+      }, d.day), sleep(CARD_CHECK_MS).then(() => ({ error: 'no answer from the app' }))]);
+    } catch (e) { r = { error: String((e && e.message) || e) }; }
+    if (!r || r.error) {
+      missing++;
+      lines.push(d.name + ' (' + d.day + '): the cards could not be read (' + cardText(r && r.error) + ').' + (failure ? ' The run stopped: ' + cardText(failure) : ''));
+      continue;
+    }
+    for (const t of ['safe', 'value']) {
+      const name = t === 'safe' ? 'Safe' : 'Value';
+      if (r.have[t]) { lines.push(d.name + ' (' + d.day + '): ' + name + ' is issued.'); continue; }
+      missing++;
+      if (r.raw === false) {
+        lines.push(d.name + ' (' + d.day + '): ' + name + ' is not confirmed. Only the public copy could be read, and it can be a few minutes old.'
+          + (d.day !== today && nextDayWhy && nextDayWhy[t] ? ' From the next-day step: ' + cardText(nextDayWhy[t]) : '') + (failure ? ' The run stopped: ' + cardText(failure) : ''));
+        continue;
+      }
+      const why = r.why[t] || (d.day !== today && nextDayWhy && nextDayWhy[t])
+        || (d.day !== today && !nextDayWanted() ? 'the 09:17 UTC run did not issue it. The 23:17 UTC run tries again.' : '');
+      lines.push(d.name + ' (' + d.day + '): ' + name + ' is MISSING. ' + (failure ? 'The run stopped: ' + cardText(failure) + ' ' : '')
+        + (why ? cardText(why) : failure ? '' : 'The app gave no reason.'));
+    }
+  }
+  return { missing, text: lines.map((x) => '- ' + x.trim()).join('\n') };
+}
+async function reportCards(page, today, failure) {
+  let a = null;
+  try { a = await cardAudit(page, today, failure); }
+  catch (e) { a = { missing: 1, text: '- The card check itself failed: ' + cardText((e && e.message) || e) }; }
+  log((a.missing ? 'WARN: card check, something is missing' : 'card check: Safe and Value are in place') + '\n' + a.text);
+  if (!process.env.GITHUB_OUTPUT) return a;
+  try { appendFileSync(process.env.GITHUB_OUTPUT, 'missing=' + (a.missing ? 'true' : 'false') + '\nreport<<MM_CARDS_END\n' + a.text + '\nMM_CARDS_END\n'); }
+  catch (e) { log('WARN: the card check could not be handed to the issue job'); }
+  return a;
+}
+
 async function main() {
   if (!DRY_RUN && (!EMAIL || !PASSWORD)) throw new Error('MM_PUBLISHER_EMAIL and MM_PUBLISHER_PASSWORD must be set');
   const today = new Date().toLocaleDateString('en-CA', { timeZone: TIMEZONE });
@@ -394,9 +482,9 @@ async function main() {
   log('start', { app: APP_URL, dryRun: DRY_RUN, channel: CHANNEL, today, before });
 
   const {browser,context:ctx} = await openPublisherBrowser(chromium,CHANNEL,TIMEZONE);
-  let code = 0;
+  let code = 0, page = null, failure = null;   // build 395 - both are read by the card check in `finally`
   try {
-    let page = watchPage(ctx.pages()[0] || await ctx.newPage());
+    page = watchPage(ctx.pages()[0] || await ctx.newPage());
     await openApp(page);
 
     if (!DRY_RUN) {
@@ -529,12 +617,16 @@ async function main() {
       if (end.archiveFailed) problems.push('the app reported an archive failure');
       if (end.archiveDenied) problems.push('the database refused the archive write');
       if (end.duplicates) problems.push(end.duplicates + ' duplicate matches in memory');
-      if (problems.length) { log('FAILED: ' + problems.join('; ')); code = 1; }
+      if (problems.length) { log('FAILED: ' + problems.join('; ')); code = 1; failure = problems.join('; '); }
       else log('OK');
     } else {
       log('DRY RUN complete (signed out: nothing is expected to publish)');
     }
+  } catch (e) {
+    failure = String((e && e.message) || e);
+    throw e;
   } finally {
+    if (!DRY_RUN) await reportCards(page, today, failure);   // build 395 - never throws
     await browser.close(); // Destroy the whole per-run context, including its authentication state.
   }
   return code;
