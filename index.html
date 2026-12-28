@@ -1630,7 +1630,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 395;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 397;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -2358,6 +2358,7 @@ function _glPoolState(){
     if(!L || !Array.isArray(L.matches) || L.matches.length < 200) continue;
     if(L.sport && L.sport !== 'football') continue;
     if(xrComp(L) || !predictsComp(L)) continue;
+    if(NEW_LEAGUES_397.has(String(id))) continue;   // build 397 - the pool stays as fitted
     ls.push(L); sig += id + ':' + L.matches.length + ',';
   }
   if(_glPool && sig === _glSig) return _glPool;
@@ -8136,6 +8137,7 @@ function xrState(){
   const all = [];
   for(const id of Object.keys(afState.leagues || {})){
     const L = afState.leagues[id]; if(!L || L.sport && L.sport !== 'football') continue;
+    if(NEW_LEAGUES_397.has(String(id))) continue;   // build 397 - the rating stays as backtested
     for(const m of (L.matches || [])) if(m && m.hg != null && m.ag != null) all.push({lid:+L.id, date:m.date, home:m.home, away:m.away, hg:m.hg, ag:m.ag, round:m.round, season:m.season});
   }
   _xrState = XR.build(all); _xrAt = _leaguesLoadedAt;
@@ -10964,7 +10966,7 @@ function cardMarketShareOk(placed, fxid, code){
   return true;
 }
 /* The app's pool: one leg per match from the day's fixtures. Gates in the order they are asked. */
-function cardMarketPool(cands, placed, why){   // build 395 - `why` counts what each gate left out, for cardMissingWhy
+function cardMarketPool(cands, placed, why, every){   // build 395 - `why` counts what each gate left out, for cardMissingWhy; build 396 - `every`: all allowed legs of a match, not only its best
   const seen = new Set(), out = [], cut = k => { if(why) why[k] = (why[k] || 0) + 1; };
   for(const c of (cands || [])){
     const f = c && c.f; if(!f || f.fxid == null) continue;
@@ -10975,14 +10977,84 @@ function cardMarketPool(cands, placed, why){   // build 395 - `why` counts what 
     if(fixtureEvidence(c.L, f) < DAILY_MIN_TEAM_HISTORY){ cut('history'); continue; }   // build 277
     if(backableEvidence(f) < DAILY_MIN_BACKABLE_HISTORY){ cut('history'); continue; }   // build 331
     const sn = (_dailyOdds.loaded && _dailyOdds.byFx) ? _dailyOdds.byFx[f.fxid] : null;
-    const leg = cardMarketLegs(sn).find(x => !opposesMainPick(f, x.code) && cardMarketShareOk(placed, f.fxid, x.code));   // build 386; sharing build 395
-    if(!leg){ cut(!sn ? (_dailyOdds.asked && (!_dailyOdds.asked.has(id) || (_dailyOdds.failed && _dailyOdds.failed.has(id))) ? 'unread' : 'price') : cardMarketLegs(sn).length ? 'clash' : 'range'); continue; }
-    const sel = leg.code === '1D' ? f.home + ' (DNB)' : leg.code === '2D' ? f.away + ' (DNB)' : pickLabel(leg.code, f.home, f.away);
-    out.push({ key: c.key, L: c.L, f: f, lid: c.L ? c.L.id : null, code: leg.code, market: CARD_MKT_MARKET[leg.code],
-               sel: sel, prob: leg.chance, _mkt: leg.chance, pay: leg.pay, _real: leg.price, score: leg.score,
-               rank: DAILY_MARKET_RANK({ code: leg.code, market: CARD_MKT_MARKET[leg.code] }) });
+    const legs = cardMarketLegs(sn).filter(x => !opposesMainPick(f, x.code) && cardMarketShareOk(placed, f.fxid, x.code));   // build 386; sharing build 395
+    if(!legs.length){ cut(!sn ? (_dailyOdds.asked && (!_dailyOdds.asked.has(id) || (_dailyOdds.failed && _dailyOdds.failed.has(id))) ? 'unread' : 'price') : cardMarketLegs(sn).length ? 'clash' : 'range'); continue; }
+    for(const leg of (every ? legs : legs.slice(0, 1))){
+      const sel = leg.code === '1D' ? f.home + ' (DNB)' : leg.code === '2D' ? f.away + ' (DNB)' : pickLabel(leg.code, f.home, f.away);
+      out.push({ key: c.key, L: c.L, f: f, lid: c.L ? c.L.id : null, code: leg.code, market: CARD_MKT_MARKET[leg.code],
+                 sel: sel, prob: leg.chance, _mkt: leg.chance, pay: leg.pay, _real: leg.price, score: leg.score,
+                 rank: DAILY_MARKET_RANK({ code: leg.code, market: CARD_MKT_MARKET[leg.code] }) });
+    }
   }
   return out;
+}
+/* BUILD 396 - SAFE AND VALUE CHOSEN TOGETHER. Ken, 27 Dec: "Safe and value is a must." On 28 Dec Safe was built first and
+   took the two matches Value needed, so Value was missing while a pair existed (Safe 3.05 with Value 5.01).
+   Asked only when neither card is issued yet. Safe then Value (build 395) stays the answer whenever it fills both. When it
+   does not, every allowed leg is tried, one league once per card, both cards inside their bands, a shared match only with a
+   different allowed pick, and the pair with the highest sum of chances wins. No such pair: null, and build 395's order
+   stands, so Safe is never given up to wait for Value. `prob` is the chance step 3 ranks on. */
+/* The most likely mixes kept per card, a guard for slow devices. */
+const CARD_MKT_PAIR_KEEP = 20000;
+function cardMarketMixes(items, tier){
+  const by = new Map(); let out = [], least = 0;
+  for(const x of (items || []).slice().sort((p, q) => q.score - p.score)){
+    const k = String(x.lid), g = by.get(k);
+    if(g) g.push(x);
+    else if(by.size < CARD_MKT_TOP) by.set(k, [x]);
+  }
+  const G = [...by.values()], pick = [], lo = tier.band[0], hi = tier.band[1];
+  const top = Math.max(1, ...G.map(g => Math.max(...g.map(x => x._real))));
+  const best = () => out.sort((a, b) => b.chance - a.chance);
+  const walk = (i, o, p) => {
+    if(p < least) return;                                    // another leg can only lower the chance
+    if(pick.length >= tier.minLegs && o >= lo && o <= hi){
+      out.push({ legs: pick.slice(), odds: o, chance: p });
+      if(out.length >= 2 * CARD_MKT_PAIR_KEEP){ out = best().slice(0, CARD_MKT_PAIR_KEEP); least = out[out.length - 1].chance; }
+    }
+    if(pick.length >= tier.maxLegs || o * Math.pow(top, tier.maxLegs - pick.length) < lo) return;
+    for(let j = i; j < G.length; j++) for(const x of G[j]){
+      if(o * x._real > hi) continue;
+      pick.push(x); walk(j + 1, o * x._real, p * x.prob); pick.pop();
+    }
+  };
+  walk(0, 1, 1);
+  return best().slice(0, CARD_MKT_PAIR_KEEP);
+}
+function cardMarketPair(cands, placed){
+  const tier = k => DAILY_TIERS.filter(t => t.key === k)[0], S = tier('safe'), V = tier('value');
+  const add = legs => { const m = Object.assign({}, placed); for(const l of legs){ const id = String(l.f.fxid); m[id] = (m[id] || []).concat(l.code); } return m; };
+  const first = cardMarketPick(cardMarketPool(cands, placed), S);
+  if(first.legs.length && cardMarketPick(cardMarketPool(cands, add(first.legs)), V).legs.length) return null;   // build 395's order fills both
+  const pool = cardMarketPool(cands, placed, null, true), vs = cardMarketMixes(pool, V);
+  if(!vs.length) return null;
+  /* For each leg, one bit per Value mix that may not stand beside it, so the best allowed Value is found without
+     comparing every pair of mixes (that took a minute on one replayed day). */
+  const has = new Map(), bars = new Map(), words = Math.ceil(vs.length / 32);
+  vs.forEach((v, i) => { for(const l of v.legs){ const a = has.get(l); if(a) a.push(i); else has.set(l, [i]); } });
+  const barred = a => {
+    let b = bars.get(a);
+    if(!b){
+      b = new Uint32Array(words); bars.set(a, b);
+      const held = add([a]);
+      for(const [l, at] of has) if(String(l.f.fxid) === String(a.f.fxid) && !cardMarketShareOk(held, l.f.fxid, l.code)) for(const i of at) b[i >>> 5] |= 1 << (i & 31);
+    }
+    return b;
+  };
+  let best = null, sum = 0;
+  for(const s of cardMarketMixes(pool, S)){
+    if(best && s.chance + vs[0].chance <= sum) break;
+    const bs = s.legs.map(barred);
+    for(let i = 0; i < vs.length; i++){
+      if(best && s.chance + vs[i].chance <= sum) break;
+      const w = i >>> 5, m = bs.reduce((q, b) => q | b[w], 0);
+      if(m === -1){ i = w * 32 + 31; continue; }            // all 32 are barred
+      if(!((m >>> (i & 31)) & 1)){ best = [s, vs[i]]; sum = s.chance + vs[i].chance; break; }
+    }
+  }
+  if(!best) return null;
+  const card = m => ({ legs: m.legs.map(l => Object.assign({}, l, { prob: l.pay, _mkt: l.pay })), reached: m.odds, pool: pool.length, note: null });
+  return { safe: card(best[0]), value: card(best[1]) };
 }
 /* BUILD 395 - why the slip day has no card of this tier, in one line. Ken, 27 Dec: a skipped Safe must say why. Reads
    only; `rows` are the day's issued rows. It asks the same functions that build the card, so it cannot disagree with them. */
@@ -10995,14 +11067,15 @@ function cardMissingWhy(tierKey, rows){
   for(const r of (rows || [])) if(r && (r.tier === 'banker' || DAILY_TIERS.some(t => t.key === r.tier)))
     for(const l of (r.legs || [])) if(l && l.fxid != null) (placed[String(l.fxid)] = placed[String(l.fxid)] || []).push(String(l.code));
   if(!open.length) return 'no match is left to kick off on that day';
-  const pool = cardMarketPool(open, placed, why), hit = cardMarketSearch(pool, tier);
+  const both = (rows || []).some(r => r && (r.legs || []).length && cardMarketTier({ key: r.tier })) ? null : cardMarketPair(open, placed);   // build 396
+  const pool = cardMarketPool(open, placed, why), hit = (both && both[tierKey]) || cardMarketSearch(pool, tier);
   const words = { league: 'in a league the app does not predict', history: 'too little team history', price: 'no bookmaker price', unread: 'price could not be read',
                   range: 'no pick in the price range', clash: 'only against the main pick or another card' };
   const cuts = Object.keys(words).filter(k => why[k]).map(k => why[k] + ' ' + words[k]).join(', ');
   const head = open.length + ' match(es) still to start, ' + pool.length + ' usable from ' + new Set(pool.map(x => String(x.lid))).size + ' league(s)'
              + (cuts ? ' (left out: ' + cuts + ')' : '') + '. ';
   return head + (hit.legs.length ? 'A card paying ' + hit.reached.toFixed(2) + ' can be built, but it was not saved.'
-                                 : 'No mix of ' + tier.minLegs + ' to ' + tier.maxLegs + ' lands in ' + tier.band[0].toFixed(2) + ' to ' + tier.band[1].toFixed(2) + '.');
+                                 : 'No mix of ' + tier.minLegs + ' to ' + tier.maxLegs + ' lands in ' + tier.band[0].toFixed(2) + ' to ' + tier.band[1].toFixed(2) + ', taking the best pick of each match.');
 }
 /* One tier's card, in the shape the card loop reads (`legs`, `reached`, `pool`), plus `note` when nothing fits. */
 function cardMarketSearch(pool, tier){
@@ -12846,6 +12919,9 @@ function renderDailySlips(){
     if(s && s.legs && s.legs.length) _takeLegs(s.legs);
     else if(_frozen[t.key] && _frozen[t.key].legs && _frozen[t.key].legs.length) _takeLegs(_frozen[t.key].legs);
   }
+  /* BUILD 396 - Safe and Value planned together while neither is issued. Publisher only, like every fresh card. */
+  const _held = t => { const s = dailySharedRow(t), z = _frozen[t.key]; return !!((s && s.legs && s.legs.length) || (z && z.legs && z.legs.length)); };
+  const _pair = (isPublisher() && !DAILY_TIERS.some(t => cardMarketTier(t) && _held(t))) ? cardMarketPair(cardMarketFixtures(), _placed) : null;
   const _tierHtml = Object.create(null);
   for(const tier of cardBuildOrder()){
     const _mark = cards.length;
@@ -12938,7 +13014,7 @@ function renderDailySlips(){
        card exists at any floor. */
     let aim = null, step = null, priceStep = null;
     if(cardMarketTier(tier)){   // build 394 (CARDS-20261226-01) - the market-built card; the old path stays below
-      aim = cardMarketSearch(cardMarketPool(cardMarketFixtures(), _placed), tier);
+      aim = (_pair && _pair[tier.key]) || cardMarketSearch(cardMarketPool(cardMarketFixtures(), _placed), tier);   // build 396 - the planned pair, else build 395's order
       pools = [[]];
     } else {
     pools = dailyVBRule(tier) ? [dailyEligibleVB(_free.filter(_backed).map(batchChance), tier)]
@@ -23307,7 +23383,15 @@ async function loadCloudResults(){
 const COMP_IDS = [39,140,135,78,61,88,94,40,71,2,3,848,13,141,136,79,62,89,95,307,292,305,169,253,188,233,288,200,186,98,45,143,137,81,66,90,96,41,42,43,50,51,58,59,60,931,80,170,887,138,942,943,435,436,865,
   /* build 364 - UEFA Super Cup, Club World Cup, the three CAF club competitions and the European and
      African national-team competitions. Collected by refresh-af af-45's date pass; priced by XR. */
-  531,15,12,20,533,1,4,6,19,32,29,960,36,5,10,37];
+  531,15,12,20,533,1,4,6,19,32,29,960,36,5,10,37,
+  /* build 397 - eight leagues that play when the big European leagues rest. Collected by refresh-af af-48's date pass. */
+  202,301,308,180,542,197,144,179];
+/* BUILD 397 - Ken, 27 Dec: "Let us add those leagues that play when other major European leagues do not play." Tunisia, UAE, Saudi
+   Division 1, Scottish Championship, Iraq, Greece, Belgium, Scottish Premiership. Walk-forward from 2025-07-01 with the bar fitted on
+   earlier matches only: 1,431 graded picks, 82.0% won v 79.7% claimed; 2024-25: 965, 80.9% v 79.6%. Both periods helped choose them.
+   They are priced and tipped like any league, but stay OUT of the two shared calculations below, which were fitted without them:
+   the goals pool (`_glPoolState`) and the continental rating (`xrState`). So no other competition's prediction moves. */
+const NEW_LEAGUES_397 = new Set([202,301,308,180,542,197,144,179].map(String));
 /* ⚠ EVERY COMPETITION MUST BE A DECISION: fitted by id in LEAGUE_FIT_NAME, or listed here as
    deliberately unfitted. The lock asserts `COMP_IDS == fitted ∪ unfitted`, so a league added with
    no decision either way fails the suite rather than quietly predicting on a constant nobody chose.
@@ -23318,7 +23402,7 @@ const COMP_IDS = [39,140,135,78,61,88,94,40,71,2,3,848,13,141,136,79,62,89,95,30
    Inventing a value to fill the row is §17e's exact habit, and it is why 13 has sat here unfitted
    since build 159 rather than being given a plausible number. They become candidates for fitting
    when they have the history to support one — which is a measurement, not this build. */
-const LEAGUE_UNFITTED = [531,15,12,20,533,1,4,6,19,32,29,960,36,5,10,37,3,848,13,141,136,79,62,89,95,307,292,305,169,253,188,233,288,200,186,98,45,143,137,81,66,90,96,41,42,43,50,51,58,59,60,931,80,170,887,138,942,943,435,436,865];
+const LEAGUE_UNFITTED = [531,15,12,20,533,1,4,6,19,32,29,960,36,5,10,37,3,848,13,141,136,79,62,89,95,307,292,305,169,253,188,233,288,200,186,98,45,143,137,81,66,90,96,41,42,43,50,51,58,59,60,931,80,170,887,138,942,943,435,436,865,202,301,308,180,542,197,144,179];
 
 /* == BUILD 327 - KEN'S DIVISION RULE: WHICH COMPETITIONS MATCHMIND PREDICTS ======================
    Ken, 2026-09-16: *"We will remove from our analysis and tips section, all prediction from any league
