@@ -1630,7 +1630,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 398;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 399;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -3987,7 +3987,7 @@ function publishedCompetition(lid){return _publishedCompetitions.byLid.get(lid)|
    7. Bounded: 4.5 MiB an entry, 24 MiB and 120 entries in all, 7 days at most, oldest evicted first.
       Concurrent reads of one key share one request. */
 const PUB_CACHE_ENTRY_MAX=4718592,PUB_CACHE_TOTAL_MAX=25165824,PUB_CACHE_ENTRIES_MAX=120,PUB_CACHE_AGE_MAX=7*86400000;
-const PUB_CACHED=new WeakSet(),PUB_EXPIRED=new WeakSet(),_pubCacheFirstUsed=new Set();
+const PUB_CACHED=new WeakSet(),PUB_EXPIRED=new WeakSet(),PUB_GOT=new WeakMap(),_pubCacheFirstUsed=new Set();
 var _pubSilent=0;
 function pubCacheEnabled(){
  try{return typeof indexedDB!=='undefined'&&!!supa&&!fixtureRawCurrent()&&!isPublisher()&&!_dataSourceExplicit;}catch(e){return false;}
@@ -4065,7 +4065,7 @@ async function fixtureDisplayCached(c,screen,allowExpired=false){
   try{p=fixtureDisplayParse(hit.data,screen,true);PUB_EXPIRED.add(p);}catch(_){return null;}
  }
  if(c.newestAsOf&&Date.parse(p.as_of)<c.newestAsOf)return null;   // never older than an edition this context accepted
- PUB_CACHED.add(p);return p;
+ PUB_CACHED.add(p);PUB_GOT.set(p,hit.at);return p;   // build 399 - PUB_GOT
 }
 /* After a cache-first answer, the network is read once, silently. */
 function fixtureDisplayRevalidate(c,screen,cached){
@@ -4179,6 +4179,7 @@ async function fixtureDisplayAttempt(c,screen,deadline){
   payload=fixtureEnvelope(body,screen==='historyWindow'?'history':screen);
   if(paged)FIXTURE_HISTORY_PAGED.add(payload);
   c.netScreens.add(screen);
+  if(typeof PUB_GOT!=='undefined')PUB_GOT.set(payload,Date.now());   // build 399
   if(useCache)cacheBody=r.data;   // saved below, only once the edition has passed the order check
   }catch(e){
    if(!useCache||c.netScreens.has(screen)||/Account changed|context changed/.test(String(e&&e.message)))throw e;
@@ -5408,9 +5409,20 @@ function liveRowFor(fxid){
   if(_sharedResFinal.has(String(fxid))) return null;
   const observed=_settlement90Observed.get(String(fxid));
   if(observed&&observed.unresolved&&isFin(observed.row.status))return null;
-  const lv = _liveByFx[String(fxid)];
-  if(lv) return lv;
-  return scoreMap()[fxid] || null;
+  return liveNewest(fxid);
+}
+/* BUILD 399 (LIVEFREEZE-20261230-01) - LIVE SCORES STOPPED MOVING. Ken, 29 Dec: at half-time a match page still said 21', and one
+   Safe leg said HT 0-4 while the next said 22'. The match page and the cards read two stores, each could be a copy saved long
+   before, and a refresh lost to a sign-in was never repeated. Now both surfaces take the row the collector wrote last, from
+   either store; a live row this device has held longer than LIVE_OLD_MS says LIVE and its last score, with no minute; and `liveWatch` repeats a refresh
+   that did not arrive. */
+const LIVE_OLD_MS = 12 * 60 * 1000;
+function liveNewest(fxid){
+  const a = _liveByFx[String(fxid)] || null, b = scoreMap()[fxid] || null, t = r => Date.parse(r.uat || '') || 0;
+  const r = !a ? b : !b ? a : t(b) > t(a) ? b : a;
+  if(!r || !LIVE_CODES.includes(r.status)) return r;
+  const got = r === a ? a.got : (afState.scores.got || afState.scores.at);
+  return got && Date.now() - got > LIVE_OLD_MS ? Object.assign({}, r, { status: 'LIVE', elapsed: null }) : r;
 }
 /* Returns a chip or an EMPTY STRING, so every caller concatenates it unconditionally and none needs
    its own `if`. A fixture that has not kicked off adds nothing to the row. */
@@ -5473,7 +5485,7 @@ function heroScoreSet(fx, fin, ko){
 function heroLiveState(){ // build 374 C5c - the Scores row first; the Smart Bet leg cache only when Scores has no row
  if(_heroFx == null) return null;
  if(_sharedResFinal.has(String(_heroFx))) return null;
- const r = scoreMap()[_heroFx];
+ const r = liveNewest(_heroFx);   // build 399 - the newest row of the two, the same one the cards show
  if(r){
   if(!LIVE_CODES.includes(r.status)) return null;
   return { when: r.status === 'HT' ? 'HT' : r.status === 'P' ? 'PEN' : (r.elapsed != null ? r.elapsed + "'" : 'LIVE'),
@@ -11636,7 +11648,7 @@ async function sharedResultsLoad(rows){
         seen.add(id);const f=observeResultRow(raw);
         _sharedResReads.set(id,{attemptAt:read.attemptAt,observedAt:Date.now(),request,available:!!f});
         _sharedFxSeen.set(id,{status:raw.status,date:raw.date,time:raw.time,gh:raw.gh,ga:raw.ga});   // build 394 - cardLegOff
-        delete _liveByFx[id]; // display only; no live goals enter a grade
+        if(f||!(_liveByFx[id]&&LIVE_CODES.includes(canonStatus(raw.status)))) delete _liveByFx[id]; // display only; no live goals enter a grade. build 399 - kept while the match is being played
         if(f){
           _sharedResFinal.add(id);
           for(const key of _sharedResAliases.get(id)||[])_sharedResByKey[key]={hg:f.gh,ag:f.ga,hth:f.ht_h,hta:f.ht_a};
@@ -11732,17 +11744,55 @@ async function liveResultsLoad(rows){
     }
   if(!ids.length) return liveSig();     // every leg settled — no read at all
   for(let i = 0; i < ids.length; i += 200){
-    const q = await fixtureTable('fixtures').select('fxid,status,elapsed,gh,ga').in('fxid', ids.slice(i, i + 200));
+    const q = await fixtureTable('fixtures').select('fxid,status,elapsed,gh,ga,updated_at').in('fxid', ids.slice(i, i + 200));
     if(q.error) throw q.error;
+    const sc = _fixtureDelivery && _fixtureDelivery.screens && _fixtureDelivery.screens.get('scores'), got = sc && PUB_GOT.get(sc) || Date.now();   // build 399
     for(const raw of (q.data || [])){
       const k = String(raw.fxid), st = canonStatus(raw.status);
-      if(LIVE_CODES.includes(st)) _liveByFx[k] = { status: st, elapsed: raw.elapsed, gh: raw.gh, ga: raw.ga };
+      if(LIVE_CODES.includes(st)) _liveByFx[k] = { status: st, elapsed: raw.elapsed, gh: raw.gh, ga: raw.ga, uat: raw.updated_at || null, got };
       else delete _liveByFx[k];         // finished, postponed or not yet kicked off — no chip
     }
   }
   return liveSig();
 }
 
+/* BUILD 399 - a Scores read that lands redraws the open match page, and Smart Bet only when a chip on it changed. */
+let _liveDrawn = null, _liveWatchAt = 0, _liveTries = 0, _liveOldGot = 0, _cardWatchAt = 0;
+function liveRepaint(){
+  heroScoreDraw();
+  if(curView !== 'tips') return;
+  const ids = new Set();
+  for(const r of (_sharedSlips.rows || []).concat(_tipsPrev.rows || [])) for(const l of (r && Array.isArray(r.legs) ? r.legs : [])) if(l && l.fxid != null) ids.add(l.fxid);
+  /* A match that just finished: its result is asked for now, not at the next three-minute read, so the leg never stands empty. */
+  const sc = scoreMap(), got = afState.scores && afState.scores.got || 0; let ask = false;
+  for(const id of ids){
+    const r = sc[id], rd = _sharedResReads.get(String(id));
+    if(r && isFin(r.status) && rd && !_sharedResFinal.has(String(id)) && (rd.attemptAt < got || Date.now() - rd.attemptAt > 20000)){ rd.attemptAt = 0; _sharedResAt = 0; ask = true; }
+  }
+  const sig = [...ids].map(id => liveChip(id) + (sc[id] && isFin(sc[id].status) ? 'F' : '')).join('|');
+  if(sig === _liveDrawn && !ask) return;
+  _liveDrawn = sig; renderTips();
+}
+/* BUILD 399 - the 2-minute timer reads Scores; this repeats a read that is late, whatever the reason: the phone slept, the app was
+   reopened from a saved copy, or a sign-in arrived in the middle of the read. Our own edition only, no API-Football call. */
+const LIVE_WATCH_MS = 130000, LIVE_RETRY_MS = 30000;
+function liveWatch(){
+  if(!supa || document.visibilityState === 'hidden' || fixtureRawCurrent() && !heroWantsScores()) return;
+  const now = Date.now();
+  /* The same lost read emptied Smart Bet: today's cards failed once, the screen said nothing was left, and nothing read them again. */
+  if(curView === 'tips' && _sharedSlips.loaded && _sharedSlips.error && _sharedSlips.day === slipToday() && now - _cardWatchAt >= LIVE_RETRY_MS){
+    _cardWatchAt = now;
+    dailySharedLoad(slipToday(), true).then(() => { if(!_sharedSlips.error) renderTips(); }).catch(() => {});
+  }
+  if(!['scores','predict','tips','favs','detail'].includes(curView) || publicReadState('scores').state === 'loading') return;
+  const s = afState.scores, got = s && s.source === 'cloud' && s.got || 0;
+  if(now - got < LIVE_WATCH_MS){ _liveTries = 0; return; }
+  if(got && now - got > LIVE_OLD_MS + LIVE_WATCH_MS && _liveOldGot !== got){ _liveOldGot = got; try{ liveRepaint(); }catch(e){} }   // no server for long: the old minute comes off the open card
+  if(now - _liveWatchAt < LIVE_RETRY_MS * Math.min(4, _liveTries || 1)) return;   // 30 s, then up to 2 minutes apart
+  _liveTries++; _liveWatchAt = now; Promise.resolve(afScores(true)).catch(() => {});
+}
+setInterval(liveWatch, 5000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ liveWatch(); try{ liveRepaint(); }catch(e){} } });
 /* Nothing is read while the app is in the background — WO-53 scope 3, and the same rule the Scores
    refresh already follows. */
 function liveResultsTick(rerender){
@@ -26525,11 +26575,12 @@ async function afScoresFromCloud(){
     let newest = 0;
     for(const r of rows){ const u = Date.parse(r.updated_at||''); if(u > newest) newest = u; }
     const publicCards=new Map((edition&&edition.cards||[]).map(c=>[c.fxid,c]));
-    afState.scores = { at: Date.now(), dataAt: newest || null, editionAsOf:edition?edition.as_of:null, editionUntil:edition?edition.expires_at:null, expiredCopy:!!(edition&&typeof PUB_EXPIRED!=='undefined'&&PUB_EXPIRED.has(edition)), v: SCORES_CACHE_V, source:'cloud', list: rows.map(r=>Object.assign({
+    const got = edition&&typeof PUB_GOT!=='undefined'&&PUB_GOT.get(edition)||Date.now();   // build 399 - a saved copy keeps the time it was saved
+    afState.scores = { at: Date.now(), got, dataAt: newest || null, editionAsOf:edition?edition.as_of:null, editionUntil:edition?edition.expires_at:null, expiredCopy:!!(edition&&typeof PUB_EXPIRED!=='undefined'&&PUB_EXPIRED.has(edition)), v: SCORES_CACHE_V, source:'cloud', list: rows.map(r=>Object.assign({
       fxid:r.fxid, lid:r.lid, lname:r.lname, lcountry:r.lcountry||'', llogo:r.llogo||'', season:r.season,
       _presentation:!!edition,_displayCard:publicCards.get(r.fxid)||null,
       _displayEdition:edition?Object.freeze({edition_id:edition.edition_id,as_of:edition.as_of}):null,
-      date:r.date, time:r.time, ldate:localDateOf(r), status:normStatus(r.status), elapsed:r.elapsed,   // build 114
+      date:r.date, time:r.time, ldate:localDateOf(r), status:normStatus(r.status), elapsed:r.elapsed, uat:r.updated_at||null,   // build 114; uat build 399
       home:r.home, away:r.away, gh:r.gh, ga:r.ga,
       /* build 357 - the marker and the raw final travel with the row so the feed can say the
          90-minute score is unavailable instead of silently showing a dash on a played match. */
@@ -26540,6 +26591,7 @@ async function afScoresFromCloud(){
     /* PQC-20261207 D-14 (Build 370) - the Predict list classifies live rows from the scores feed.
        When scores arrive after the list was painted, repaint it so the live chip and heading are true. */
     try{ if(typeof curView==="string"&&curView==="predict"&&typeof renderFixtures==="function") renderFixtures(); }catch(e){}
+    try{ liveRepaint(); }catch(e){}   // build 399 - the open match page and the Smart Bet legs show this read too
     return true;
   }catch(e){if(!publicReadCurrent('scores',attempt))return false;try{return scoresReadFailed('unavailable',attempt);}catch{return true;}}
  })();attempt.promise=run;try{return await run;}finally{if(publicReadCurrent('scores',attempt))attempt.promise=null;}
@@ -30722,7 +30774,7 @@ setTimeout(()=>{
 setInterval(()=>{
   if(!supa) return;
   loadCloudResults();
-  if((lastTab==='scores' || heroWantsScores()) && document.visibilityState!=='hidden') afScores(true); // build 374 C5c - one shared read with loadCloudResults
+  if((lastTab==='scores' || heroWantsScores() || !fixtureRawCurrent()) && document.visibilityState!=='hidden') afScores(true); // build 374 C5c - one shared read with loadCloudResults
 }, 120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')publicReadRecover();});
 /* 🚨 BUILD 297 — cause 2 of the two-phones defect: a tab opened before an upload keeps running the
