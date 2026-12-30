@@ -1650,7 +1650,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 400;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 401;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -9640,11 +9640,16 @@ function slipLegMarketChance(row, l){
 }
 /* The pool for Value or Bold: the same evidence gates as `dailyEligible`, then the two-sided floor and
    the agreement band, per SELECTION. The price is checked on the selection itself (B1). */
+/* BUILD 401 (AUSOFF-20261230-01) - Ken, 30 Dec: "I agree, do it and ship it live". Australian matches stay off Safe, Value, Bold and the
+   Banker until the app has 30 finished graded picks there (12 on 30 Dec, 8 won). Their tips stay. Cards already stored still grade. */
+const CARD_OFF_COMPS = [188], CARD_OFF_COUNTRIES = ['australia'];
+function cardCompOff(L){ return !!L && (CARD_OFF_COMPS.indexOf(+L.id) >= 0 || CARD_OFF_COUNTRIES.indexOf(String(L.country || '').trim().toLowerCase()) >= 0); }
 function dailyEligibleVB(cands, tier){
   const rule = dailyVBRule(tier); if(!rule) return [];
   const out = [];
   for(const c of cands){
     if(!c || !c.code || !DAILY_VB_CODES.has(String(c.code))) continue;
+    if(cardCompOff(c.L)) continue;   // build 401
     if(!(c.prob >= rule.floor)) continue;
     if(fixtureEvidence(c.L, c.f) < DAILY_MIN_TEAM_HISTORY) continue;
     if(backableEvidence(c.f) < DAILY_MIN_BACKABLE_HISTORY) continue;
@@ -11007,6 +11012,7 @@ function cardMarketPool(cands, placed, why, every, dnb){   // build 395 - `why` 
     const id = String(f.fxid);
     if(seen.has(id)) continue;
     seen.add(id);
+    if(cardCompOff(c.L)){ cut('off'); continue; }                                       // build 401
     if(!predictsComp(c.L)){ cut('league'); continue; }                                  // build 327
     if(fixtureEvidence(c.L, f) < DAILY_MIN_TEAM_HISTORY){ cut('history'); continue; }   // build 277
     if(backableEvidence(f) < DAILY_MIN_BACKABLE_HISTORY){ cut('history'); continue; }   // build 331
@@ -11210,7 +11216,7 @@ function cardMissingWhy(tierKey, rows){
   const both = (rows || []).some(r => r && (r.legs || []).length && cardMarketTier({ key: r.tier })) ? null : cardMarketPair(open, placed);   // build 396
   const pool = cardMarketPool(open, placed, why), near = (both && both[tierKey]) || cardMarketSearch(pool, tier);
   const hit = (tierKey === 'safe' && !near.legs.length && cardMarketSafeQuiet(open, placed, false)) || near;   // build 398
-  const words = { league: 'in a league the app does not predict', history: 'too little team history', price: 'no bookmaker price', unread: 'price could not be read',
+  const words = { off: 'Australian, kept off the cards for now', league: 'in a league the app does not predict', history: 'too little team history', price: 'no bookmaker price', unread: 'price could not be read',
                   range: 'no pick in the price range', clash: 'only against the main pick or another card' };
   const cuts = Object.keys(words).filter(k => why[k]).map(k => why[k] + ' ' + words[k]).join(', ');
   const head = open.length + ' match(es) still to start, ' + pool.length + ' usable from ' + new Set(pool.map(x => String(x.lid))).size + ' league(s)'
