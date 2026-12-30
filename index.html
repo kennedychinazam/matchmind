@@ -834,6 +834,26 @@ The prototype (mm-b372d proto/prototype.html, section A) is the layout reference
   .slipleg .lgscore{margin-left:auto; flex:none; font-size:.82rem; font-weight:800;
                     color:var(--text); background:var(--line); border-radius:7px;
                     padding:2px 8px; letter-spacing:.02em;}
+  /* BUILD 400 (CARDLOOK-20261230-01) - the look Ken approved on 30 Dec. Name and total odds on one line, one strip under it, and
+     three lines per leg: league, teams with the score, pick with its chance and odds. Long names wrap, they are never cut. */
+  #dailySlips .card, #bankerCard .card:has(> .ck){padding:12px;}
+  #dailySlips .card h2, #bankerCard .card:has(> .ck) h2{margin-bottom:7px;}
+  .card h2 .cdodds{margin-left:auto; font-weight:800;}
+  #dailySlips .sliphead{margin-bottom:6px;}
+  #dailySlips .shcell{padding:5px 4px;}
+  #dailySlips .shcell .k{font-size:.66rem; letter-spacing:.05em; margin-bottom:1px;}
+  #dailySlips .shcell .v, #dailySlips .shcell .shsub{display:inline-block; vertical-align:baseline; margin:0 2px; max-width:100%;}
+  .slipleg.ck{padding:6px 10px; margin-bottom:5px;}
+  .slipleg.ck .lglg{font-size:.66rem; line-height:1.25; color:var(--muted); margin-bottom:2px;}
+  .slipleg.ck .lgtop{flex-wrap:nowrap; gap:8px; margin-bottom:2px;}
+  .slipleg.ck .lgteams{flex:1 1 auto; min-width:0; margin:0; font-size:.88rem; line-height:1.25; color:var(--text); overflow-wrap:anywhere;}
+  .slipleg.ck .lgtop .livechip{flex:none; margin:0;}
+  .slipleg.ck .lgscore{padding:0; background:none; max-width:45%; text-align:right;}
+  .slipleg.ck .lgko{flex:none; font-size:.76rem; font-weight:600;}
+  .slipleg.ck .lgmkt{border:none; padding:0; font-size:.7rem;}
+  .slipleg.ck .lgprob{font-size:.7rem;}
+  #dailySlips .card > .subnote{padding-top:2px;}
+  #bankerCard #bankerPair{padding:2px 2px 0; border:none;}
 
 /* Published match details retain Build 355 shells, spacing and palette. Text is concise
    at source; no line clamps conceal probabilities or supporting data. */
@@ -1630,7 +1650,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 399;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 400;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -11241,9 +11261,7 @@ function cardMarketLine(odds, legs, g){
   if(g && g.hadVoid) return 'A void leg returned its stake, so the card ' + (g.complete ? 'paid ' : 'now pays ') + x(g.realisedOdds)
        + ', not ' + x(odds) + '.' + (g.complete ? '' : ' Every other leg must win.');
   if(g && g.complete) return 'All ' + n + ' legs won.';
-  return 'Pays ' + x(odds) + ' if all ' + n + ' legs win. ' + (legs.some(l => l.code === '1D' || l.code === '2D')
-       ? 'A draw on a DNB leg, or a postponed match, returns that leg\u2019s stake, so the card pays less.'
-       : 'A postponed match returns that leg\u2019s stake, so the card pays less.');
+  return 'Pays ' + x(odds) + ' if all ' + n + ' legs win.';   // build 400 - Ken's approved look; the draw and postponed rule is in the help text
 }
 /* Pinnacle's 1X2 prices for the publisher's card build, read from `odds_latest` (ph, pd, pa) when the database has them.
    Before the optional SQL step the columns do not exist: PostgREST answers an error, the state becomes 'no' for this
@@ -12636,6 +12654,32 @@ function renderDailyTracker(){
    device" on BOTH paths, so a card this device built alone carried a uniformity promise that was
    false - and it was on screen this morning, on the one feature Ken asked for uniformity on. A
    claim about other devices may only be made by a card that came from the row other devices read. */
+/* BUILD 400 (CARDLOOK-20261230-01) - one look for every card, any day, before, during and after the matches. Ken, 30 Dec: "The
+   odds need to keep showing"; no dot before the team names; shorter cards; the league's name above the teams (no logo: Ken tried it and did not like it). */
+function cardHead(name, odds){
+  return '<h2>' + name + (odds > 1 ? ' <span class="cdodds">' + (+odds).toFixed(2) + '</span>' : '') + '</h2>';
+}
+function cardHeadOf(tier, r){ return cardHead(escapeHtml(tier.name), cardTotalIsReal(r) ? r.odds : null); }
+function cardStrip(chance, pct, result, n){
+  return '<div class="sliphead"><div class="shcell"><span class="k">' + chance + '</span><span class="v">' + pct + '</span></div>'
+    + '<div class="shcell"><span class="k">Result</span>' + result + '</div>'
+    + '<div class="shcell"><span class="k">Legs</span><span class="v">' + n + '</span></div></div>';
+}
+/* The league of a stored leg: the loaded competition, else the shared list of names. Unknown: no league line. */
+function cardCompOf(l){
+  const id = legCompId(l), L = id != null ? afState.leagues[id] : null, c = id != null ? COMP_META[id] : null;
+  if(!(L && L.name) && !(c && c.lname)) return null;
+  return { name: L && L.name || c.lname, country: L && L.country || c && c.lcountry || '' };
+}
+function cardLeagueLine(L){ return L && L.name ? '<div class="lglg">' + escapeHtml(leagueTitle(L)) + '</div>' : ''; }
+/* The three lines of a leg. `side` is the right end of the teams line: live chip, final score or kick-off time. */
+function cardLegLines(o){
+  return cardLeagueLine(o.L)
+    + '<div class="lgtop"><span class="lgteams">' + (o.mark ? o.mark + ' ' : '') + escapeHtml(String(o.h + ' v ' + o.a)) + '</span>' + (o.side || '') + '</div>'
+    + '<div class="lgpick"><span class="lgsel">' + escapeHtml(String(o.code || '')) + '</span>'
+    + '<span class="lgmkt">' + escapeHtml(String(o.market || '')) + '</span>'
+    + '<span class="lgprob">' + o.prob + '</span><span class="lgodds">' + o.price + '</span></div>';
+}
 function dailyFrozenCard(tier, r, isShared){
   const g = (dailyLogGrade([r]) || [])[0] || r;
   const legs = g.legs || [];
@@ -12658,24 +12702,20 @@ function dailyFrozenCard(tier, r, isShared){
      open rather than counting down to a verdict it cannot change. */
   const status = !g.complete
     ? '<span class="v" style="color:var(--muted)">' + (g.settledLegs || 0) + ' of ' + legs.length + '</span>'
-      + '<span class="shsub">settled</span>'
+      + ' <span class="shsub">settled</span>'
     : g.allVoid ? '<span class="v" style="color:var(--gold)">VOID</span>'
-              + '<span class="shsub" style="color:var(--gold)">stake returned</span>'
+              + ' <span class="shsub" style="color:var(--gold)">stake returned</span>'
     /* build 351 - the VERDICT is a grade and is untouched (WO-44 scope 8); the MONEY beside it is
        quoted from the card's price and goes where that price is not a bookmaker's. */
     : g.hit ? '<span class="v" style="color:var(--green2)">WON</span>'
-              + (cardTotalIsReal(g) ? '<span class="shsub" style="color:var(--green2)">+$' + (10 * (paid - 1)).toFixed(2) + '</span>' : '')
+              + (cardTotalIsReal(g) ? ' <span class="shsub" style="color:var(--green2)">+$' + (10 * (paid - 1)).toFixed(2) + '</span>' : '')
             : '<span class="v" style="color:var(--red)">LOST</span>'
-              + (cardTotalIsReal(g) ? '<span class="shsub" style="color:var(--red)">&minus;$10.00</span>' : '');
+              + (cardTotalIsReal(g) ? ' <span class="shsub" style="color:var(--red)">&minus;$10.00</span>' : '');
   /* 🔑 BUILD 355 (WO-61 scope 5) — THE HEADINGS CARRY THE TWO DISCLOSURES THE CARD'S SENTENCE USED
      TO CARRY. Ken approved it: *"I say Yes to the wording and the headings."* `.shcell .k` wraps,
      so a two-word or three-word key costs a line of key height and nothing else; `.v` keeps its
      one-line ellipsis discipline (build 265) because the VALUES are unchanged. */
-  return '<div class="sliphead">'
-    + (realTotal ? '<div class="shcell"><span class="k">Bookmaker odds</span><span class="v">' + odds.toFixed(2) + '</span></div>' : '')
-    + '<div class="shcell"><span class="k">Result</span>' + status + '</div>'
-    + '<div class="shcell"><span class="k">' + (cardMarketRow(_row) ? 'Chance it pays' : legs.some(l => slipLegMarketChance(_row, l) != null) ? 'Win chance' : 'Engine win chance') + '</span><span class="v">' + (100 * comb).toFixed(1) + '%</span></div>'
-    + '</div>'
+  return cardStrip((cardMarketRow(_row) ? 'Chance it pays' : legs.some(l => slipLegMarketChance(_row, l) != null) ? 'Win chance' : 'Engine win chance'), (100 * comb).toFixed(1) + '%', status, legs.length)   // build 400 - the total is in the heading
     + (realTotal ? '' : '<div class="subnote"><b style="color:var(--gold)">' + SLIP_NO_PRICE + '</b></div>')
     + (realTotal && g.hadVoid && !g.allVoid && !g.lost && !cardMarketRow(_row) ? '<div class="subnote">A leg voided, so the card pays '
         + paid.toFixed(2) + ', not ' + odds.toFixed(2) + '.</div>' : '')   // build 395
@@ -12686,7 +12726,7 @@ function dailyFrozenCard(tier, r, isShared){
                    : lg === 'void' ? '<span style="color:var(--gold)">VOID</span>'
                    : (lg == null && g.legOff && g.legOff[i]) ? '<span style="color:var(--gold)">' + escapeHtml(g.legOff[i].word.toUpperCase()) + '</span>'   // build 394
                    : legNotGraded(lg, g.legScores ? g.legScores[i] : null) ? LEG_NOT_GRADED
-                   : '<span style="color:var(--muted)">&middot;</span>';
+                   : '';   // build 400 - Ken: no dot before the team names; an open leg shows nothing
         /* 🔑 BUILD 355 (WO-61, Amendment 1 item 12) — EVERY LEG SHOWS A SCORE. Ken, of his Value
            card: the legs showed a tick, a cross and a price and *"no score anywhere"*, neither while
            a match was being played nor after it finished. The 90-minute score was ALREADY COMPUTED
@@ -12699,19 +12739,17 @@ function dailyFrozenCard(tier, r, isShared){
            `sharedResultsLoad`, and the guard in `liveRowFor`). In play: the chip's minute and live
            score. Settled: this cell's 90-minute score, and no chip. */
         const sc = g.legScores ? g.legScores[i] : null;
-        return '<button type="button" class="slipleg" data-leg-fx="'
-        + escapeHtml(String(l.fxid != null ? l.fxid : '')) + '">'
-        + '<div class="lgtop"><span class="lgteams">' + mark + ' ' + escapeHtml(String(l.h + ' v ' + l.a)) + '</span>'
-        + liveChip(l.fxid)
-        + (sc ? '<span class="lgscore">' + escapeHtml(String(sc)) + '</span>' : '') + '</div>'
-        + '<div class="lgpick"><span class="lgsel">' + escapeHtml(String((l.code && chipCode(l.code)) || l.code || '')) + '</span>'
-        + '<span class="lgmkt">' + escapeHtml(String(l.market || '')) + '</span>'
-        + '<span class="lgprob">' + Math.round(100 * _legP(l)) + '%</span>'
+        const _tap = l.fxid != null && l.fxid !== '', _off = lg === 'void' || (g.legOff && g.legOff[i]);   // a leg with no id opens nothing, so it is not a button (build 267)
+        const side = liveChip(l.fxid) || (sc ? '<span class="lgscore">FT ' + escapeHtml(String(sc)) + '</span>'
+                   : !_off && l.t ? '<span class="lgko">' + escapeHtml(String(localHM(l.d, l.t))) + '</span>' : '');
+        const px = storedLegPrice(l, g.build);
+        return (_tap ? '<button type="button" class="slipleg ck" data-leg-fx="' + escapeHtml(String(l.fxid)) + '">' : '<div class="slipleg ck" style="cursor:default">')
+        + cardLegLines({ L: cardCompOf(l), mark: mark, h: l.h, a: l.a, side: side, code: (l.code && chipCode(l.code)) || l.code, market: l.market,
         /* 🔑 BUILD 351 (WO-44) - the fallback here printed 1/p as the leg's price on every card
            issued before build 305 and on every Banker card ever issued. A leg with no bookmaker
            price now shows its percentage and nothing in the price slot. */
-        + '<span class="lgodds">' + (function(px){ return px != null ? px.toFixed(2) : ''; })(storedLegPrice(l, g.build))
-        + '</span></div></button>'; }).join('')
+            prob: Math.round(100 * _legP(l)) + '%', price: px != null ? px.toFixed(2) : '' })
+        + (_tap ? '</button>' : '</div>'); }).join('')
     /* BUILD 305 - one line, and it names the price basis rather than asserting the wrong one.
        `l.o` is absent only on rows issued before this build; those keep the old fair price and say
        so, instead of a market label over an engine number. */
@@ -12733,73 +12771,9 @@ function dailyPastCards(day){
     const r = byTier[tier.key];
     if(!r){ out += '<div class="card"><h2>' + escapeHtml(tier.name) + '</h2>'
           + '<div class="subnote">Not buildable that day.</div></div>'; continue; }
-    const paid = (r.realisedOdds != null ? r.realisedOdds : r.odds);
-    const realTotal = cardTotalIsReal(r);      // build 351 (WO-44 scope 3)
-    /* 🚨 BUILD 265 — THIS CELL WAS CLIPPING THE NUMBER IT EXISTS TO SHOW. `.shcell .v` is
-       deliberately one line with an ellipsis, and "LOST · -$10.00" does not fit a third of a phone
-       width: it rendered as "LOST · -$1…". A truncated money figure is worse than no money figure,
-       and it was found by looking at the card in a browser rather than by reading the code.
-       Split rather than shrunk — the verdict on the value line, the amount beneath it — so the
-       ellipsis rule stays intact and neither part is ever cut. */
-    const status = !r.complete
-      ? '<span class="v" style="color:var(--muted)">' + r.settledLegs + ' of ' + r.legs.length + '</span>'
-        + '<span class="shsub">settled</span>'
-      : r.allVoid ? '<span class="v" style="color:var(--gold)">VOID</span>'   // build 349
-                + '<span class="shsub" style="color:var(--gold)">stake returned</span>'
-      /* build 351 - the verdict stays, the money goes where the price is not a bookmaker's */
-      : r.hit ? '<span class="v" style="color:var(--green2)">WON</span>'
-                + (realTotal ? '<span class="shsub" style="color:var(--green2)">+$' + (10 * (paid - 1)).toFixed(2) + '</span>' : '')
-              : '<span class="v" style="color:var(--red)">LOST</span>'
-                + (realTotal ? '<span class="shsub" style="color:var(--red)">&minus;$10.00</span>' : '');
-    out += '<div class="card"><h2>' + escapeHtml(tier.name) + '</h2>'
-         + '<div class="sliphead">'
-         + (realTotal ? '<div class="shcell"><span class="k">Bookmaker odds</span><span class="v">' + r.odds.toFixed(2) + '</span></div>' : '')
-         + '<div class="shcell"><span class="k">Result</span>' + status + '</div>'
-         + '<div class="shcell"><span class="k">Legs</span><span class="v">' + r.legs.length + '</span></div>'
-         + '</div>'
-         + (realTotal ? '' : '<div class="subnote"><b style="color:var(--gold)">' + SLIP_NO_PRICE + '</b></div>')
-         + r.legs.map((l, i) => {
-             const g = r.legGrades ? r.legGrades[i] : null;
-             const mark = g === 'hit' ? '<span style="color:var(--green2)">&#10003;</span>'
-                        : g === 'miss' ? '<span style="color:var(--red)">&#10007;</span>'
-                        : g === 'void' ? '<span style="color:var(--gold)">VOID</span>'
-                        : (g == null && r.legOff && r.legOff[i]) ? '<span style="color:var(--gold)">' + escapeHtml(r.legOff[i].word.toUpperCase()) + '</span>'   // build 394
-                        : legNotGraded(g, r.legScores ? r.legScores[i] : null) ? LEG_NOT_GRADED
-                        : '<span style="color:var(--muted)">&middot;</span>';
-             /* build 265 — the score sits on the teams row, right-aligned, and appears ONLY when
-                the fixture actually has a result. An empty span on an unplayed leg would read as a
-                missing score rather than a match that has not kicked off. */
-             const sc = r.legScores ? r.legScores[i] : null;
-             /* 🚨 BUILD 267 — Ken: "i want the matches on the slip to up to an analysis page when
-                tapped." The `.slipleg` rule already carried `cursor:pointer`, `font:inherit` and
-                `color:inherit` — button resets — so this row has LOOKED tappable since build 250
-                and was a `<div>` that did nothing. `openFixtureById` already exists, already
-                searches the loaded competitions, and already lands the user on Scores with a toast
-                when the fixture is outside the window rather than on a blank screen; nothing new is
-                invented here. ⚠ A leg with no `fxid` renders as a plain div — build 250's own note
-                is that loaded match rows are packed positionally and carry no id, so a button that
-                cannot resolve anything must not look like one. */
-             const fx = (l.fxid != null && l.fxid !== '') ? String(l.fxid) : null;
-             return (fx ? '<button type="button" class="slipleg" data-leg-fx="' + escapeHtml(fx) + '">'
-                        : '<div class="slipleg" style="cursor:default">')
-               + '<div class="lgtop"><span class="lgteams">' + escapeHtml(String(l.h + ' v ' + l.a)) + '</span>'
-               + liveChip(l.fxid)
-               + (sc ? '<span class="lgscore">' + escapeHtml(String(sc)) + '</span>' : '')
-               + '</div>'
-               + '<div class="lgpick"><span class="lgsel">' + escapeHtml(String(chipCode(l.code) || l.code || '')) + '</span>'
-               + '<span class="lgmkt">' + escapeHtml(String(l.market || '')) + '</span>'
-               + '<span class="lgprob">' + Math.round(100 * (function(mk){ return mk != null ? Math.min(+l.p || 0, mk) : (l.p || 0); })(slipLegMarketChance({ tier: tier && tier.key, build: r.build }, l))) + '%</span>'   // build 381
-               + '<span class="lgodds">' + mark + '</span></div>'
-               + (fx ? '</button>' : '</div>');
-           }).join('')
-         /* A slip that contained a voided leg did NOT pay the price on its card. Build 248 fixed the
-            arithmetic; this says so on the row itself, because a silent re-price is its own defect. */
-         + (realTotal && r.hadVoid && !r.allVoid && !r.lost && !cardMarketRow(r) ? '<div class="subnote">A leg voided — paid at ' + paid.toFixed(2)
-                        + ', not ' + r.odds.toFixed(2) + '.</div>' : '')
-         /* 🔑 BUILD 355 (WO-61 scope 5) — the same one line today's card carries, from the same
-            function, so a past day and today cannot word the same fact differently. */
-         + '<div class="subnote">' + (cardMarketRow(r) ? cardMarketLine(r.odds, r.legs, r) : r.hit && r.hadVoid && !r.allVoid ? 'Every other leg won.' : cardLine(r.legs.length, cardState(r), r.step)) + '</div>'   // build 394
-         + '</div>';
+    /* BUILD 400 - Ken: "The odds need to keep showing." This drew its own card, with no chance and no odds per leg, and today's
+       cards switched to it once every match had kicked off. Now it is the same card, on every day and in every state. */
+    out += '<div class="card">' + cardHeadOf(tier, r) + dailyFrozenCard(tier, r, true) + '</div>';
   }
   return out;
 }
@@ -13092,7 +13066,7 @@ function renderDailySlips(){
          this idempotent, and a local row that disagrees is overwritten rather than trusted. */
       dailyLogAdopt(_today, tier, shared);
       _takeLegs(shared.legs);                    // build 355 - path 1 of 3
-      cards += '<div class="card"><h2>' + escapeHtml(tier.name) + '</h2>'
+      cards += '<div class="card">' + cardHeadOf(tier, shared)
              + dailyFrozenCard(tier, shared, true) + '</div>';
       continue;
     }
@@ -13110,7 +13084,7 @@ function renderDailySlips(){
           .catch(() => {});
       }
       _takeLegs(fz.legs);                        // build 355 - path 2 of 3
-      cards += '<div class="card"><h2>' + escapeHtml(tier.name) + '</h2>'
+      cards += '<div class="card">' + cardHeadOf(tier, fz)
              + dailyFrozenCard(tier, fz, false) + '</div>';
       continue;
     }
@@ -13250,24 +13224,17 @@ function renderDailySlips(){
          2. "$10 returns $50.00" IS THE RETURN, NOT THE PROFIT, and Ken read it as profit — which is
             the natural reading of a card about winnings. Never arithmetically wrong; ambiguously
             labelled. It shows PROFIT now, signed. */
-      body = '<div class="sliphead">'
-           + '<div class="shcell"><span class="k">Bookmaker odds</span><span class="v">' + reached.toFixed(2) + '</span></div>'
-           + '<div class="shcell"><span class="k">' + (cardMarketTier(tier) ? 'Chance it pays' : legs.some(l => l._mkt != null) ? 'Win chance' : 'Engine win chance') + '</span><span class="v">' + (100 * comb).toFixed(1) + '%</span></div>'
-           + '<div class="shcell"><span class="k">' + (cardMarketTier(tier) ? 'Top profit on $10' : 'Profit on $10') + '</span><span class="v" style="color:var(--green2)">+$' + (10 * (reached - 1)).toFixed(2) + '</span></div>'
-           + '</div>'
+      body = cardStrip((cardMarketTier(tier) ? 'Chance it pays' : legs.some(l => l._mkt != null) ? 'Win chance' : 'Engine win chance'), (100 * comb).toFixed(1) + '%',
+               '<span class="v" style="color:var(--muted)">0 of ' + legs.length + '</span> <span class="shsub">settled</span>', legs.length)   // build 400
            /* build 267 — today's legs are tappable too. Ken asked for "the matches on the slip",
               and this is the card he looks at every morning; the past cards are the smaller half. */
-           + legs.map(l => '<button type="button" class="slipleg" data-leg-fx="'
+           + legs.map(l => '<button type="button" class="slipleg ck" data-leg-fx="'
                + escapeHtml(String((l.f && l.f.fxid != null) ? l.f.fxid : '')) + '">'
-               + '<div class="lgtop"><span class="lgteams">' + escapeHtml(String(l.f.home + ' v ' + l.f.away)) + '</span>'
-               + liveChip(l.f && l.f.fxid)
-               + '<span class="lgko">' + escapeHtml(String(l.f.ktime || l.f.time || '')) + '</span></div>'
-               + '<div class="lgpick"><span class="lgsel">' + escapeHtml(String((l.code && chipCode(l.code)) || l.sel || '')) + '</span>'
-               + '<span class="lgmkt">' + escapeHtml(String(l.market || '')) + '</span>'
-               + '<span class="lgprob">' + Math.round(100 * (l._mkt != null ? Math.min(l.prob, l._mkt) : l.prob)) + '%</span>'
+               + cardLegLines({ L: l.L, h: l.f.home, a: l.f.away, side: liveChip(l.f && l.f.fxid) || '<span class="lgko">' + escapeHtml(String(localHM(l.f.date, l.f.time || ''))) + '</span>',
+                   code: (l.code && chipCode(l.code)) || l.sel, market: l.market, prob: Math.round(100 * (l._mkt != null ? Math.min(l.prob, l._mkt) : l.prob)) + '%',
                /* build 351 (WO-44) - the candidate's own real price, which `dailyEligible` has
                   guaranteed is present; 1/prob is gone from here as it is from everywhere else. */
-               + '<span class="lgodds">' + ((l._real != null && l._real > 1) ? (+l._real).toFixed(2) : '') + '</span></div></button>').join('')
+                   price: (l._real != null && l._real > 1) ? (+l._real).toFixed(2) : '' }) + '</button>').join('')
            /* 🔑 BUILD 355 (WO-61 scope 5) — one line, the same function every other surface uses.
               A freshly built card has no grade yet, so its state is always the default. */
            + '<div class="subnote">' + (cardMarketTier(tier) ? cardMarketLine(reached, legs, null) : cardLine(legs.length, 'open', (step && step.key) || 'primary')) + '</div>'   // build 394
@@ -13309,7 +13276,7 @@ function renderDailySlips(){
     }
     /* BUILD 250 — `tier.blurb` is gone. It restated the target and the leg count, which the header
        and the legs line already carry. Ken: "there are too much writings there." */
-    cards += '<div class="card"><h2>' + escapeHtml(tier.name) + '</h2>' + body + '</div>';
+    cards += '<div class="card">' + cardHead(escapeHtml(tier.name), legs.length ? reached : null) + body + '</div>';
     } finally {
       _tierHtml[tier.key] = cards.slice(_mark); cards = cards.slice(0, _mark);   // build 394
     }
@@ -13327,6 +13294,7 @@ function renderDailySlips(){
     + 'match\'s win, draw no bet or double chance market, never a straight win under 50%. The chances are the '
     + 'bookmakers\' own, with their margin taken out. A draw no bet leg shows the chance of a win or a draw, because a '
     + 'draw returns its stake. One match per league. No card when no mix lands in the band. '
+    + 'A postponed match, or a draw on a draw no bet leg, returns that leg\'s stake, so the card pays less. '
     + 'Bold 10.00\u201312.50 is built separately, from the engine\'s picks.</details>';
   wire();
   try{ renderDailyTracker(); }catch(e){ try{ console.warn('tracker:', e); }catch(_){ } }
@@ -13345,13 +13313,12 @@ function legStillToPlay(l, f){
   return !!d && Date.now() - d.getTime() < 3 * 3600000;
 }
 /* build 392 - the last line of a two-match Banker: the odds of both together, and its result once it is known. */
-function bankerPairLine(odds, grades){
+function bankerPairLine(grades){
   const g = grades || [];
   const res = g.includes('miss') ? '<span style="color:var(--red)">Lost</span>'
             : g.length && g.every(x => x === 'void') ? '<span style="color:var(--gold)">Void</span>'
             : g.length && g.every(x => x === 'hit' || x === 'void') ? '<span style="color:var(--green2)">Won</span>' : '';
-  return '<div class="frow" id="bankerPair" style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px"><span>Both must win</span><span>' + res
-    + (odds > 1 ? ' <span class="predchip sm">@ ' + odds.toFixed(2) + '</span>' : '') + '</span></div>';
+  return '<div class="subnote frow" id="bankerPair"><span>Both must win</span><b>' + res + '</b></div>';   // build 400 - the total is in the heading
 }
 function renderBankerFrozen(row, label, box){
   const many = row.legs.length > 1, open = [];
@@ -13359,8 +13326,8 @@ function renderBankerFrozen(row, label, box){
   const gr = many ? tipsGradeLegs(row.legs).map(g => g && g.grade) : [];
   const px = row.legs.map((l, i) => gr[i] === 'void' ? 1 : storedLegPrice(l, row.build));   // a void match pays 1.00
   box.innerHTML = '<div class="card" style="border:1px solid var(--gold)">'
-    + '<h2>&#9889; ' + escapeHtml(String(label)) + (+row.build >= 392 ? ' — banker' : ' — strongest read') + '</h2>'
-    + body + (many ? bankerPairLine(px.every(x => x != null) ? px.reduce((a, x) => a * x, 1) : 0, gr) : '') + '</div>';
+    + cardHead('&#9889; ' + escapeHtml(String(label)) + (+row.build >= 392 ? ' — banker' : ' — strongest read'), many && px.every(x => x != null) ? px.reduce((a, x) => a * x, 1) : null)
+    + body + (many ? bankerPairLine(gr) : '') + '</div>';
   const l = row.legs[0], r = open[0], r2 = open[1];   // `l` is read by the preview's own copy of the next line
   const btn = $('bankerOpen'); if(btn && r) btn.addEventListener('click', () => openFixture(r.L.id, r.f));
   const btn2 = $('bankerOpen2'); if(btn2 && r2) btn2.addEventListener('click', () => openFixture(r2.L.id, r2.f));
@@ -13390,23 +13357,20 @@ function bankerFrozenLeg(row, l, i, open){
   const say = off && !g.score ? off.word : g.score || g.grade ? ''
             : g.availability === 'unavailable' && (unresolved90Fixture(l.fxid) || !legStillToPlay(l, r && r.f)) ? '90-minute result unavailable'
             : g.availability === 'stale' && !legStillToPlay(l, r && r.f) ? 'Result unavailable — refresh pending' : '';
-  const score = live || (g.score ? '<b' + (col ? ' style="color:' + col + '"' : '') + '>' + escapeHtml(String(g.score)) + '</b>'
+  const score = live || (g.score ? '<b' + (col ? ' style="color:' + col + '"' : '') + '>FT ' + escapeHtml(String(g.score)) + '</b>'
               : say ? '<span class="muted" style="font-weight:400;font-size:.72rem">' + escapeHtml(say) + '</span>' : '');
-  return bankerLegHtml({ i: i, league: r ? leagueTitle(r.L) : '', day: kickoffLocalDay(l.d, l.t || ''), time: localHM(l.d, l.t || ''),
+  return bankerLegHtml({ i: i, L: r && r.L && r.L.name ? r.L : cardCompOf(l), mark: g.grade === 'hit' ? '<span style="color:var(--green2)">&#10003;</span>' : g.grade === 'miss' ? '<span style="color:var(--red)">&#10007;</span>' : '', day: kickoffLocalDay(l.d, l.t || ''), time: localHM(l.d, l.t || ''),
     h: l.h, a: l.a, score: score, market: l.market || 'Winner', code: l.code, prob: probabilityPercent(l.p, 0),
     /* build 351 - the stored price only if it IS a bookmaker's price; otherwise the live chip, or nothing */
-    price: _bkPx != null ? '<span class="predchip sm">@ ' + _bkPx.toFixed(2) + '</span>' : realOddsChip(l.fxid, l.code),
+    price: _bkPx != null ? _bkPx.toFixed(2) : realOddsChip(l.fxid, l.code),
     tap: !!r || l.fxid != null });
 }
 /* One Banker leg, for the issued card and the live one. */
 function bankerLegHtml(o){
-  return '<div class="bkleg" id="bankerOpen' + (o.i ? o.i + 1 : '') + '"' + (o.tap ? ' role="button" tabindex="0" aria-label="' + escapeHtml('Open ' + o.h + ' v ' + o.a) + '"' : '')
-    + ' style="' + (o.tap ? 'cursor:pointer;' : '') + (o.i ? 'margin-top:12px' : '') + '">'
-    + '<div class="frow"><span class="muted">' + escapeHtml(o.league) + '</span><span class="muted">' + escapeHtml(fmtDayShort(o.day)) + ' ' + escapeHtml(String(o.time)) + '</span></div>'
-    + '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:700"><span style="flex:1;min-width:0">' + crest(o.h) + escapeHtml(String(o.h)) + ' v ' + crest(o.a) + escapeHtml(String(o.a)) + '</span>'
-    + (o.score ? '<span class="bkscore" style="flex:none;max-width:45%;text-align:right">' + o.score + '</span>' : '') + '</div>'
-    + '<div class="frow"><span>' + escapeHtml(String(o.market)) + ': <b style="color:var(--gold)">' + escapeHtml(String(chipCode(o.code))) + '</b></span>'
-    + '<span><span class="predchip sm">' + o.prob + '</span> ' + o.price + '</span></div></div>';
+  const when = (o.day && o.day !== slipToday() ? fmtDayShort(o.day) + ' ' : '') + String(o.time || '');
+  return '<div class="bkleg slipleg ck" id="bankerOpen' + (o.i ? o.i + 1 : '') + '"' + (o.tap ? ' role="button" tabindex="0" aria-label="' + escapeHtml('Open ' + o.h + ' v ' + o.a) + '"' : ' style="cursor:default"') + '>'
+    + cardLegLines({ L: o.L, mark: o.mark, h: o.h, a: o.a, side: o.score ? '<span class="lgscore bkscore">' + o.score + '</span>' : '<span class="lgko">' + escapeHtml(when) + '</span>',
+        code: chipCode(o.code), market: o.market, prob: o.prob, price: o.price }) + '</div>';
 }
 /* The leg is the button, so it keeps the button's id (`bankerOpen`, `bankerOpen2`) and the click lines stay as they were:
    the preview builder reads them word for word. Enter and Space do what a tap does. A leg whose match is not in the
@@ -13464,11 +13428,11 @@ function renderBanker(){
      probability are the CANDIDATE's, not whatever the fixture happens to carry. */
   const legs = b.legs || [b];
   box.innerHTML = `<div class="card" style="border:1px solid var(--gold)">
-      <h2>\u26A1 ${escapeHtml(label)} \u2014 banker</h2>` + legs.map((x, i) => {
+      ${cardHead('\u26A1 ' + escapeHtml(label) + ' \u2014 banker', legs.length > 1 ? b.odds : null)}` + legs.map((x, i) => {
     const {L,f} = x, mk = x.market || pickMarket(x.pick) || 'Winner';
-    return bankerLegHtml({ i: i, league: leagueTitle(L), day: kickoffLocalDay(f.date, f.time), time: localHM(f.date, f.time), h: f.home, a: f.away,
+    return bankerLegHtml({ i: i, L: L, day: kickoffLocalDay(f.date, f.time), time: localHM(f.date, f.time), h: f.home, a: f.away,
       score: liveChip(f.fxid), market: mk, code: x.pick, prob: (100*x.prob).toFixed(0) + '%', price: realOddsChip(f.fxid, x.pick), tap: true });   // build 395
-  }).join('') + (legs.length > 1 ? bankerPairLine(b.odds) : '') + `</div>`;
+  }).join('') + (legs.length > 1 ? bankerPairLine() : '') + `</div>`;
   const {L,f} = b, two = legs[1];
   const btn=$('bankerOpen'); if(btn) btn.addEventListener('click',()=>openFixture(L.id,f));
   const btn2 = $('bankerOpen2'); if(btn2 && two) btn2.addEventListener('click', () => openFixture(two.L.id, two.f));
