@@ -1630,7 +1630,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 397;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 398;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -9979,8 +9979,8 @@ const DAILY_TIERS = [
 
      BUILD 301/302's OTHER RULE STILL BINDS: `band[0] == target`. 5.00 promised is 5.00 minimum. */
   /* build 394 (CARDS-20261226-01) - Value 5.00-7.50 from 2-4 legs (Ken's "maximum of four legs" kept). */
-  { key:'value', name:'Value', target:5,  band:[5.00,  7.50], minLegs:2, maxLegs:4,   // build 380: Ken's "maximum of four legs"
-    blurb:'At least 5.00 at real bookmaker prices, from four legs at most.' },
+  { key:'value', name:'Value', target:5,  band:[5.00,  7.50], minLegs:2, maxLegs:5,   // build 398: Ken, 30 Dec, "at most 5 legs" (was 4)
+    blurb:'At least 5.00 at real bookmaker prices, from five legs at most.' },
   /* 🔑 BUILD 355 (WO-61 scope 3) - BOLD IS EIGHT LEGS, DOWN FROM ELEVEN. Ken, 2026-10-17:
      *"the legs in the bold are too much"* and *"10 odds max is 8."* Value stays at five on the same
      instruction (*"raise value to max of 5 legs"*, which it already was) and Safe stays 2-3.
@@ -10884,7 +10884,7 @@ function cardSnapPrice(sn, code){
 }
 /* Step 2. The candidate legs of one match, best score first. The chances come from Pinnacle's three prices when the
    row carries them (ph, pd, pa), else from the average prices; every leg is PRICED at the average price either way. */
-function cardMarketLegs(sn){
+function cardMarketLegs(sn, dnb){   // build 398 - `dnb`: draw no bet allowed too, asked only by cardMarketSafeQuiet
   if(!sn) return [];
   const P = cardDevigOf(sn);
   const ch = cardMarketChances(P); if(!ch) return [];
@@ -10893,7 +10893,9 @@ function cardMarketLegs(sn){
   if(ch['X2'] > ch[dc]) dc = 'X2';
   if(ch['12'] > ch[dc]) dc = '12';
   const out = [];
-  for(const code of [home ? '1' : '2', home ? '1D' : '2D', dc]){
+  /* build 398 - Ken, 30 Dec: "No more DNB in safe and value. Use 1X instead". The win, the double chance on the same side,
+     and '12' where it is the likeliest double chance, as before. Safe gets DNB back on quiet days (cardMarketSafeQuiet). Cards already stored with a DNB leg still grade. */
+  for(const code of [home ? '1' : '2', home ? '1X' : 'X2'].concat(dc === '12' ? ['12'] : [], dnb ? [home ? '1D' : '2D'] : [])){
     const price = cardSnapPrice(sn, code), chance = ch[code];
     if(price == null || chance == null) continue;
     if(price < CARD_MKT_PRICE[0] || price > CARD_MKT_PRICE[1]) continue;
@@ -10966,7 +10968,7 @@ function cardMarketShareOk(placed, fxid, code){
   return true;
 }
 /* The app's pool: one leg per match from the day's fixtures. Gates in the order they are asked. */
-function cardMarketPool(cands, placed, why, every){   // build 395 - `why` counts what each gate left out, for cardMissingWhy; build 396 - `every`: all allowed legs of a match, not only its best
+function cardMarketPool(cands, placed, why, every, dnb){   // build 395 - `why` counts what each gate left out, for cardMissingWhy; build 396 - `every`: all allowed legs of a match, not only its best
   const seen = new Set(), out = [], cut = k => { if(why) why[k] = (why[k] || 0) + 1; };
   for(const c of (cands || [])){
     const f = c && c.f; if(!f || f.fxid == null) continue;
@@ -10977,7 +10979,7 @@ function cardMarketPool(cands, placed, why, every){   // build 395 - `why` count
     if(fixtureEvidence(c.L, f) < DAILY_MIN_TEAM_HISTORY){ cut('history'); continue; }   // build 277
     if(backableEvidence(f) < DAILY_MIN_BACKABLE_HISTORY){ cut('history'); continue; }   // build 331
     const sn = (_dailyOdds.loaded && _dailyOdds.byFx) ? _dailyOdds.byFx[f.fxid] : null;
-    const legs = cardMarketLegs(sn).filter(x => !opposesMainPick(f, x.code) && cardMarketShareOk(placed, f.fxid, x.code));   // build 386; sharing build 395
+    const legs = cardMarketLegs(sn, dnb).filter(x => !opposesMainPick(f, x.code) && cardMarketShareOk(placed, f.fxid, x.code));   // build 386; sharing build 395
     if(!legs.length){ cut(!sn ? (_dailyOdds.asked && (!_dailyOdds.asked.has(id) || (_dailyOdds.failed && _dailyOdds.failed.has(id))) ? 'unread' : 'price') : cardMarketLegs(sn).length ? 'clash' : 'range'); continue; }
     for(const leg of (every ? legs : legs.slice(0, 1))){
       const sel = leg.code === '1D' ? f.home + ' (DNB)' : leg.code === '2D' ? f.away + ' (DNB)' : pickLabel(leg.code, f.home, f.away);
@@ -11056,6 +11058,112 @@ function cardMarketPair(cands, placed){
   const card = m => ({ legs: m.legs.map(l => Object.assign({}, l, { prob: l.pay, _mkt: l.pay })), reached: m.odds, pool: pool.length, note: null });
   return { safe: card(best[0]), value: card(best[1]) };
 }
+/* BUILD 398 (SAFEAGREE-20261230-01) - HOW THE SAFE CARD IS CHOSEN. Ken, 30 Dec: "Number 1, all picks. Number 2, majority of
+   at least 70%. Number 3, averaging. Then number 4, today's method."
+   The predictors are the bookmakers, the engine, Gemini, BrewKeg, Haiku and DeepSeek, each counted once, where it answered.
+   `matchmind_safe_agree_v1` gives the publisher, per match, how many of the others make the home team the likelier winner, how
+   many the away team, the average of their chances and how many answered. The bookmakers' own vote is read here, from the
+   prices the card uses. Gemini and BrewKeg must both have answered, else the match has no vote (the function sends 0 and 0).
+   Steps 1 and 2 use a win or the double chance on the team that is backed; step 3 ranks today's possible Safe
+   cards on the plain average. Prices, band and every other gate stay as they were, and the builder only offers bets on the
+   bookmakers' favourite. Shown chances stay the bookmakers'.
+   NEVER FEWER CARDS: no step makes a card, no answer within CARD_AGREE_WAIT_MS, or a Value card that would be lost:
+   today's method stands. */
+const CARD_AGREE_SHARES = [1, 0.7];   // step 1 and step 2: the share of the predictors that must back one team
+const CARD_AGREE_LEGS = { '1': ['1', '1X'], '-1': ['2', 'X2'] };
+const CARD_AGREE_TRY = 300;      // Safe cards tried per step, most likely first, to keep the Value card
+const CARD_AGREE_WAIT_MS = 15000;
+let _cardAgree = { day: null, byFx: null, loaded: false, error: null };
+let _cardAgreeInflight = null;
+function cardAgreeReady(){ return !isPublisher() || !cloudEnabled() || !supa || (_cardAgree.loaded && _cardAgree.day === slipToday()); }
+function cardAgreeEnsure(day){
+  if(!isPublisher() || !cloudEnabled() || !supa) return Promise.resolve(_cardAgree);
+  if(_cardAgree.loaded && _cardAgree.day === day) return Promise.resolve(_cardAgree);
+  if(_cardAgreeInflight && _cardAgreeInflight.day === day) return _cardAgreeInflight.p;
+  const mine = { day: day, p: null };
+  mine.p = (async () => {
+    let byFx = null, error = null;
+    try{
+      const r = await Promise.race([supa.rpc('matchmind_safe_agree_v1', { p_day: day }),
+                                    new Promise(ok => setTimeout(() => ok({ error: { message: 'too slow' } }), CARD_AGREE_WAIT_MS))]);
+      const d = r && r.data;
+      if(!r || r.error || !d || d.version !== 'matchmind-safe-agree/1' || d.day !== day || !Array.isArray(d.fixtures)){
+        error = (r && r.error && String(r.error.code || r.error.message || 'rpc error').slice(0, 80)) || 'unexpected answer';
+      } else {
+        byFx = Object.create(null);
+        for(const x of d.fixtures) if(Array.isArray(x) && x[0] != null){
+          const h = +x[1], a = +x[2], H = +x[3], D = +x[4], A = +x[5], k = +x[6], t = H + D + A;
+          if(H > 0 && D > 0 && A > 0 && t > 0.98 && t < 1.02 && k >= 1 && k <= 5 && h >= 0 && a >= 0 && h + a <= k) byFx[String(x[0])] = { h: h, a: a, P: { H: H / t, D: D / t, A: A / t }, k: k };
+        }
+      }
+    }catch(e){ error = String((e && e.message) || e).slice(0, 80); }
+    if(_cardAgreeInflight === mine){ _cardAgree = { day: day, byFx: byFx, loaded: true, error: error }; _cardAgreeInflight = null; }
+    return _cardAgree;
+  })();
+  _cardAgreeInflight = mine;
+  return mine.p;
+}
+function cardAgreeUsable(){ return isPublisher() && _cardAgree.loaded && _cardAgree.day === slipToday() && !!_cardAgree.byFx; }
+/* The team at least `share` of the predictors back in this match: 1 home, -1 away, 0 nobody. */
+function cardAgreeSide(f, share){
+  const v = _cardAgree.byFx[String(f.fxid)], P = v && v.h + v.a > 0 ? cardDevigOf(_dailyOdds.byFx && _dailyOdds.byFx[f.fxid]) : null;
+  if(!P) return 0;
+  const h = v.h + (P.H > P.A ? 1 : 0), a = v.a + (P.A > P.H ? 1 : 0);
+  return Math.max(h, a) / (v.k + 1) < share - 1e-9 ? 0 : h > a ? 1 : -1;
+}
+/* One leg with the chance the average step ranks on: the bookmakers and the k others, each counted once. */
+function cardAgreeRank(x){
+  const v = _cardAgree.byFx[String(x.f.fxid)], ch = v ? cardMarketChances(v.P) : null, a = ch ? ch[x.code] : null;
+  return (typeof a === 'number' && isFinite(a) && a > 0) ? Object.assign({}, x, { prob: (x.prob + v.k * a) / (v.k + 1) }) : x;
+}
+/* `pair` is build 396's answer (or null). Returns { safe, value } for the card loop, or `pair` when today's way stands. */
+function cardMarketSafeAgree(cands, placed, pair, valueHeld){
+  if(!cardAgreeUsable()) return pair;
+  const tier = k => DAILY_TIERS.filter(t => t.key === k)[0], S = tier('safe'), V = tier('value');
+  const add = legs => { const m = Object.assign({}, placed); for(const l of legs){ const id = String(l.f.fxid); m[id] = (m[id] || []).concat(l.code); } return m; };
+  const every = cardMarketPool(cands, placed, null, true);
+  const steps = CARD_AGREE_SHARES.map(q => cardMarketMixes(every.filter(x => (CARD_AGREE_LEGS[cardAgreeSide(x.f, q)] || []).indexOf(x.code) >= 0), S));
+  steps.push(cardMarketMixes(cardMarketPool(cands, placed).map(cardAgreeRank), S));
+  const first = steps.findIndex(m => m.length);
+  if(first < 0) return pair;
+  const card = (m, step) => ({ legs: m.legs.map(l => Object.assign({}, l, { prob: l.pay, _mkt: l.pay })), reached: m.odds, pool: every.length, note: null, step: step + 1 });
+  const alone = { safe: card(steps[first][0], first) };
+  if(valueHeld) return alone;
+  const now = pair ? null : cardMarketPick(cardMarketPool(cands, placed), S);
+  /* no pair, and no Value beside today's Safe: no Safe can leave a Value card, so there is none to protect */
+  if(!pair && !cardMarketPick(cardMarketPool(cands, add(now.legs)), V).legs.length) return alone;
+  for(let i = first; i < steps.length; i++) for(const m of steps[i].slice(0, CARD_AGREE_TRY)){
+    const value = cardMarketSearch(cardMarketPool(cands, add(m.legs)), V);
+    if(value.legs.length) return { safe: card(m, i), value: value };
+  }
+  return pair;
+}
+/* BUILD 398 - A QUIET DAY. Ken, 30 Dec: "DNB return on quiet days". Asked for Safe only, when the steps above gave none. First
+   every mix of wins, 1X, X2 and 12, most likely first. Only when no such mix reaches the band is draw no bet allowed, in
+   Ken's order: all agree, 70%, the average, today's method, then any mix. When a Value card can be made, a Safe that
+   leaves it standing is taken first. The day before, draw no bet waits until every usable match has a price: on 15 Dec only 6 of 25 had one,
+   and the next run made a normal Safe. On 23 to 25 Dec only three leagues played: 2.94 was the most without draw no bet. */
+function cardMarketSafeQuiet(cands, placed, valueHeld){
+  const tier = k => DAILY_TIERS.filter(t => t.key === k)[0], S = tier('safe'), V = tier('value');
+  const add = legs => { const m = Object.assign({}, placed); for(const l of legs){ const id = String(l.f.fxid); m[id] = (m[id] || []).concat(l.code); } return m; };
+  let pool = cardMarketPool(cands, placed, null, true), lists = [cardMarketMixes(pool, S)], dnb = false;
+  if(!lists[0].length){
+    const wait = {}; if(_slipDayOverride) cardMarketPool(cands, placed, wait);
+    if(wait.price || wait.unread) return null;   // the day before, a usable match still has no price: the 23:17 UTC run decides
+    dnb = true; pool = cardMarketPool(cands, placed, null, true, true);
+    const best = cardMarketPool(cands, placed, null, false, true), all = cardMarketMixes(pool, S);
+    if(!all.length) return null;
+    lists = cardAgreeUsable() ? CARD_AGREE_SHARES.map(q => cardMarketMixes(pool.filter(x => { const a = cardAgreeSide(x.f, q);
+      return (CARD_AGREE_LEGS[a] || []).concat(a > 0 ? '1D' : a < 0 ? '2D' : []).indexOf(x.code) >= 0; }), S)).concat([cardMarketMixes(best.map(cardAgreeRank), S)]) : [[], [], []];
+    lists.push(cardMarketMixes(best, S), all);
+  }
+  const card = (m, i) => ({ legs: m.legs.map(l => Object.assign({}, l, { prob: l.pay, _mkt: l.pay })), reached: m.odds, pool: pool.length, note: null, quiet: true, dnb: dnb, step: dnb ? i + 1 : 0 });
+  if(!valueHeld && cardMarketPick(cardMarketPool(cands, placed), V).legs.length)
+    for(let i = 0; i < lists.length; i++) for(const m of lists[i].slice(0, CARD_AGREE_TRY))
+      if(cardMarketPick(cardMarketPool(cands, add(m.legs)), V).legs.length) return card(m, i);
+  const i = lists.findIndex(l => l.length);
+  return card(lists[i][0], i);
+}
 /* BUILD 395 - why the slip day has no card of this tier, in one line. Ken, 27 Dec: a skipped Safe must say why. Reads
    only; `rows` are the day's issued rows. It asks the same functions that build the card, so it cannot disagree with them. */
 function cardMissingWhy(tierKey, rows){
@@ -11068,7 +11176,8 @@ function cardMissingWhy(tierKey, rows){
     for(const l of (r.legs || [])) if(l && l.fxid != null) (placed[String(l.fxid)] = placed[String(l.fxid)] || []).push(String(l.code));
   if(!open.length) return 'no match is left to kick off on that day';
   const both = (rows || []).some(r => r && (r.legs || []).length && cardMarketTier({ key: r.tier })) ? null : cardMarketPair(open, placed);   // build 396
-  const pool = cardMarketPool(open, placed, why), hit = (both && both[tierKey]) || cardMarketSearch(pool, tier);
+  const pool = cardMarketPool(open, placed, why), near = (both && both[tierKey]) || cardMarketSearch(pool, tier);
+  const hit = (tierKey === 'safe' && !near.legs.length && cardMarketSafeQuiet(open, placed, false)) || near;   // build 398
   const words = { league: 'in a league the app does not predict', history: 'too little team history', price: 'no bookmaker price', unread: 'price could not be read',
                   range: 'no pick in the price range', clash: 'only against the main pick or another card' };
   const cuts = Object.keys(words).filter(k => why[k]).map(k => why[k] + ' ' + words[k]).join(', ');
@@ -12796,8 +12905,8 @@ function renderDailySlips(){
   }
   /* BUILD 383 - the publisher reads the AI agreement before building, by the same waiting pattern as the prices
      above; `loaded` is set even on failure, so a refused read builds exactly as build 382. */
-  if(isPublisher() && (!_aiAgree.loaded || _aiAgree.day !== slipToday() || (batchStale() && batchOwner() && cloudEnabled() && supa))){   // build 384; batch build 387
-    Promise.all([aiAgreeEnsure(slipToday()), batchEnsure()]).then(() => renderDailySlips());
+  if(isPublisher() && (!_aiAgree.loaded || _aiAgree.day !== slipToday() || !cardAgreeReady() || (batchStale() && batchOwner() && cloudEnabled() && supa))){   // build 384; batch build 387; the Safe card's agreed sides build 398
+    Promise.all([aiAgreeEnsure(slipToday()), batchEnsure(), cardAgreeEnsure(slipToday())]).then(() => renderDailySlips());
     box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today’s slips</div>' + navBar
       + '<div class="subnote"><span class="spinner"></span>Reading the agreement check…</div>';
     wire();
@@ -12922,6 +13031,7 @@ function renderDailySlips(){
   /* BUILD 396 - Safe and Value planned together while neither is issued. Publisher only, like every fresh card. */
   const _held = t => { const s = dailySharedRow(t), z = _frozen[t.key]; return !!((s && s.legs && s.legs.length) || (z && z.legs && z.legs.length)); };
   const _pair = (isPublisher() && !DAILY_TIERS.some(t => cardMarketTier(t) && _held(t))) ? cardMarketPair(cardMarketFixtures(), _placed) : null;
+  const _safeAgree = (isPublisher() && !_held({ key: 'safe' })) ? cardMarketSafeAgree(cardMarketFixtures(), _placed, _pair, _held({ key: 'value' })) : null;   // build 398
   const _tierHtml = Object.create(null);
   for(const tier of cardBuildOrder()){
     const _mark = cards.length;
@@ -13015,6 +13125,8 @@ function renderDailySlips(){
     let aim = null, step = null, priceStep = null;
     if(cardMarketTier(tier)){   // build 394 (CARDS-20261226-01) - the market-built card; the old path stays below
       aim = (_pair && _pair[tier.key]) || cardMarketSearch(cardMarketPool(cardMarketFixtures(), _placed), tier);   // build 396 - the planned pair, else build 395's order
+      if(_safeAgree && _safeAgree[tier.key]) aim = _safeAgree[tier.key];   // build 398 - all agree, 70% agree or the average; and the Value card beside it
+      if(tier.key === 'safe' && !aim.legs.length) aim = cardMarketSafeQuiet(cardMarketFixtures(), _placed, _held({ key: 'value' })) || aim;   // build 398 - a quiet day
       pools = [[]];
     } else {
     pools = dailyVBRule(tier) ? [dailyEligibleVB(_free.filter(_backed).map(batchChance), tier)]
