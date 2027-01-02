@@ -759,6 +759,16 @@ The prototype (mm-b372d proto/prototype.html, section A) is the layout reference
   .pwsw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;margin:0 0 12px;border:1px solid var(--border2);border-radius:16px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;} .pwsw small{display:block;color:var(--muted);margin-top:2px;}
   .pwsw i{flex:none;position:relative;width:46px;height:26px;border-radius:13px;background:var(--border2);transition:background .15s;} .pwsw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;} .pwsw[aria-checked="true"] i{background:var(--green);} .pwsw[aria-checked="true"] i::after{left:23px;}
   .pwmiss div{padding:7px 0;font-weight:600;}
+  /* build 404 - the plan tile in More */
+  #planCard.plpro{border-color:var(--gold);background:radial-gradient(circle at 0 0,rgba(246,195,68,.20),transparent 62%),var(--card);} #planBox{text-align:left;}
+  .pltop{display:flex;align-items:center;gap:12px;} .pltop .pwstar{margin:0;flex:none;text-align:center;} .pltop.free .pwstar{color:var(--muted);background:var(--card3);}
+  .plname{flex:1;min-width:0;font-size:1.12rem;font-weight:900;letter-spacing:-.01em;} .plname small{display:block;margin-top:1px;font-size:.84rem;font-weight:600;letter-spacing:0;color:var(--muted);}
+  .plon{flex:none;padding:4px 11px;border-radius:12px;font-size:.76rem;font-weight:800;color:var(--green2);background:rgba(34,197,94,.14);}
+  .plbar{height:6px;margin:16px 0 0;border-radius:3px;background:var(--card3);overflow:hidden;} .plbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold2),var(--gold));}
+  .plfacts{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);} .plfacts div:last-child{text-align:right;} .plfacts small{display:block;font-size:.78rem;color:var(--muted);} .plfacts b{font-size:.98rem;}
+  .plbar + .plfacts{border-top:0;padding-top:0;} .plask .sl{font-weight:800;}
+  .plquiet{display:block;width:100%;min-height:44px;margin:8px 0 -10px;border:0;background:none;color:var(--muted);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;} .plask{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+  #planBox .status:empty{display:none;}
   .pwbig{text-align:center;padding:4px 0 14px;} .pwbig strong{display:block;font-size:2.6rem;font-weight:900;letter-spacing:-.03em;color:var(--green2);} .pwbig span{font-weight:700;} .pwrec .up{color:var(--green2);}
   .pwrec{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--border);} .pwrec small{display:block;color:var(--muted);margin-top:2px;} .pwrec strong{white-space:nowrap;}
   .toast{position:fixed; bottom:92px; left:50%; transform:translateX(-50%); background:var(--card3); color:var(--text); border:1px solid var(--border2); border-radius:22px; padding:11px 20px; font-size:.86rem; font-weight:700; z-index:200; box-shadow:0 8px 30px rgba(0,0,0,.4); opacity:0; transition:opacity .25s; pointer-events:none;}
@@ -1408,7 +1418,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
     </div>
     <div id="planWrap" class="hidden"><!-- build 403 -->
       <div class="sec-label">Your plan</div>
-      <div class="card"><div id="planBox"></div></div>
+      <div class="card" id="planCard"><div id="planBox"></div></div>
     </div>
 
     <div class="sec-label">About &amp; legal</div>
@@ -1676,7 +1686,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 403;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 404;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -22140,18 +22150,25 @@ function renderPlan(){
   const wrap=$('planWrap'),box=$('planBox');if(!wrap||!box)return;
   const full=!!(authUser&&_pay.owner===authUser.id&&_pay.enforced&&!guestLocked()&&!isPublisher()&&_pay.full),show=full||payReader();
   wrap.classList.toggle('hidden',!show);if(!show){box.innerHTML='';return;}
-  if(full){box.innerHTML='<div class="sl">Full access</div>';return;}
+  const card=$('planCard'),open=!payLocked()&&_pay.until,ms=_pay.until?Date.parse(_pay.until)-Date.now():0,left=ms>0?Math.ceil(ms/864e5):0;   // build 404
+  if(card)card.classList.toggle('plpro',!!(full||_pay.renew||open));
+  const top=(name,small,pill)=>'<div class="pltop'+(name==='Free'?' free':'')+'"><div class="pwstar" aria-hidden="true">★</div><div class="plname">'+name+(small?'<small>'+small+'</small>':'')+'</div>'+pill+'</div>',on1='<span class="plon">Active</span>';
+  const days=left?(left===1?'Last day':left+' days left'):'',fact=(t,v)=>'<div><small>'+t+'</small><b>'+escapeHtml(v)+'</b></div>';
+  if(full){box.innerHTML=top('MatchMind Pro','Full access',on1);return;}
   if(_pay.renew){
-    const when=_pay.renew.next||_pay.until,price=_pay.renew.price?' · '+payMoney(_pay.renew.price):'';
-    box.innerHTML='<div class="setrow" style="border:0;padding:0"><div class="setleft"><div><div class="sl">Pro</div><div class="subnote">'+(when&&Date.parse(when)>Date.now()?'Renews '+escapeHtml(payDay(when)):'Renews automatically')+price+'</div></div></div>'+(_payPage.ask?'':'<button type="button" class="btn" data-paycancel style="min-height:44px">Cancel renewal</button>')+'</div>'
-      +(_payPage.ask?'<div class="sl" style="margin-top:12px">Cancel renewal?</div><div class="subnote" style="margin:4px 0 10px">You will not be charged again.'+(_pay.until?' Pro stays open until '+escapeHtml(payDay(_pay.until))+'.':'')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="btn" data-paycancelyes style="min-height:44px">Yes, cancel</button><button type="button" class="btn gold" data-paykeep style="min-height:44px">Keep Pro</button></div>':'')
+    const when=_pay.renew.next||_pay.until,plan=_pay.plans.find(p=>p.code===_pay.renew.plan),ahead=when&&Date.parse(when)>Date.now();
+    box.innerHTML=top('MatchMind Pro',[plan?escapeHtml(plan.name):'',days].filter(Boolean).join(' · '),on1)
+      +(plan&&left?'<div class="plbar" aria-hidden="true"><i style="width:'+Math.max(4,Math.min(100,Math.round(100*ms/(plan.days*864e5))))+'%"></i></div>':'')
+      +'<div class="plfacts">'+fact('Next payment',ahead?payDay(when):'Renews automatically')+(_pay.renew.price?fact('Amount',payMoney(_pay.renew.price)):'')+'</div>'
+      +(_payPage.ask?'<div class="plask"><div class="sl">Cancel renewal?</div><div class="subnote" style="margin:4px 0 12px">You will not be charged again.'+(_pay.until?' Pro stays open until '+escapeHtml(payDay(_pay.until))+'.':'')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="btn" data-paycancelyes style="min-height:46px">Yes, cancel</button><button type="button" class="btn gold" data-paykeep style="min-height:46px">Keep Pro</button></div></div>'
+        :'<button type="button" class="plquiet" data-paycancel>Cancel renewal</button>')
       +'<div class="status" id="renewStatus" role="status" aria-live="polite"></div>';
     const on=(q,f)=>box.querySelectorAll(q).forEach(b=>b.addEventListener('click',f));
     on('[data-paycancel]',()=>{_payPage.ask=true;renderPlan();const k=$('planBox').querySelector('[data-paykeep]');if(k)k.focus();});on('[data-paykeep]',()=>{_payPage.ask=false;renderPlan();});on('[data-paycancelyes]',payCancel);
     return;
   }
-  const open=!payLocked()&&_pay.until;
-  box.innerHTML='<div class="setrow" style="border:0;padding:0"><div class="setleft"><div><div class="sl">'+(open?'Pro':'Free')+'</div>'+(open?'<div class="subnote">Open until '+escapeHtml(payDay(_pay.until))+'</div>':'')+'</div></div><button type="button" class="btn gold" data-payopen style="min-height:44px">'+(open?'Add days':'Upgrade')+'</button></div>';
+  box.innerHTML=open?top('MatchMind Pro',days,on1)+'<div class="plfacts">'+fact('Open until',payDay(_pay.until))+fact('Renewal','Off')+'</div><button type="button" class="btn gold" data-payopen style="width:100%;min-height:48px;margin-top:14px">Add days</button>'
+    :top('Free','','<button type="button" class="btn gold" data-payopen style="min-height:44px">Upgrade</button>');
   payBind(box);
 }
 /* Says "cancelled" only when the server says Paystack has switched it off. */
