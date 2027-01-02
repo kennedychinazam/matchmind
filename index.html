@@ -745,6 +745,22 @@ The prototype (mm-b372d proto/prototype.html, section A) is the layout reference
   .introlinks a{color:var(--gold); text-decoration:none;}
   .introgo{width:100%; padding:14px; border:none; border-radius:14px; background:var(--gold);
            color:#1a1203; font-size:1rem; font-weight:900; cursor:pointer;}
+  /* build 403 - the plans page */
+  .pwhero{text-align:center;padding:22px 14px 18px;border:1px solid var(--gold);border-radius:20px;margin-bottom:14px;background:radial-gradient(circle at 50% 0,rgba(246,195,68,.28),transparent 68%),var(--card);}
+  .pwhero h2{margin:8px 0 4px;font-size:1.6rem;font-weight:900;letter-spacing:-.02em;justify-content:center;} .pwhero p{margin:0;color:var(--muted);font-weight:600;text-align:center;}
+  .pwstar{width:46px;height:46px;line-height:46px;margin:0 auto;border-radius:50%;font-size:1.4rem;color:#1a1203;background:linear-gradient(135deg,var(--gold2),var(--gold));}
+  .pwplans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 14px;}
+  .pwplan{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:20px 8px 14px;border:2px solid var(--border2);border-radius:18px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;}
+  .pwplan.on{border-color:var(--gold);background:var(--card3);} .pwname{font-weight:700;color:var(--muted);} .pwprice{font-size:1.55rem;font-weight:900;letter-spacing:-.02em;} .pwdays{font-size:.8rem;color:var(--muted);}
+  .pwsave{position:absolute;top:-12px;padding:3px 11px;border-radius:12px;font-size:.76rem;font-weight:900;white-space:nowrap;color:#06210f;background:var(--green2);}
+  .pwrow{display:grid;grid-template-columns:1fr 46px 46px;align-items:center;padding:9px 0;border-top:1px solid var(--border);font-size:.92rem;} .pwrow b{text-align:center;} .pwrow i{font-style:normal;color:var(--green2);} .pwrow u{text-decoration:none;color:var(--muted2);}
+  .pwhead{border-top:0;padding-top:0;font-size:.8rem;color:var(--muted);} .pwhead .pwpro{color:var(--gold);}
+  .pwgo{width:100%;min-height:52px;font-size:1.02rem;font-weight:900;margin-top:4px;} .pwno{width:100%;min-height:46px;margin-top:10px;} .pwfine{text-align:center;margin-top:8px;}
+  .pwsw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;margin:0 0 12px;border:1px solid var(--border2);border-radius:16px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;} .pwsw small{display:block;color:var(--muted);margin-top:2px;}
+  .pwsw i{flex:none;position:relative;width:46px;height:26px;border-radius:13px;background:var(--border2);transition:background .15s;} .pwsw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;} .pwsw[aria-checked="true"] i{background:var(--green);} .pwsw[aria-checked="true"] i::after{left:23px;}
+  .pwmiss div{padding:7px 0;font-weight:600;}
+  .pwbig{text-align:center;padding:4px 0 14px;} .pwbig strong{display:block;font-size:2.6rem;font-weight:900;letter-spacing:-.03em;color:var(--green2);} .pwbig span{font-weight:700;} .pwrec .up{color:var(--green2);}
+  .pwrec{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--border);} .pwrec small{display:block;color:var(--muted);margin-top:2px;} .pwrec strong{white-space:nowrap;}
   .toast{position:fixed; bottom:92px; left:50%; transform:translateX(-50%); background:var(--card3); color:var(--text); border:1px solid var(--border2); border-radius:22px; padding:11px 20px; font-size:.86rem; font-weight:700; z-index:200; box-shadow:0 8px 30px rgba(0,0,0,.4); opacity:0; transition:opacity .25s; pointer-events:none;}
   .toast.show{opacity:1;}
 
@@ -1150,6 +1166,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
   <div class="view hidden" id="view-tips">
     <!-- BUILD 201 — the horizon comes FIRST, because every list below it was ranking nine months
          of fixtures at once. See renderBanker() for the measurement that forced this. -->
+    <div id="planEnds" class="hidden"></div><!-- build 403 -->
     <div class="sfilters" id="tipHorizon" style="margin:2px 0 8px"></div>
     <div id="bankerCard"></div>
     <div class="htabs" id="tipTabs"></div>
@@ -1377,12 +1394,21 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
     </div>
   </div>
 
+  <div class="view hidden" id="view-plans"><!-- build 403 -->
+    <button class="btn" id="plansBack" style="margin-bottom:12px">‹ Back</button>
+    <div id="plansBox"></div>
+  </div>
+
   <div class="view hidden" id="view-data">
 
     <div class="sec-label" data-i18n="Account">Account</div>
     <div class="card">
       <h2>👤 Account &amp; sync<span id="acctSynced"></span></h2>
       <div id="acctBox"></div>
+    </div>
+    <div id="planWrap" class="hidden"><!-- build 403 -->
+      <div class="sec-label">Your plan</div>
+      <div class="card"><div id="planBox"></div></div>
     </div>
 
     <div class="sec-label">About &amp; legal</div>
@@ -1650,7 +1676,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 401;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 403;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -3768,7 +3794,7 @@ function publicDataChip(){
  but only while Analysis is the active resource. */
  /* build 374 C6 - a signed-out visitor on a sign-in screen or a match page sees Scores data only, so the chip
  describes the Scores edition there. The Analysis edition is never read for a guest, and describing it said Loading forever. */
- let guestScores=false;try{guestScores=guestLocked()&&typeof curView==='string'&&(curView==='detail'||GUEST_GATED.includes(curView));}catch(e){guestScores=false;}
+ let guestScores=false;try{guestScores=(guestLocked()||(payLocked()&&curView!=='tips'))&&typeof curView==='string'&&(curView==='detail'||GUEST_GATED.includes(curView));}catch(e){guestScores=false;}
  const name=guestScores?'scores':publicActiveResource(),s=publicReadState(name),el=$('dataChip');if(!el)return true;
  /* Tips is served by the issued-cards read, not by the Analysis edition, so a loaded slips read
  answers for its own status and carries no edition window of its own. */
@@ -4738,7 +4764,7 @@ function publishedLeanRepaint(){
   const _mps=_hps.issued===detailIssued&&_hps.rebuilt===detailRebuilt&&_hps.hasVector===!!v?_hps:presentationState(L,f,fixturePrediction,v);
   const before=d.summary,after=publishedLocalVerdict(_mps);
   const chip=document.querySelector('#outcomeRows .pub-status');if(chip)chip.innerHTML=publishedStatusChip(f,_mps,fixturePrediction);
-  if(!guestLocked()&&!_mps.issued&&!_mps.exceptional&&!_mps.expired)publishedHeroPaint(f,p,_mps); // build 374 C2 B4
+  if(!guestLocked()&&!payLocked()&&!_mps.issued&&!_mps.exceptional&&!_mps.expired)publishedHeroPaint(f,p,_mps); // build 374 C2 B4
   $('heroStrong').textContent=_mps.boardOnly&&!(p&&p.pick)?''/* build 374 C12 */:p&&p.withheld_at?('This published pick is no longer backed.'+(_mps.reason?' '+_mps.reason:'')):(_mps.reason||'');$('heroStrong').classList.toggle('hidden',!$('heroStrong').textContent);
   const vb=$('verdictBox');
   if(vb&&before&&after!==before){
@@ -4749,7 +4775,7 @@ function publishedLeanRepaint(){
   d.summary=after;return true;
 }
 function publishedHeroPaint(f,p,_mps){
-if(guestLocked()) return; // build 374 C2 B4 - the guest card, not the pick hero, is what a signed-out reader sees
+if(guestLocked()||payLocked()) return; // build 403, build 374 C2 B4 - the guest card, not the pick hero, is what a signed-out reader sees
   {const ep=document.getElementById('earlyPop');if(ep)ep.remove();$('heroPick').classList.remove('early-hero');$('heroConf').classList.remove('early-hero');}   // build 374 C12
   if(_mps.boardOnly&&f&&f.pick&&!(p&&p.pick)){$('heroPick').textContent='Early: '+pickLabel(f.pick,f.home,f.away);$('heroPick').insertAdjacentHTML('beforeend',' <button type="button" class="early-bang" aria-label="What is an early pick?" onclick="earlyInfo(event)">!</button>');$('heroConf').textContent=probabilityPercent(f.prob,0)+' early probability';$('heroPick').classList.add('early-hero');$('heroConf').classList.add('early-hero');}   // build 374 C12 - Ken: a ! on the match page explains Early
   else if(_mps.lean){$('heroPick').textContent=(_mps.cached?'Cached Lean: ':'Lean: ')+leanSelection(_mps.lean.c,f.home,f.away);$('heroConf').textContent=Math.round(_mps.lean.q*100)+'% Lean probability';}
@@ -7743,6 +7769,7 @@ const timeCell=fxStatusCell({ scoreLine: res.gh + '–' + res.ga, sub: res.fgh!=
    const _tier = !exceptional && !_void && (!f.pick || _g) && (_ln || ((!_g || _g === 'low' || _g === 'nobase' || _g === 'market') && fixtureVector(L, f)))
                ? (_ln ? leanChip(f, _ln, _ps.cached) : presentationStatusChip(_ps)) : '';
    const chip = exceptional ? exceptionalStatusChip(f)
+              : payLocked() ? PAY_CHIP   // build 403
               : _ps.provenanceUnavailable ? presentationStatusChip(_ps)
               : _ps.withheld ? (_void?expiredForecastChip():presentationStatusChip(_ps))
               : _ps.boardOnly ? earlyChip(f)   // build 374 C12 - Ken: show the early pick, marked Early
@@ -8731,7 +8758,7 @@ function restoreNavigationTree(tree){
 }
 function prepareNavigation(){
   if(_detailQuiet) return;   // build 395 - the open page redraws itself, it is not a new page
-  if(!_navPrepared && (curView==='detail'||curView==='legal')){captureNavigation();_navPrepared=true;}
+  if(!_navPrepared && (curView==='detail'||curView==='legal'||curView==='plans')){captureNavigation();_navPrepared=true;}
 }
 function navigationRetains(view){
   if(!_navRestored || !_navActive || _navRestored!==_navActive.id || curView!==view)return false;
@@ -8792,14 +8819,14 @@ function onBack(event){
   searchHistory=null;searchHistoryClosing=false;searchHistoryNext=null;
   for(const id of ['compsDrop','compsDropS']){const box=$(id);if(box)box.classList.add('hidden');}
   if(!saved || saved.owner!==navigationOwner()){
-    navTo(destination.view==='detail'||destination.view==='legal'?'scores':destination.view,{history:false});return;
+    navTo(destination.view==='detail'||destination.view==='legal'||destination.view==='plans'?'scores':destination.view,{history:false});return;
   }
   for(const key of NAV_STATE_FIELDS)afState[key]=saved.state[key];
   currentSport=saved.sport;discoverPinned=saved.discover;Object.assign(tipState,saved.tips);
   if(!navigationProvenanceCurrent(saved.provenance)){
     // A changed/expired edition is revalidated by the existing delivery path. UI
     // history must never revive an older selection or an earlier account grant.
-    const target=saved.view==='detail'||saved.view==='legal'?saved.lastTab:saved.view;
+    const target=saved.view==='detail'||saved.view==='legal'||saved.view==='plans'?saved.lastTab:saved.view;
     navTo(target,{history:false});navigationScroll(saved.y);return;
   }
   lastTab=saved.lastTab;curView=saved.view;
@@ -12768,12 +12795,13 @@ function dailyFrozenCard(tier, r, isShared){
        answered by saying less rather than by saying it more carefully). */
     + '<div class="subnote">' + (cardMarketRow(_row) ? cardMarketLine(odds, legs, g) : g.hit && g.hadVoid && !g.allVoid ? 'Every other leg won.' : cardLine(legs.length, cardState(g), g.step)) + '</div>';   // build 394
 }
-function dailyPastCards(day){
+function dailyPastCards(day, only){
   const rows = dailyLogGrade(dailySharedDayRows(day));   // build 325 - never this device's log
   if(!rows.length) return '<div class="card"><div class="subnote">No slips were recorded on this day.</div></div>';
   const byTier = {}; for(const r of rows) byTier[r.tier] = r;
   let out = '';
   for(const tier of DAILY_TIERS){
+    if(only && tier.key !== only) continue;   // build 403
     const r = byTier[tier.key];
     if(!r){ out += '<div class="card"><h2>' + escapeHtml(tier.name) + '</h2>'
           + '<div class="subnote">Not buildable that day.</div></div>'; continue; }
@@ -12920,6 +12948,16 @@ function renderDailySlips(){
     box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today’s slips</div>' + navBar
       + '<div class="subnote"><span class="spinner"></span>Loading today’s issued slips…</div>';
     wire();
+    return;
+  }
+  /* BUILD 403 - without a plan: today's Safe card as issued, and one card for the rest. Nothing is built or priced here. */
+  if(payLocked()){
+    const safe = dailySharedRow({ key:'safe' });
+    box.innerHTML = '<div class="sec-label" style="margin-top:6px">Today’s slips</div>' + navBar
+      + (safe && safe.legs && safe.legs.length ? dailyPastCards(slipToday(), 'safe') : '<div class="card"><h2>Safe</h2><div class="subnote">No Safe card yet today.</div></div>')
+      + payCardHtml('Value, Bold, Banker and every match tip', 'Get a plan to open them, with the slip generator.');
+    wire(); payBind(box);
+    try{ renderDailyTracker(); }catch(e){}
     return;
   }
   /* BUILD 301 - and the PRICES must be in hand too, for the same reason and by the same pattern:
@@ -13493,6 +13531,7 @@ function renderTips(){
      on the same condition as the settled read above, so the two stay in step; the 120-second cycle
      already re-draws this tab through `loadCloudResults`, which is what makes the tick fire. */
   if(_sharedSlips.loaded) liveResultsTick(() => renderTips());     // build 350
+  if(payTipsLocked()) return;   // build 403
   renderTipHorizon();
   renderBanker();
   renderTipTabs();
@@ -21926,7 +21965,7 @@ function visibleLeagues(){
 /* ================================================================
    TAB NAVIGATION (Scores | Predict | Tips | Favs | More) + detail view
    ================================================================ */
-const NAV_VIEWS = ['scores','predict','tips','favs','data','detail','legal'];
+const NAV_VIEWS = ['scores','predict','tips','favs','data','detail','legal','plans'];
 /* BUILD 374 (B7) - GUEST GATE. Scores and More are public. Analysis, Tips, Favourites and match
    detail ask a signed-out visitor to sign in. The server refuses predictions to signed-out callers;
    this gate is the courtesy, the server is the rule. Before the first auth answer nobody is locked,
@@ -22038,10 +22077,228 @@ function ageGateDress(p){
   if(note)note.textContent=age?AGE_NOTE:(p==='guestGate'?'Scores and More are open to everyone. Analysis, Tips and Favourites need an account.':'Analysis, Tips and Favourites need an account.');
   if(btn)btn.classList.toggle('hidden',age);
   if(box){if(age&&!refused){if(!$(p+'AgeDob')){box.innerHTML=ageFormHtml(p+'Age');ageFormBind(p+'Age');}}else box.innerHTML='';}
+  payDress(p);   // build 403
 }
+/* ══ BUILD 403 (PAYWALL-20270102-01) - THE PAYWALL. Ken, 2 Jan 2027: scores and the Safe card stay free; weekly and monthly plans; Paystack; no trial.
+   THE SERVER IS THE RULE: for an account without a plan, matchmind_display_v1 and its siblings leave out every tip on a match that is not over and every
+   card of today but Safe. This code only says so politely. The lock is off until `enforced` is true in the database, and a server without
+   matchmind_plan_v1 reads as off, so the app is then exactly build 401. The owner and the robot are never locked.
+   One payment buys a number of days. Nothing renews by itself unless the buyer switched it on. No card detail is typed in this app: the reader pays on Paystack's own page. */
+const PAY_CHIP='<span class="predchip muted-chip nopick" aria-label="Needs a plan">🔒</span>', PAY_REF_KEY='mm_pay_ref_v1';
+let _pay={owner:null,known:false,enforced:false,allowed:true,full:false,until:null,renew:null,plans:[],test:false,at:0,busy:null},_payGo=false;
+function payKey(id){return 'mm_pay_v1_'+id;}
+function payLocked(){
+  try{return !!(supa&&authUser&&_pay.owner===authUser.id&&_pay.enforced&&!isPublisher()&&!guestLocked()&&(!_pay.allowed||(!_pay.full&&_pay.until&&Date.parse(_pay.until)+(_pay.renew?86400000:0)<=Date.now())));}catch(e){return false;}   // a renewal gets a day to arrive, as on the server
+}
+function payIdentity(user){
+  _pay={owner:user?user.id:null,known:false,enforced:false,allowed:true,full:false,until:null,renew:null,plans:[],test:false,at:0,busy:null};
+  if(!user)return;
+  try{const v=JSON.parse(localStorage.getItem(payKey(user.id))||'null');if(v&&typeof v==='object'){_pay.known=true;_pay.enforced=v.e===true;_pay.allowed=v.a!==false;_pay.full=v.f===true;_pay.until=typeof v.u==='string'?v.u:null;_pay.renew=v.r===true?{plan:'',price:0,next:null}:null;}}catch(e){}
+  void payRefresh().then(()=>payReturn());
+}
+function payPlanOk(p){return !!p&&/^[a-z]{3,20}$/.test(p.code)&&fixtureText(p.name,40)&&Number.isInteger(p.days)&&p.days>0&&Number.isInteger(p.price_kobo)&&p.price_kobo>0&&p.currency==='NGN';}
+function payRefresh(){
+  if(!supa||!authUser)return Promise.resolve();
+  const me=_pay,owner=authUser.id;if(me.owner!==owner)return Promise.resolve();
+  if(me.busy)return me.busy;
+  return me.busy=(async()=>{
+    try{
+      const r=await supa.rpc('matchmind_plan_v1',{}),v=r&&r.data;
+      if(!r||r.error||!v||v.version!=='matchmind-plan/1')return;          // no answer changes nothing here; the server still holds the lock
+      if(_pay!==me||!authUser||authUser.id!==owner)return;
+      const was=me.known?payLocked():null;
+      me.enforced=v.enforced===true;me.allowed=v.allowed===true;me.full=v.full_access===true;me.until=typeof v.paid_until==='string'&&Number.isFinite(Date.parse(v.paid_until))?v.paid_until:null;
+      const rn=v.renew;me.renew=rn&&typeof rn==='object'?{plan:String(rn.plan||''),price:Number.isInteger(rn.price_kobo)?rn.price_kobo:0,next:typeof rn.next==='string'&&Number.isFinite(Date.parse(rn.next))?rn.next:null}:null;
+      me.plans=(Array.isArray(v.plans)?v.plans:[]).filter(payPlanOk).slice(0,6);me.test=v.test===true;me.at=Date.now();me.known=true;
+      try{localStorage.setItem(payKey(owner),JSON.stringify({e:me.enforced,a:me.allowed,f:me.full,u:me.until,r:!!me.renew}));}catch(e){}
+      const now=payLocked();
+      /* Opened or closed since this phone last knew: saved copies belong to the other state, so they go and the page starts clean. */
+      if(was!==null&&was!==now){try{await pubCacheClear();}catch(e){}if(_pay===me){payReload();return;}}
+      if(was===null&&now)try{await pubCacheClear();}catch(e){}
+      payPaint();
+      /* The renewal date has passed and no new days are here yet: ask once whether the charge came without its message. */
+      if(me.renew&&!me.until&&!me.synced){me.synced=true;payCall({action:'sync'}).then(r=>{if(r&&r.state==='paid'){me.busy=null;void payRefresh();}}).catch(()=>{});}
+    }catch(e){}finally{me.busy=null;}
+  })();
+}
+function payReload(){try{location.reload();}catch(e){}}
+function payPaint(){
+  try{payEnds();}catch(e){}
+  try{renderPlan();if(curView==='plans')renderPlans();}catch(e){}try{guestGateSync();}catch(e){}
+  try{if(curView==='detail')guestMatchCardApply();else if(curView==='tips'&&!guestLocked())renderTips();else if(curView==='favs'&&!guestLocked())renderFavs();}catch(e){}
+}
+function payMoney(k){return '₦'+(k/100).toLocaleString('en-NG',{maximumFractionDigits:k%100?2:0});}
+function payDay(iso){const t=new Date(iso);return isNaN(t)?'':t.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}
+let _payPage={mode:'offer',pick:'monthly',left:false,renew:false,ask:false};
+function payOpen(){_payPage.mode='offer';_payPage.left=false;navTo('plans');scrollPos.plans=0;renderPlans();window.scrollTo(0,0);}
+/* One card wherever something is held back. */
+function payCardHtml(title,note){return '<div class="card" data-paycard style="text-align:center;padding:20px 16px;border:1px solid var(--gold)"><div class="sl">🔒 '+escapeHtml(title)+'</div><div class="subnote" style="margin:8px 0 14px">'+escapeHtml(note)+'</div><button type="button" class="btn gold" data-payopen style="width:100%;min-height:44px">See plans</button></div>';}
+function payBind(box){box.querySelectorAll('[data-payopen]').forEach(b=>b.addEventListener('click',payOpen));}
+/* More: one line and one button. Prices live on the plans page only (Ken, 2 Jan 2027). */
+function payReader(){return !!(authUser&&_pay.owner===authUser.id&&_pay.enforced&&!guestLocked()&&!isPublisher()&&!_pay.full);}
+function renderPlan(){
+  const wrap=$('planWrap'),box=$('planBox');if(!wrap||!box)return;
+  const full=!!(authUser&&_pay.owner===authUser.id&&_pay.enforced&&!guestLocked()&&!isPublisher()&&_pay.full),show=full||payReader();
+  wrap.classList.toggle('hidden',!show);if(!show){box.innerHTML='';return;}
+  if(full){box.innerHTML='<div class="sl">Full access</div>';return;}
+  if(_pay.renew){
+    const when=_pay.renew.next||_pay.until,price=_pay.renew.price?' · '+payMoney(_pay.renew.price):'';
+    box.innerHTML='<div class="setrow" style="border:0;padding:0"><div class="setleft"><div><div class="sl">Pro</div><div class="subnote">'+(when&&Date.parse(when)>Date.now()?'Renews '+escapeHtml(payDay(when)):'Renews automatically')+price+'</div></div></div>'+(_payPage.ask?'':'<button type="button" class="btn" data-paycancel style="min-height:44px">Cancel renewal</button>')+'</div>'
+      +(_payPage.ask?'<div class="sl" style="margin-top:12px">Cancel renewal?</div><div class="subnote" style="margin:4px 0 10px">You will not be charged again.'+(_pay.until?' Pro stays open until '+escapeHtml(payDay(_pay.until))+'.':'')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="btn" data-paycancelyes style="min-height:44px">Yes, cancel</button><button type="button" class="btn gold" data-paykeep style="min-height:44px">Keep Pro</button></div>':'')
+      +'<div class="status" id="renewStatus" role="status" aria-live="polite"></div>';
+    const on=(q,f)=>box.querySelectorAll(q).forEach(b=>b.addEventListener('click',f));
+    on('[data-paycancel]',()=>{_payPage.ask=true;renderPlan();const k=$('planBox').querySelector('[data-paykeep]');if(k)k.focus();});on('[data-paykeep]',()=>{_payPage.ask=false;renderPlan();});on('[data-paycancelyes]',payCancel);
+    return;
+  }
+  const open=!payLocked()&&_pay.until;
+  box.innerHTML='<div class="setrow" style="border:0;padding:0"><div class="setleft"><div><div class="sl">'+(open?'Pro':'Free')+'</div>'+(open?'<div class="subnote">Open until '+escapeHtml(payDay(_pay.until))+'</div>':'')+'</div></div><button type="button" class="btn gold" data-payopen style="min-height:44px">'+(open?'Add days':'Upgrade')+'</button></div>';
+  payBind(box);
+}
+/* Says "cancelled" only when the server says Paystack has switched it off. */
+async function payCancel(){
+  if(_payGo||!authUser)return;_payGo=true;const owner=authUser.id,st=m=>{const e=$('renewStatus');if(e)e.textContent=m;};
+  document.querySelectorAll('[data-paycancelyes],[data-paykeep]').forEach(b=>{b.disabled=true;});st('Cancelling…');
+  let r=null;try{r=await payCall({action:'cancel'});}catch(e){}
+  _payGo=false;if(!authUser||authUser.id!==owner)return;
+  if(r&&r.ok&&r.state==='off'){_payPage.ask=false;_pay.renew=null;renderPlan();toast('Renewal cancelled.');_pay.busy=null;void payRefresh();return;}
+  renderPlan();st('Not cancelled yet. Please try again, or write to us from Contact.');
+}
+/* Two days before a plan that does not renew runs out. */
+function payEnds(){
+  const box=$('planEnds');if(!box)return;
+  const left=_pay.until?Date.parse(_pay.until)-Date.now():0,show=payReader()&&!payLocked()&&!_pay.renew&&left>0&&left<172800000;
+  box.classList.toggle('hidden',!show);if(!show){box.innerHTML='';return;}
+  const d=new Date(_pay.until),t=new Date(),same=d.toDateString()===t.toDateString(),tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1).toDateString()===d.toDateString();
+  box.innerHTML='<div class="card"><div class="setrow" style="border:0;padding:0"><div class="setleft"><div class="sl">Your Pro plan ends '+(same?'today':tm?'tomorrow':'on '+escapeHtml(payDay(_pay.until)))+'</div></div><button type="button" class="btn gold" data-payopen style="min-height:44px">Add days</button></div></div>';
+  payBind(box);
+}
+/* What the longer plan saves against the weekly price for the same days, rounded DOWN to a full thousand, so it can never claim too much. */
+function paySaving(p){
+  const w=_pay.plans.find(x=>x.code==='weekly');if(!w||!p||p.days<=w.days)return 0;
+  return Math.max(0,Math.floor((w.price_kobo*p.days/w.days-p.price_kobo)/100000)*100000);
+}
+function payFine(p){
+  return p&&_payPage.renew?payMoney(p.price_kobo)+' now, then '+payMoney(p.price_kobo)+' every '+(p.code==='weekly'?'week':'month')+' until you cancel. You pay on Paystack’s secure page.':'One payment. It does not renew by itself. Card, bank transfer or USSD, on Paystack’s secure page.';
+}
+function payPicked(){return _pay.plans.find(p=>p.code===_payPage.pick)||_pay.plans[_pay.plans.length-1]||null;}
+const PAY_GAINS=[['Live scores and results',1],['Today’s Safe card',1],['Value card, 5 odds and up',0],['Bold card, 10 odds and up',0],['Banker of the day',0],['Tips for every match',0],['Match analysis',0],['Slip generator',0]];
+function renderPlans(){
+  const box=$('plansBox');if(!box)return;
+  if(payReader()&&_pay.renew){box.innerHTML='<div class="card"><div class="sl">Your plan renews by itself.</div><div class="subnote">You can cancel it in More.</div></div>';return;}
+  if(!payReader()){box.innerHTML='<div class="card"><div class="sl">Nothing to buy on this account.</div></div>';return;}
+  if(_payPage.mode==='stay'){renderPlansStay(box);return;}
+  const pick=payPicked(),plans=_pay.plans.slice().reverse();
+  box.innerHTML='<div class="pwhero"><div class="pwstar" aria-hidden="true">★</div><h2>MatchMind Pro</h2><p>Every card. Every tip. Every match.</p></div>'
+    +(pick?'<div class="pwplans" role="radiogroup" aria-label="Plans">'+plans.map(p=>{const sv=paySaving(p),on=p.code===pick.code;
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="pwplan'+(on?' on':'')+'" data-paypick="'+p.code+'">'+(sv?'<span class="pwsave">Save '+payMoney(sv)+'</span>':'')+'<span class="pwname">'+escapeHtml(p.name)+'</span><span class="pwprice">'+payMoney(p.price_kobo)+'</span><span class="pwdays">'+p.days+' days</span></button>';}).join('')+'</div>'
+      :'<div class="card"><div class="sl">Plans are not on sale right now.</div></div>')
+    +(pick?'<button type="button" role="switch" aria-checked="'+_payPage.renew+'" class="pwsw" data-payrenew><span><b>Renew automatically</b><small>Card only. Cancel any time in More.</small></span><i aria-hidden="true"></i></button>':'')
+    +(pick?'<button type="button" class="btn gold pwgo" data-payplan="'+pick.code+'">Get '+escapeHtml(pick.name)+' · '+payMoney(pick.price_kobo)+'</button>':'')
+    +'<div class="status" id="planStatus" role="status" aria-live="polite"></div>'
+    +'<div class="subnote pwfine" style="margin-bottom:14px">'+payFine(pick)+'</div>'
+    +'<div class="card pwtable"><div class="pwrow pwhead"><span>What you get</span><b>Free</b><b class="pwpro">Pro</b></div>'
+    +PAY_GAINS.map(([t,f])=>'<div class="pwrow"><span>'+t+'</span><b>'+(f?'<i aria-label="Yes">✓</i>':'<u aria-label="No">–</u>')+'</b><b class="pwpro"><i aria-label="Yes">✓</i></b></div>').join('')+'</div>'
+    +'<button type="button" class="btn pwno" data-payno>Not now</button>';
+  box.querySelectorAll('[data-paypick]').forEach(b=>b.addEventListener('click',()=>{_payPage.pick=b.dataset.paypick;renderPlans();const f=$('plansBox').querySelector('[data-paypick="'+_payPage.pick+'"]');if(f)f.focus({preventScroll:true});}));
+  box.querySelectorAll('[data-payplan]').forEach(b=>b.addEventListener('click',()=>payStart(b.dataset.payplan)));
+  box.querySelectorAll('[data-payrenew]').forEach(b=>b.addEventListener('click',()=>{_payPage.renew=!_payPage.renew;renderPlans();const f=$('plansBox').querySelector('[data-payrenew]');if(f)f.focus({preventScroll:true});}));
+  box.querySelectorAll('[data-payno]').forEach(b=>b.addEventListener('click',payStay));
+}
+/* Profit (Ken, 2 Jan 2027): the same stake on every settled card at the odds it was issued at, a refunded match taken out. */
+/* By month (Ken, 2 Jan 2027): the last full calendar month, so the figure is settled and moves on by itself. */
+function payMonth(){
+  const t=slipToday(),to=t.slice(0,7)+'-01',d=new Date(to+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()-1);
+  return{from:d.toISOString().slice(0,7)+'-01',to,name:d.toLocaleDateString(undefined,{month:'long',timeZone:'UTC'})};
+}
+function payPct(n){return (n>0?'+':n<0?'−':'')+Math.abs(n)+'%';}
+/* The page before leaving. It shows what stays closed and what the cards REALLY did: counted from the issued cards with the app's own grader,
+   every paid card in the list, losing ones too. Nothing here is typed in, and nothing is said about other buyers that the app cannot count. */
+function payStay(){_payPage.mode='stay';renderPlans();window.scrollTo(0,0);payRecord();}
+let _payRec=null;
+async function payRecord(){
+  try{
+    const m=payMonth(),q=await fixtureTable('daily_slips').select('day,tier,odds,build,step,legs').gte('build',DAILY_SHARED_MIN_BUILD).in('tier',['value','bold','banker']).gte('day',m.from).order('day',{ascending:false}).limit(200);
+    if(q.error||!Array.isArray(q.data))return;
+    await sharedResultsLoad(q.data);
+    const rows=dailyLogGrade(q.data).filter(r=>String(r.day)<m.to&&r.complete&&!r.allVoid&&cardTotalIsReal(r));
+    _payRec=[['value','Value'],['banker','Banker'],['bold','Bold']].map(([k,n])=>{const r=rows.filter(x=>x.tier===k),back=r.reduce((t,x)=>t+(x.hit?+(x.realisedOdds!=null?x.realisedOdds:x.odds):0),0);return{n,all:r.length,won:r.filter(x=>x.hit).length,pct:r.length?Math.round(100*(back/r.length-1)):0};}).filter(x=>x.all);
+    if(_payPage.mode==='stay'&&curView==='plans')renderPlans();
+  }catch(e){}
+}
+function renderPlansStay(box){
+  const pick=payPicked(),best=(_payRec||[]).filter(x=>x.pct>0).sort((a,b)=>b.pct-a.pct)[0]||null,rec=best?_payRec:null;
+  box.innerHTML='<div class="pwhero"><div class="pwstar" aria-hidden="true">★</div><h2>'+(_payPage.left?'Payment not finished':'Before you go')+'</h2><p>'+(_payPage.left?'Your plan is still waiting for you.':'This is what stays closed today.')+'</p></div>'
+    +'<div class="card pwmiss">'+PAY_GAINS.filter(g=>!g[1]).map(g=>'<div><span aria-hidden="true">🔒</span> '+g[0]+'</div>').join('')+'</div>'
+    +(rec?'<div class="card"><div class="pwbig"><strong>'+payPct(best.pct)+'</strong><span>profit on '+best.n+' cards in '+escapeHtml(payMonth().name)+'</span></div>'+rec.map(x=>'<div class="pwrec"><div><b>'+x.n+'</b><small>'+x.won+' of '+x.all+' won</small></div><strong class="'+(x.pct>0?'up':'')+'">'+payPct(x.pct)+'</strong></div>').join('')+'<div class="subnote" style="margin-top:8px">Same stake on every card. Past results do not promise a win.</div></div>':'')
+    +(pick?'<button type="button" class="btn gold pwgo" data-payplan="'+pick.code+'">Get '+escapeHtml(pick.name)+' · '+payMoney(pick.price_kobo)+'</button>':'')
+    +'<div class="status" id="planStatus" role="status" aria-live="polite"></div>'
+    +'<div class="subnote pwfine">'+payFine(pick)+'</div>'
+    +'<button type="button" class="btn pwno" data-payleave>Stay on Free</button>';
+  box.querySelectorAll('[data-payplan]').forEach(b=>b.addEventListener('click',()=>payStart(b.dataset.payplan)));
+  box.querySelectorAll('[data-payleave]').forEach(b=>b.addEventListener('click',()=>{_payPage.mode='offer';showFeed();}));
+}
+async function payCall(body){
+  const {data}=await supa.auth.getSession(),t=data&&data.session&&data.session.access_token;if(!t)throw Error('signed out');
+  const r=await fetch(SUPA_URL+'/functions/v1/pay',{method:'POST',headers:{authorization:'Bearer '+t,apikey:SUPA_KEY,'content-type':'application/json'},body:JSON.stringify(body)});
+  return await r.json();
+}
+async function payStart(code){
+  if(_payGo||!authUser)return;_payGo=true;const owner=authUser.id,st=m=>{const e=$('planStatus');if(e)e.textContent=m;};
+  document.querySelectorAll('[data-payplan]').forEach(b=>{b.disabled=true;});st('Opening Paystack…');
+  try{
+    const r=await payCall(_payPage.renew?{action:'start',plan:code,renew:true}:{action:'start',plan:code});
+    if(!authUser||authUser.id!==owner)return;
+    if(r&&r.ok&&/^https:\/\/checkout\.paystack\.com\//.test(r.url)&&/^mm-[a-f0-9]{32}$/.test(r.reference)){
+      try{localStorage.setItem(PAY_REF_KEY,JSON.stringify({r:r.reference,o:owner,t:Date.now()}));sessionStorage.setItem('mm_pay_left','1');}catch(e){}
+      payLeave(r.url);return;}
+    st(r&&r.state==='too_many'?'Too many tries. Please wait an hour.':r&&r.state==='age'?'Confirm your age first.':r&&r.state==='renewing'?'Your plan already renews by itself.':'Payment could not start. Nothing was charged.');
+  }catch(e){st('Payment could not start. Nothing was charged.');}
+  finally{_payGo=false;document.querySelectorAll('[data-payplan]').forEach(b=>{b.disabled=false;});}
+}
+function payLeave(url){location.assign(url);}
+/* Back from Paystack, or reopened after paying by transfer: ask the server, which asks Paystack. What the address bar says is never believed. */
+async function payReturn(){
+  const back=/[?&]pay=return(&|$)/.test(location.search);let v=null,left=/[?&]pay=cancel(&|$)/.test(location.search);
+  try{left=left||sessionStorage.getItem('mm_pay_left')==='1';sessionStorage.removeItem('mm_pay_left');}catch(e){}   // came back without finishing
+  try{v=JSON.parse(localStorage.getItem(PAY_REF_KEY)||'null');}catch(e){}
+  if(back||/[?&]pay=cancel(&|$)/.test(location.search))try{history.replaceState(history.state,'',location.pathname+location.hash);}catch(e){}
+  if(!v||!authUser||v.o!==authUser.id||!/^mm-[a-f0-9]{32}$/.test(v.r)||!(Date.now()-v.t<3*86400000))return;
+  const drop=()=>{try{localStorage.removeItem(PAY_REF_KEY);}catch(e){}},owner=authUser.id,st=m=>{const e=$('planStatus');if(e)e.textContent=m;};
+  if(back){left=false;payOpen();}
+  for(let i=0;i<(back?6:1);i++){
+    if(i)await new Promise(r=>setTimeout(r,5000));
+    if(!authUser||authUser.id!==owner)return;
+    if(back)st('Checking your payment…');
+    let r=null;try{r=await payCall({action:'check',reference:v.r});}catch(e){}
+    if(r&&r.ok&&r.state==='paid'){drop();toast('Payment received. Everything is open.');_pay.busy=null;await payRefresh();return;}
+    if(r&&(r.state==='rejected'||r.state==='unknown'||r.state==='refunded'||r.state==='no_account')){drop();if(back)st('This payment could not be matched. Please write to us from Contact.');return;}
+  }
+  if(left&&payReader()&&payLocked()){_payPage.left=true;if(curView!=='plans')navTo('plans');payStay();}
+  if(back)st('No payment has arrived yet. A bank transfer can take a few minutes. This opens by itself once it does.');
+}
+/* The sign-in cards double as the plan cards. Called last by ageGateDress, so it also puts the sign-in words back. */
+function payDress(p){
+  const on=payLocked(),btn=$(p+'SignIn'),lead=$(p+'Lead'),title=$(p+'Title'),note=$(p+'Note');
+  if(btn)btn.textContent=on?'See plans':'Log in or sign up';
+  if(!on)return;
+  if(p==='guestGate'){if(lead)lead.textContent='Get a plan to see ';}else if(title)title.textContent='Get a plan to see the pick and analysis';
+  if(note)note.textContent='Scores, past results and today’s Safe card are free.';
+}
+/* Tips without a plan: today's Safe card, the plan card and the past cards. */
+function payTipsLocked(){
+  const on=payLocked();
+  for(const id of ['tipHorizon','bankerCard','tipTabs']){const e=$(id);if(e)e.classList.toggle('hidden',on);}
+  if(!on)return false;
+  for(const id of ['tipListWrap','slipCard','strongCard']){const e=$(id);if(e)e.classList.add('hidden');}
+  for(const id of ['dailySlips','dailyTracker']){const e=$(id);if(e)e.classList.remove('hidden');}
+  renderDailySlips();
+  return true;
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)void payReturn();});   // the phone's back button from Paystack
+document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&authUser&&_pay.owner===authUser.id&&Date.now()-_pay.at>600000)void payRefresh().then(()=>payReturn());}catch(e){}});
 function guestGateApply(t){
   const g=$('view-guestgate');if(!g)return false;
-  const lock=GUEST_GATED.includes(t)&&guestLocked();
+  const lock=(GUEST_GATED.includes(t)&&guestLocked())||(t==='predict'&&payLocked());   // build 403 - Analysis needs a plan
   g.classList.toggle('hidden',!lock);
   if(lock){const el=$('view-'+t);if(el)el.classList.add('hidden');
     const names={predict:'Analysis',tips:'Tips',favs:'Favourites',detail:'match analysis'};
@@ -22050,7 +22307,7 @@ function guestGateApply(t){
   return lock;
 }
 function guestGateSync(){
-  const now=guestLocked();if(_guestGateWas===now)return;_guestGateWas=now;
+  const now=guestLocked()||(payLocked()?'pay':false);if(_guestGateWas===now)return;_guestGateWas=now;   // build 403
   try{if(GUEST_GATED.includes(curView))navTo(curView,{history:false});else guestGateApply(curView);}catch(e){}
 }   // build 354 - the legal pages
 let lastTab = 'scores';
@@ -22070,7 +22327,7 @@ function navTo(t,options={}){
   }
   _navPrepared=false;
   try{ scrollPos[curView] = window.scrollY || 0; }catch(e){}   // save where we were on the view we're leaving
-  if(t !== 'detail' && t !== 'legal'){ lastTab = t; try{ localStorage.setItem('mm_tab', t); }catch(e){} }   // remember tab so refresh stays put; build 354 - a legal page is not a tab
+  if(t !== 'detail' && t !== 'legal' && t !== 'plans'){ lastTab = t; try{ localStorage.setItem('mm_tab', t); }catch(e){} }   // remember tab so refresh stays put; build 354 - a legal page is not a tab
   if(t !== 'predict' && t !== 'detail' && t !== 'legal') discoverPinned = false;   // un-pin Discover when leaving Predict (#15); build 354 - reading the Terms is not leaving Predict
   for(const v of NAV_VIEWS){ const el = $('view-'+v); if(el) el.classList.toggle('hidden', v!==t); }
   document.querySelectorAll('.nav-btn').forEach(b=>{const on=b.dataset.view===t;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -27087,8 +27344,8 @@ function recordMarketsHtml(){
    The EU representative question is NOT RAISED on any page: Ken has ruled out a caveat either way
    and no name or address exists to print, so the honest position is silence rather than a sentence
    in either direction. */
-const LEGAL_VERSION = '1.4';
-const LEGAL_UPDATED = '24 December 2026';
+const LEGAL_VERSION = '1.5';
+const LEGAL_UPDATED = '2 January 2027';
 /* THE THREE FIGURES, MEASURED AND DATED. `wo13-gap.js`, run 2026-10-17 20:28 UTC, GET only, over
    the record's own population: `engineRecordPayload`'s rows from the record's own start, graded by
    the app's own `pickVerdict`, voids out of the denominator. 1,654 graded picks, 133 voids excluded.
@@ -27130,7 +27387,7 @@ const LEGAL_PAGES = {
 <p>${APP_NAME} is a football information app. Before a match kicks off it publishes the engine’s forecast of the most likely outcome in one market. After the match it shows whether that forecast was right. It keeps a public record of every forecast it has published.</p>
 <h3>2. What ${APP_NAME} is not</h3>
 <p>${APP_NAME} is not a bookmaker, a betting exchange or a betting intermediary. It accepts no bets, takes no stake, holds no customer money, pays out nothing, and places no bet for you.</p>
-<p>The app offers no gambling facility of any kind. There is nothing in it to stake money on, no account to fund and no payment of any sort. Nothing in the app is a recommendation to place a bet. Nothing in it is financial, investment, tax or legal advice.</p>
+<p>The app offers no gambling facility of any kind. There is nothing in it to stake money on and no account to fund. A paid plan buys access to information only, and no plan promises a win. Nothing in the app is a recommendation to place a bet. Nothing in it is financial, investment, tax or legal advice.</p>
 <h3>3. Who may use it</h3>
 <p>You must be 18 or over to use ${APP_NAME}. Analysis, Tips and Favourites need an account, and every account confirms a date of birth once. By using the app you confirm that you are 18 or over and that the date you give is true. We don’t offer the app to anyone under 18. If we find that an account belongs to someone under 18, we close it and delete its data.</p>
 <h3>4. The forecasts, and the rules they are published under</h3>
@@ -27162,7 +27419,7 @@ const LEGAL_PAGES = {
 <h3>9. Data from third parties</h3>
 <p>Results, fixtures and bookmakers’ odds come from API-Football. We don’t control that data and we are not responsible for errors in it. Where a provider’s figure later turns out to be wrong, the published record keeps what was published rather than being rewritten.</p>
 <h3>10. Availability, changes, and ending the service</h3>
-<p>${APP_NAME} is free to use for now. A paid subscription may be introduced later. If it is, we will show the price and terms in the app before any charge starts, and nothing will be charged unless you agree to them. The app may be unavailable at times, its features may change, and it may stop publishing forecasts or close entirely.</p>
+<p>Scores, past results and the daily Safe card are free. The other cards, match tips and the slip generator may need a paid plan. The price and the number of days are shown in the app before you pay. A payment opens the plan for that number of days and does not renew by itself, unless you switch on automatic renewal. If you do, the same card is charged the price shown every week or every month until you cancel in More. Cancelling stops the next charge, and the plan stays open to the end of the days already paid for. Deleting your account also cancels the renewal. If a payment goes wrong, write to us. Nothing here limits a refund right the law gives you. The app may be unavailable at times, its features may change, and it may stop publishing forecasts or close entirely.</p>
 <p>We may amend these terms. The version number and date at the foot of this page identify the text that applies. If you carry on using the app after a change, you accept the amended terms. We may suspend or close an account that breaches clause 7.</p>
 <h3>11. Liability</h3>
 <p>Nothing in these terms excludes or limits our liability for death or personal injury caused by negligence, for fraud or fraudulent misrepresentation, or for any other liability that cannot lawfully be excluded or limited.</p>
@@ -27191,6 +27448,7 @@ const LEGAL_PAGES = {
 <li><b>Your year of birth and whether you passed the 18+ check</b>, so that only adults can use Analysis, Tips and Favourites. The full date of birth is checked on our server and not kept. If the check is not passed, only that fact is kept, with no date, so that the account cannot try again. Basis: our legitimate interest in keeping the app for adults. <b>Retained</b> while the account exists.</li>
 <li><b>Your favourites and your own copy of the prediction record</b>, so that they appear on your other devices. Basis: performance of our contract with you. <b>Account-deletion requests</b> and their verification limits are described in clause 8; device copies are retained.</li>
 <li><b>Your notification registration</b>, only if you switch notifications on. That is the push address your browser issues, its two encryption keys, which of the three alert types you chose, and your time zone. Basis: your consent (Article 6(1)(a)), which you can withdraw at any time. <b>Retained</b> until you switch notifications off; account-deletion requests have the verification limits described in clause 8. A record of which alerts have already been sent is kept for 7 days to prevent a repeat, then deleted.</li>
+<li><b>Your plan and payments</b>, only if you buy a plan: which plan, the amount, the date, the payment reference, when the plan ends and whether it renews. Card and bank details are typed on Paystack’s page and never reach us. Basis: performance of our contract with you. <b>Retained</b> after an account is deleted only as a payment record that no longer names you.</li>
 <li><b>A count of AI write-ups you have requested</b>, only if you use that feature, to apply the shared allowance. Basis: your consent. <b>Account-deletion requests</b> and their verification limits are described in clause 8.</li>
 </ul>
 <h3>4. What is held on your device only</h3>
@@ -27209,6 +27467,7 @@ const LEGAL_PAGES = {
 <ul>
 <li><b>Supabase</b>: database, authentication and server functions, acting as our processor. Its servers receive your IP address when the app loads data.</li>
 <li><b>Google</b>: only if you choose Continue with Google. Google confirms who you are and shares your name and email address with us.</li>
+<li><b>Paystack</b>: only if you buy a plan. It receives your email address and the amount, and takes the payment on its own page under its own terms and privacy policy. If you switch on automatic renewal, Paystack keeps your card and charges it; we never hold it.</li>
 <li><b>GitHub Pages</b>: serves the app. Its servers receive your IP address as part of delivering it.</li>
 <li><b>API-Football</b>: supplies results, fixtures and odds. We send it no account details. Your device loads team and competition images from its image server, which receives your IP address.</li>
 <li><b>Google, Apple or Mozilla</b>, according to your browser: the push service that delivers a notification to your device, if you have switched notifications on.</li>
@@ -27294,7 +27553,7 @@ ${legalRecordLine()}
 <li><b>Clear the recent football cache</b>: More → Your data → Clear cached data. Personal data, custom imports, settled history and legacy copies are kept.</li>
 </ul>
 <h3>Post</h3>
-<p>${APP_NAME} is free to use for now. We plan to charge a subscription fee later. Before any charge starts, we will show the price and terms in the app, and you will not be charged unless you agree to them. It is run by Think Green Solutions, based in Nigeria. No postal address is published, so please use email.</p>
+<p>${APP_NAME} is run by Think Green Solutions, based in Nigeria. No postal address is published, so please use email.</p>
 `; } }
 };
 /* ONE RENDERER, so there is one footer and one place a page can be wrong. The body is CALLED here
@@ -28998,7 +29257,7 @@ function onAuth(user){
     _cloudSync={owner:user&&user.id,status:'idle'};
   }
   authUser = user || null;
-  if((was&&was.id)!==(user&&user.id)){ credentialSelect(authUser ? authUser.id : null); renderAISettings(); ageIdentity(authUser); }   // build 376 - ageIdentity
+  if((was&&was.id)!==(user&&user.id)){ credentialSelect(authUser ? authUser.id : null); renderAISettings(); ageIdentity(authUser); payIdentity(authUser); }   // build 376 - ageIdentity
   renderAccount();
   if((was&&was.id)!==(user&&user.id)) personalRefresh();
   if((was&&was.id)!==(user&&user.id)){void restoreRecentCache();void migrateRecentCache();}
@@ -29215,6 +29474,7 @@ function cloudPush(){
 function renderAccount(){
   try{ renderSlipBatch(); }catch(e){}   // build 390 - the owner's build line in More follows the signed-in account
   try{guestGateSync();}catch(e){}   // build 374 B7 - sign in or out opens or closes the gate
+  try{renderPlan();}catch(e){}   // build 403
   try{ aiShadowGate().catch(()=>{}); }catch(e){}   // build 339 - the owner card follows the account
   const fillBtn = $('archFillBtn'); if(fillBtn) fillBtn.classList.toggle('hidden', !isPublisher());   // build 340
   const box=$('acctBox'); if(!box) return;
@@ -29340,20 +29600,20 @@ function guestMatchOdds(f){
  const gen=_analysisGeneration,id=f&&f.fxid;
  if(id==null||!box)return null;
  return slipOddsEnsure([id]).then(()=>{
-  if(gen!==_analysisGeneration||!guestLocked())return;
+  if(gen!==_analysisGeneration||(!guestLocked()&&!payLocked()))return;
   const sn=_dailyOdds.byFx&&_dailyOdds.byFx[id];
   const h=matchOddsHtml(sn&&sn.mins_to_kick!=null&&sn.mins_to_kick>=0?sn:null,f.home,f.away);
   box.innerHTML=h?'<div class="card" style="padding:12px 14px">'+h+'</div>':'';
  }).catch(()=>{});
 }
 /* build 374 C2 B4 - the match-page guest card's button does exactly what the guest-gate button does. */
-$('heroGuestSignIn').addEventListener('click',()=>{navTo('data');setTimeout(()=>{const e=$('acctEmail')||$('acctBox');if(!e)return;try{e.scrollIntoView({block:'center'});}catch(_){}try{e.focus();}catch(_){}},0);});
+$('heroGuestSignIn').addEventListener('click',()=>{if(payLocked()){payOpen();return;}navTo('data');setTimeout(()=>{const e=$('acctEmail')||$('acctBox');if(!e)return;try{e.scrollIntoView({block:'center'});}catch(_){}try{e.focus();}catch(_){}},0);});
 /* build 374 C2 B4 - one sign-in card in place of the pick hero and the prediction panels on a signed-out
 match page. It only hides presentation (heroPick/heroConf/heroStrong and the acc-* panels) and never
 calls a grader, a gate or a publisher; herometa, the teams/score line and the bookmaker odds stay.
 Returns false when signed in (or before the first auth answer), so the pages below run unchanged. */
 function guestMatchCardApply(){
-if(!guestLocked()){ /* build 374 C3 - signed in: undo the guest card so the pick hero shows again */
+if(!guestLocked()&&!payLocked()){ /* build 403; build 374 C3 - signed in: undo the guest card so the pick hero shows again */
 try{const c=$('heroGuestCard');if(c)c.classList.add('hidden');}catch(e){}
 try{const b=$('heroGuestAge');if(b)b.innerHTML='';}catch(e){}   // build 376
 try{const o=$('heroGuestOdds');if(o)o.innerHTML='';}catch(e){}
@@ -29371,7 +29631,7 @@ return true;
 
 /* ---------- events ---------- */
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>navTo(b.dataset.view)));
-$('guestGateSignIn').addEventListener('click',()=>{navTo('data');setTimeout(()=>{const e=$('acctEmail')||$('acctBox');if(!e)return;try{e.scrollIntoView({block:'center'});}catch(_){}try{e.focus();}catch(_){}},0);});   // build 374 B7
+$('guestGateSignIn').addEventListener('click',()=>{if(payLocked()){payOpen();return;}navTo('data');setTimeout(()=>{const e=$('acctEmail')||$('acctBox');if(!e)return;try{e.scrollIntoView({block:'center'});}catch(_){}try{e.focus();}catch(_){}},0);});   // build 374 B7
 /* BUILD 354 (WO-13) - the five pages and the way back. `showFeed` returns to the tab the reader
    came from, which `navTo` still remembers because a legal page never overwrites it. */
 $('legalTerms').addEventListener('click', ()=>openLegal('terms'));
@@ -29380,6 +29640,7 @@ $('legalPlay').addEventListener('click', ()=>openLegal('play'));
 $('legalHow').addEventListener('click', ()=>openLegal('how'));
 $('legalContact').addEventListener('click', ()=>openLegal('contact'));
 $('legalBack').addEventListener('click', showFeed);
+$('plansBack').addEventListener('click',()=>{if(_payPage.mode==='stay'||!payLocked())showFeed();else payStay();});   // build 403
 /* The card names the version and the date, from the same two constants the footer reads, so the
    card and the pages cannot date differently. Ken, 2026-10-17: *"do not put any caveat saying so."*
    So this line says which text is on the pages and nothing about who has or has not read it. */
