@@ -1,5 +1,5 @@
 // MatchMind PRO service worker — offline app shell + push notifications
-const CACHE = 'matchmind-v404';
+const CACHE = 'matchmind-v405';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 /* ══ BUILD 371 FINAL — LOGOS ARE KEPT, IN THEIR OWN BOUNDED STORE ════════════════════════════════
    Owner (2026-12-08): logos restored within the API-Football approval, and "previously loaded logos
@@ -211,15 +211,16 @@ self.addEventListener('notificationclick', event=>{
   event.notification.close();
   const data = event.notification.data || {};
   let target;
-  try { const _u = new URL(data.url || './', self.location.origin); target = (_u.origin === self.location.origin) ? _u.href : new URL('./', self.location.origin).href; }
-  catch(_) { target = new URL('./', self.location.origin).href; }
+  const home = self.registration.scope;   // build 405: the app's own folder, not the root of the site
+  try { const _u = new URL(data.url || './', home); target = _u.href.startsWith(home) ? _u.href : home; }
+  catch(_) { target = home; }
 
   event.waitUntil(
     self.clients.matchAll({ type:'window', includeUncontrolled:true }).then(list=>{
       for(const c of list){
-        if(c.url.startsWith(self.location.origin)){
+        if(c.url.startsWith(home) && !/control\.html/.test(c.url)){
           // tell the running app which match to open; it listens for this in onMessage
-          c.postMessage({ mm:'open-fixture', fxid: data.fxid || null });
+          c.postMessage(data.kind === 'plan' ? { mm:'open-plans' } : { mm:'open-fixture', fxid: data.fxid || null });
           return c.focus();
         }
       }

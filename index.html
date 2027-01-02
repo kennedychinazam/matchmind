@@ -769,6 +769,16 @@ The prototype (mm-b372d proto/prototype.html, section A) is the layout reference
   .plbar + .plfacts{border-top:0;padding-top:0;} .plask .sl{font-weight:800;}
   .plquiet{display:block;width:100%;min-height:44px;margin:8px 0 -10px;border:0;background:none;color:var(--muted);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;} .plask{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
   #planBox .status:empty{display:none;}
+  /* build 405 */
+  .bosscard,.pwleft,.pwstep,#plansBox .subnote:not(.pwfine){text-align:left;} .bosscard .pwstar{display:flex;align-items:center;justify-content:center;} .bosscard svg{width:24px;height:24px;}
+  .bosscard{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;} .bosscard .pwstar{margin:0;flex:none;} .bosscard>span:last-child{font-size:1.5rem;color:var(--muted);}
+  #ownerNotice{margin:0 16px 12px;border-color:var(--gold);color:var(--text);font-weight:600;font-size:.86rem;}
+  .pwleft{display:flex;align-items:center;gap:16px;} .pwleft strong{flex:none;min-width:72px;padding:10px 6px;border-radius:16px;text-align:center;font-size:2.1rem;line-height:1;font-weight:900;color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold));} .pwleft strong small{display:block;margin-top:4px;font-size:.72rem;font-weight:800;}
+  .pwleft b{display:block;} .pwleft span{color:var(--muted);font-size:.88rem;font-weight:600;}
+  .pwstep{display:flex;gap:12px;padding:9px 0;} .pwstep i{flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--gold);} .pwstep b{display:block;} .pwstep small{display:block;color:var(--muted);font-size:.84rem;font-weight:600;}
+  .pwh{margin:0 0 6px;font-size:1rem;font-weight:800;justify-content:flex-start;}
+  .pwpromo{display:flex;gap:10px;} .pwpromo input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--border2);border-radius:12px;background:var(--card2);color:var(--text);font:inherit;font-weight:800;letter-spacing:.06em;text-transform:uppercase;} .pwpromo .btn{min-height:48px;}
+  .pwcode{display:flex;align-items:center;gap:10px;} .pwcode b{flex:1;} .pwprice s{font-size:.95rem;font-weight:700;color:var(--muted);margin-right:6px;}
   .pwbig{text-align:center;padding:4px 0 14px;} .pwbig strong{display:block;font-size:2.6rem;font-weight:900;letter-spacing:-.03em;color:var(--green2);} .pwbig span{font-weight:700;} .pwrec .up{color:var(--green2);}
   .pwrec{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--border);} .pwrec small{display:block;color:var(--muted);margin-top:2px;} .pwrec strong{white-space:nowrap;}
   .toast{position:fixed; bottom:92px; left:50%; transform:translateX(-50%); background:var(--card3); color:var(--text); border:1px solid var(--border2); border-radius:22px; padding:11px 20px; font-size:.86rem; font-weight:700; z-index:200; box-shadow:0 8px 30px rgba(0,0,0,.4); opacity:0; transition:opacity .25s; pointer-events:none;}
@@ -1120,6 +1130,7 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
   <main id="appMain">
     <h1 class="vh">MatchMind — statistical football forecasts</h1>
 
+  <div id="ownerNotice" class="notice hidden" role="status"></div><!-- build 405 -->
   <!-- ================= PREDICT VIEW ================= -->
   <!-- ================= SCORES TAB ================= -->
   <div class="view" id="view-scores">
@@ -1416,6 +1427,10 @@ unreachable at normal text on 360/412px) lets them wrap to 2 lines, word-boundar
       <h2>👤 Account &amp; sync<span id="acctSynced"></span></h2>
       <div id="acctBox"></div>
     </div>
+    <div id="bossWrap" class="hidden"><!-- build 405: only the owner's account is told it is the owner; the server checks again on every request -->
+      <div class="sec-label">Only you see this</div>
+      <a class="card bosscard" href="./control.html"><span class="pwstar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1405" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></span><span class="plname">Control room<small>Users, payments, promo codes, cards, predictors</small></span><span aria-hidden="true">›</span></a>
+    </div>
     <div id="planWrap" class="hidden"><!-- build 403 -->
       <div class="sec-label">Your plan</div>
       <div class="card" id="planCard"><div id="planBox"></div></div>
@@ -1686,7 +1701,7 @@ const SUPA_URL = 'https://toqfdrcjzwnlydqekude.supabase.co';        // Supabase 
   document.head.appendChild(m);
 }catch(e){} })();
 const SUPA_KEY = 'sb_publishable_wrXk5NFfWkrCdLgiQsaMHg_7lRPeO4-';  // anon/publishable key (safe to ship; RLS-protected)
-const APP_BUILD = 404;   // bump every release; shown in More → About and matches the service-worker version
+const APP_BUILD = 405;   // bump every release; shown in More → About and matches the service-worker version
 const PERSONAL_PROVIDER_INPUTS_ENABLED = false; // Public artifact; private master controls are unchanged.
 function personalProviderCheck(){ if(!PERSONAL_PROVIDER_INPUTS_ENABLED) throw Error('Personal provider requests are unavailable in the public application.'); }
 function applyAppName(){
@@ -22104,7 +22119,7 @@ function payIdentity(user){
   _pay={owner:user?user.id:null,known:false,enforced:false,allowed:true,full:false,until:null,renew:null,plans:[],test:false,at:0,busy:null};
   if(!user)return;
   try{const v=JSON.parse(localStorage.getItem(payKey(user.id))||'null');if(v&&typeof v==='object'){_pay.known=true;_pay.enforced=v.e===true;_pay.allowed=v.a!==false;_pay.full=v.f===true;_pay.until=typeof v.u==='string'?v.u:null;_pay.renew=v.r===true?{plan:'',price:0,next:null}:null;}}catch(e){}
-  void payRefresh().then(()=>payReturn());
+  void payRefresh().then(()=>{payAsked();return payReturn();});
 }
 function payPlanOk(p){return !!p&&/^[a-z]{3,20}$/.test(p.code)&&fixtureText(p.name,40)&&Number.isInteger(p.days)&&p.days>0&&Number.isInteger(p.price_kobo)&&p.price_kobo>0&&p.currency==='NGN';}
 function payRefresh(){
@@ -22119,7 +22134,8 @@ function payRefresh(){
       const was=me.known?payLocked():null;
       me.enforced=v.enforced===true;me.allowed=v.allowed===true;me.full=v.full_access===true;me.until=typeof v.paid_until==='string'&&Number.isFinite(Date.parse(v.paid_until))?v.paid_until:null;
       const rn=v.renew;me.renew=rn&&typeof rn==='object'?{plan:String(rn.plan||''),price:Number.isInteger(rn.price_kobo)?rn.price_kobo:0,next:typeof rn.next==='string'&&Number.isFinite(Date.parse(rn.next))?rn.next:null}:null;
-      me.plans=(Array.isArray(v.plans)?v.plans:[]).filter(payPlanOk).slice(0,6);me.test=v.test===true;me.at=Date.now();me.known=true;
+      me.plans=(Array.isArray(v.plans)?v.plans:[]).filter(payPlanOk).slice(0,6);me.test=v.test===true;me.boss=v.owner===true;me.span=Number.isInteger(v.span)?v.span:0;me.notice=typeof v.notice==='string'?v.notice.slice(0,160):'';me.at=Date.now();   // build 405
+     me.known=true;
       try{localStorage.setItem(payKey(owner),JSON.stringify({e:me.enforced,a:me.allowed,f:me.full,u:me.until,r:!!me.renew}));}catch(e){}
       const now=payLocked();
       /* Opened or closed since this phone last knew: saved copies belong to the other state, so they go and the page starts clean. */
@@ -22133,13 +22149,14 @@ function payRefresh(){
 }
 function payReload(){try{location.reload();}catch(e){}}
 function payPaint(){
-  try{payEnds();}catch(e){}
+  try{payEnds();payBoss();}catch(e){}
   try{renderPlan();if(curView==='plans')renderPlans();}catch(e){}try{guestGateSync();}catch(e){}
   try{if(curView==='detail')guestMatchCardApply();else if(curView==='tips'&&!guestLocked())renderTips();else if(curView==='favs'&&!guestLocked())renderFavs();}catch(e){}
 }
 function payMoney(k){return '₦'+(k/100).toLocaleString('en-NG',{maximumFractionDigits:k%100?2:0});}
 function payDay(iso){const t=new Date(iso);return isNaN(t)?'':t.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}
-let _payPage={mode:'offer',pick:'monthly',left:false,renew:false,ask:false};
+let _payPage={mode:'offer',pick:'monthly',left:false,renew:false,ask:false,promo:null,promoOpen:false,promoText:'',promoMsg:''};
+function payAsked(){if(!/[?&]plans=1(&|$)/.test(location.search))return;try{history.replaceState(history.state,'',location.pathname+location.hash);}catch(e){}if(payReader()&&!_pay.renew)payOpen();}   // build 405: from a reminder
 function payOpen(){_payPage.mode='offer';_payPage.left=false;navTo('plans');scrollPos.plans=0;renderPlans();window.scrollTo(0,0);}
 /* One card wherever something is held back. */
 function payCardHtml(title,note){return '<div class="card" data-paycard style="text-align:center;padding:20px 16px;border:1px solid var(--gold)"><div class="sl">🔒 '+escapeHtml(title)+'</div><div class="subnote" style="margin:8px 0 14px">'+escapeHtml(note)+'</div><button type="button" class="btn gold" data-payopen style="width:100%;min-height:44px">See plans</button></div>';}
@@ -22160,16 +22177,16 @@ function renderPlan(){
     box.innerHTML=top('MatchMind Pro',[plan?escapeHtml(plan.name):'',days].filter(Boolean).join(' · '),on1)
       +(plan&&left?'<div class="plbar" aria-hidden="true"><i style="width:'+Math.max(4,Math.min(100,Math.round(100*ms/(plan.days*864e5))))+'%"></i></div>':'')
       +'<div class="plfacts">'+fact('Next payment',ahead?payDay(when):'Renews automatically')+(_pay.renew.price?fact('Amount',payMoney(_pay.renew.price)):'')+'</div>'
-      +(_payPage.ask?'<div class="plask"><div class="sl">Cancel renewal?</div><div class="subnote" style="margin:4px 0 12px">You will not be charged again.'+(_pay.until?' Pro stays open until '+escapeHtml(payDay(_pay.until))+'.':'')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="btn" data-paycancelyes style="min-height:46px">Yes, cancel</button><button type="button" class="btn gold" data-paykeep style="min-height:46px">Keep Pro</button></div></div>'
+      +(_payPage.ask?'<div class="plask"><div class="sl">Cancel renewal?</div><div class="subnote" style="margin:4px 0 12px">You will not be charged again.'+(_pay.until?' Pro stays open until '+escapeHtml(payDay(_pay.until))+'. After that you pay yourself.':'')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="btn" data-paycancelyes style="min-height:46px">Yes, cancel</button><button type="button" class="btn gold" data-paykeep style="min-height:46px">Keep Pro</button></div></div>'
         :'<button type="button" class="plquiet" data-paycancel>Cancel renewal</button>')
       +'<div class="status" id="renewStatus" role="status" aria-live="polite"></div>';
     const on=(q,f)=>box.querySelectorAll(q).forEach(b=>b.addEventListener('click',f));
     on('[data-paycancel]',()=>{_payPage.ask=true;renderPlan();const k=$('planBox').querySelector('[data-paykeep]');if(k)k.focus();});on('[data-paykeep]',()=>{_payPage.ask=false;renderPlan();});on('[data-paycancelyes]',payCancel);
     return;
   }
-  box.innerHTML=open?top('MatchMind Pro',days,on1)+'<div class="plfacts">'+fact('Open until',payDay(_pay.until))+fact('Renewal','Off')+'</div><button type="button" class="btn gold" data-payopen style="width:100%;min-height:48px;margin-top:14px">Add days</button>'
+  box.innerHTML=open?top('MatchMind Pro',days,on1)+'<div class="plfacts">'+fact('Open until',payDay(_pay.until))+fact('Renewal','Off')+'</div><button type="button" class="btn gold" data-payopen style="width:100%;min-height:48px;margin-top:14px">Add days</button><button type="button" class="plquiet" data-payoff>What happens when it ends?</button>'
     :top('Free','','<button type="button" class="btn gold" data-payopen style="min-height:44px">Upgrade</button>');
-  payBind(box);
+  payBind(box);box.querySelectorAll('[data-payoff]').forEach(b=>b.addEventListener('click',()=>payOff(false)));
 }
 /* Says "cancelled" only when the server says Paystack has switched it off. */
 async function payCancel(){
@@ -22177,16 +22194,66 @@ async function payCancel(){
   document.querySelectorAll('[data-paycancelyes],[data-paykeep]').forEach(b=>{b.disabled=true;});st('Cancelling…');
   let r=null;try{r=await payCall({action:'cancel'});}catch(e){}
   _payGo=false;if(!authUser||authUser.id!==owner)return;
-  if(r&&r.ok&&r.state==='off'){_payPage.ask=false;_pay.renew=null;renderPlan();toast('Renewal cancelled.');_pay.busy=null;void payRefresh();return;}
+  if(r&&r.ok&&r.state==='off'){_payPage.ask=false;const was=_pay.plans.find(p=>_pay.renew&&p.code===_pay.renew.plan);if(was)_pay.span=was.days;_pay.renew=null;renderPlan();_pay.busy=null;if(_pay.until)payOff(true);else toast('Renewal cancelled.');void payRefresh();return;}
   renderPlan();st('Not cancelled yet. Please try again, or write to us from Contact.');
 }
-/* Two days before a plan that does not renew runs out. */
+/* Build 405 (Ken, 2 Jan 2027). A plan that does not renew is reminded: a week, from 2 days before it ends; a month, in its last week and again from 2 days before.
+   The server sends the same days as notifications (mm_pay.remind_due). */
+function payMonthly(){return _pay.span>=28;}
+function payWarn(){return payMonthly()?7:2;}
+function payBoss(){
+  const w=$('bossWrap'),n=$('ownerNotice'),me=!!(authUser&&_pay.owner===authUser.id);
+  if(w)w.classList.toggle('hidden',!(me&&_pay.boss));
+  if(n){const t=me&&_pay.notice||'';n.textContent=t;n.classList.toggle('hidden',!t);}
+}
+/* Shown right after cancelling, and from the plan tile: nothing is taken from the card any more, so the reader has to know the day, the loss and the reminders. */
+function payOff(fresh){_payPage.mode='off';_payPage.fresh=fresh;navTo('plans');scrollPos.plans=0;renderPlans();window.scrollTo(0,0);}
+function payPushOn(){return typeof Notification!=='undefined'&&Notification.permission==='granted'&&!!(notif.kickoff||notif.result||notif.digest);}
+function renderPlansOff(box){
+  const end=new Date(_pay.until),left=Math.max(1,Math.ceil((end-Date.now())/864e5)),day=escapeHtml(payDay(_pay.until)),tm=end.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),on=payPushOn(),can=pushSupport().ok&&!(typeof Notification!=='undefined'&&Notification.permission==='denied');
+  const at=n=>{const d=new Date(end-n*864e5);return d>Date.now()?d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}):'';},step=(t,x)=>x?'<div class="pwstep"><i aria-hidden="true"></i><div><b>'+t+'</b><small>'+escapeHtml(x)+'</small></div></div>':'';
+  const steps=(payMonthly()?step('In the last week',at(7)):'')+step('2 days before it ends',at(2))+step('The day before it ends',at(1));
+  box.innerHTML='<div class="pwhero"><div class="pwstar" aria-hidden="true">★</div><h2>'+(_payPage.fresh?'Renewal is off':'Your Pro plan')+'</h2><p>'+(_payPage.fresh?'Nothing more will be taken from your card.':'This is what happens when it ends.')+'</p></div>'
+    +'<div class="card pwleft"><strong>'+left+'<small>'+(left===1?'DAY LEFT':'DAYS LEFT')+'</small></strong><div><b>Pay before '+day+', '+escapeHtml(tm)+'</b><span>It will not renew by itself. To keep Pro, you make the next payment yourself.</span></div></div>'
+    +'<div class="card pwmiss"><h3 class="pwh">If you don’t pay, these close</h3>'+PAY_GAINS.filter(g=>!g[1]).map(g=>'<div><span aria-hidden="true">🔒</span> '+g[0]+'</div>').join('')+'<div class="subnote" style="font-weight:500">Live scores and today’s Safe card stay free.</div></div>'
+    +(!steps?'':'<div class="card"><h3 class="pwh">We will remind you</h3>'+steps
+      +(on?'<div class="subnote">In the app, and as a notification on this phone.</div>':can?'<div class="subnote" style="margin-bottom:10px">You will see it in the app. Turn on notifications to get it when the app is closed.</div><button type="button" class="btn" data-paypush style="width:100%;min-height:46px">Turn on notifications</button>':'<div class="subnote">You will see it when you open the app.</div>')+'</div>')
+    +'<button type="button" class="btn gold pwgo" data-payadd>Add days now</button><button type="button" class="btn pwno" data-paydone>Done</button>';
+  const b=(q,f)=>box.querySelectorAll(q).forEach(e=>e.addEventListener('click',f));
+  b('[data-payadd]',payOpen);b('[data-paydone]',()=>{_payPage.mode='offer';navTo('data');});b('[data-paypush]',async e=>{e.currentTarget.disabled=true;try{await enablePush();}catch(x){}if(_payPage.mode==='off'&&curView==='plans')renderPlans();});
+}
+/* Promo codes. The server checks the code and sets the price; what is shown here is the same sum, so the reader sees it before paying. */
+function payCut(p){const c=_payPage.promo;return p&&c&&c.kind==='percent'&&(!c.plan||c.plan===p.code)?c:null;}
+function payPrice(p){const c=payCut(p);return c?Math.floor(p.price_kobo*(100-c.value)/10000)*100:p.price_kobo;}
+const PAY_PROMO={bad:'This code is not valid.',used:'You have used this code already.',full:'This code has run out.',plan:'This code is for the other plan.',too_many:'Too many tries. Please wait an hour.',age:'Confirm your age first.',none:'Codes cannot be used on this account.',renew:'A code works on a single payment, without automatic renewal.'};
+function payPromoHtml(){
+  const c=_payPage.promo,msg='<div class="status" id="promoStatus" role="status" aria-live="polite">'+escapeHtml(_payPage.promoMsg)+'</div>';
+  if(c)return '<div class="card"><div class="pwcode"><b>'+escapeHtml(c.code)+' · '+(c.kind==='days'?c.value+(c.value===1?' free day':' free days'):c.value+'% off')+'</b><button type="button" class="btn" data-promodrop style="min-height:44px">Remove</button></div>'+(c.kind==='days'?'<button type="button" class="btn gold" data-promouse style="width:100%;min-height:48px;margin-top:12px">Open Pro for '+c.value+(c.value===1?' day':' days')+'</button>':'<div class="subnote" style="margin-top:6px">'+(c.plan?'For the '+escapeHtml((_pay.plans.find(p=>p.code===c.plan)||{name:c.plan}).name)+' plan. ':'')+'One payment, no automatic renewal.</div>')+msg+'</div>';
+  return _payPage.promoOpen?'<div class="card"><label class="pwh" for="promoCode" style="display:block">Promo code</label><div class="pwpromo"><input id="promoCode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+escapeHtml(_payPage.promoText)+'"><button type="button" class="btn gold" data-promogo>Apply</button></div>'+msg+'</div>':'<button type="button" class="plquiet" data-promoopen style="margin:0 0 12px">Have a promo code?</button>';
+}
+function payPromoBind(box){
+  const b=(q,f)=>box.querySelectorAll(q).forEach(e=>e.addEventListener('click',f)),inp=box.querySelector('#promoCode');
+  b('[data-promoopen]',()=>{_payPage.promoOpen=true;renderPlans();const i=$('promoCode');if(i)i.focus();});
+  b('[data-promodrop]',()=>{_payPage.promo=null;_payPage.promoMsg='';renderPlans();});
+  b('[data-promogo]',()=>payPromo(false));b('[data-promouse]',()=>payPromo(true));
+  if(inp){inp.addEventListener('input',()=>{_payPage.promoText=inp.value;});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void payPromo(false);}});}
+}
+async function payPromo(use){
+  if(_payGo||!authUser)return;const code=(use&&_payPage.promo?_payPage.promo.code:_payPage.promoText).trim().toUpperCase(),owner=authUser.id,say=m=>{_payPage.promoMsg=m;if(curView==='plans')renderPlans();};
+  if(!/^[A-Z0-9]{4,20}$/.test(code)){say(PAY_PROMO.bad);return;}
+  _payGo=true;document.querySelectorAll('[data-promogo],[data-promouse]').forEach(b=>{b.disabled=true;});
+  let v=null;try{const r=await supa.rpc('matchmind_promo_v1',{p_code:code,p_use:use});v=r&&!r.error?r.data:null;}catch(e){}
+  _payGo=false;if(!authUser||authUser.id!==owner)return;
+  if(v&&v.state==='ok'&&v.done){_payPage.promo=null;_payPage.promoOpen=false;_payPage.promoText='';_payPage.promoMsg='';toast('Pro is open until '+payDay(v.paid_until)+'.');_pay.busy=null;await payRefresh();if(curView==='plans')navTo('data');return;}
+  if(v&&v.state==='ok'&&(v.kind==='percent'||v.kind==='days')&&Number.isInteger(v.value)){_payPage.promo={code,kind:v.kind,value:v.value,plan:v.plan||null};if(v.plan)_payPage.pick=v.plan;if(v.kind==='percent')_payPage.renew=false;say('');return;}
+  if(use)_payPage.promo=null;_payPage.promoOpen=true;say(v&&PAY_PROMO[v.state]||'The code could not be checked. Please try again.');
+}
 function payEnds(){
   const box=$('planEnds');if(!box)return;
-  const left=_pay.until?Date.parse(_pay.until)-Date.now():0,show=payReader()&&!payLocked()&&!_pay.renew&&left>0&&left<172800000;
+  const left=_pay.until?Date.parse(_pay.until)-Date.now():0,show=payReader()&&!payLocked()&&!_pay.renew&&left>0&&left<=payWarn()*864e5;
   box.classList.toggle('hidden',!show);if(!show){box.innerHTML='';return;}
   const d=new Date(_pay.until),t=new Date(),same=d.toDateString()===t.toDateString(),tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1).toDateString()===d.toDateString();
-  box.innerHTML='<div class="card"><div class="setrow" style="border:0;padding:0"><div class="setleft"><div class="sl">Your Pro plan ends '+(same?'today':tm?'tomorrow':'on '+escapeHtml(payDay(_pay.until)))+'</div></div><button type="button" class="btn gold" data-payopen style="min-height:44px">Add days</button></div></div>';
+  box.innerHTML='<div class="card"><div class="setrow" style="border:0;padding:0"><div class="setleft"><div class="sl">Your Pro plan ends '+(same?'today':tm?'tomorrow':'on '+escapeHtml(payDay(_pay.until)))+'</div><div class="subnote" style="margin-top:2px">It does not renew by itself.</div></div><button type="button" class="btn gold" data-payopen style="min-height:44px">Add days</button></div></div>';
   payBind(box);
 }
 /* What the longer plan saves against the weekly price for the same days, rounded DOWN to a full thousand, so it can never claim too much. */
@@ -22195,7 +22262,7 @@ function paySaving(p){
   return Math.max(0,Math.floor((w.price_kobo*p.days/w.days-p.price_kobo)/100000)*100000);
 }
 function payFine(p){
-  return p&&_payPage.renew?payMoney(p.price_kobo)+' now, then '+payMoney(p.price_kobo)+' every '+(p.code==='weekly'?'week':'month')+' until you cancel. You pay on Paystack’s secure page.':'One payment. It does not renew by itself. Card, bank transfer or USSD, on Paystack’s secure page.';
+  return p&&_payPage.renew&&!payCut(p)?payMoney(p.price_kobo)+' now, then '+payMoney(p.price_kobo)+' every '+(p.code==='weekly'?'week':'month')+' until you cancel. You pay on Paystack’s secure page.':'One payment. It does not renew by itself. Card, bank transfer or USSD, on Paystack’s secure page.';
 }
 function payPicked(){return _pay.plans.find(p=>p.code===_payPage.pick)||_pay.plans[_pay.plans.length-1]||null;}
 const PAY_GAINS=[['Live scores and results',1],['Today’s Safe card',1],['Value card, 5 odds and up',0],['Bold card, 10 odds and up',0],['Banker of the day',0],['Tips for every match',0],['Match analysis',0],['Slip generator',0]];
@@ -22203,23 +22270,25 @@ function renderPlans(){
   const box=$('plansBox');if(!box)return;
   if(payReader()&&_pay.renew){box.innerHTML='<div class="card"><div class="sl">Your plan renews by itself.</div><div class="subnote">You can cancel it in More.</div></div>';return;}
   if(!payReader()){box.innerHTML='<div class="card"><div class="sl">Nothing to buy on this account.</div></div>';return;}
+  if(_payPage.mode==='off'){if(_pay.until&&Date.parse(_pay.until)>Date.now()){renderPlansOff(box);return;}_payPage.mode='offer';}
   if(_payPage.mode==='stay'){renderPlansStay(box);return;}
   const pick=payPicked(),plans=_pay.plans.slice().reverse();
   box.innerHTML='<div class="pwhero"><div class="pwstar" aria-hidden="true">★</div><h2>MatchMind Pro</h2><p>Every card. Every tip. Every match.</p></div>'
     +(pick?'<div class="pwplans" role="radiogroup" aria-label="Plans">'+plans.map(p=>{const sv=paySaving(p),on=p.code===pick.code;
-      return '<button type="button" role="radio" aria-checked="'+on+'" class="pwplan'+(on?' on':'')+'" data-paypick="'+p.code+'">'+(sv?'<span class="pwsave">Save '+payMoney(sv)+'</span>':'')+'<span class="pwname">'+escapeHtml(p.name)+'</span><span class="pwprice">'+payMoney(p.price_kobo)+'</span><span class="pwdays">'+p.days+' days</span></button>';}).join('')+'</div>'
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="pwplan'+(on?' on':'')+'" data-paypick="'+p.code+'">'+(sv?'<span class="pwsave">Save '+payMoney(sv)+'</span>':'')+'<span class="pwname">'+escapeHtml(p.name)+'</span><span class="pwprice">'+(payCut(p)?'<s>'+payMoney(p.price_kobo)+'</s>':'')+payMoney(payPrice(p))+'</span><span class="pwdays">'+p.days+' days</span></button>';}).join('')+'</div>'
       :'<div class="card"><div class="sl">Plans are not on sale right now.</div></div>')
-    +(pick?'<button type="button" role="switch" aria-checked="'+_payPage.renew+'" class="pwsw" data-payrenew><span><b>Renew automatically</b><small>Card only. Cancel any time in More.</small></span><i aria-hidden="true"></i></button>':'')
-    +(pick?'<button type="button" class="btn gold pwgo" data-payplan="'+pick.code+'">Get '+escapeHtml(pick.name)+' · '+payMoney(pick.price_kobo)+'</button>':'')
+    +(pick&&!payCut(pick)?'<button type="button" role="switch" aria-checked="'+_payPage.renew+'" class="pwsw" data-payrenew><span><b>Renew automatically</b><small>Card only. Cancel any time in More.</small></span><i aria-hidden="true"></i></button>':'')
+    +(pick?'<button type="button" class="btn gold pwgo" data-payplan="'+pick.code+'">Get '+escapeHtml(pick.name)+' · '+payMoney(payPrice(pick))+'</button>':'')
     +'<div class="status" id="planStatus" role="status" aria-live="polite"></div>'
     +'<div class="subnote pwfine" style="margin-bottom:14px">'+payFine(pick)+'</div>'
+    +(pick?payPromoHtml():'')
     +'<div class="card pwtable"><div class="pwrow pwhead"><span>What you get</span><b>Free</b><b class="pwpro">Pro</b></div>'
     +PAY_GAINS.map(([t,f])=>'<div class="pwrow"><span>'+t+'</span><b>'+(f?'<i aria-label="Yes">✓</i>':'<u aria-label="No">–</u>')+'</b><b class="pwpro"><i aria-label="Yes">✓</i></b></div>').join('')+'</div>'
     +'<button type="button" class="btn pwno" data-payno>Not now</button>';
   box.querySelectorAll('[data-paypick]').forEach(b=>b.addEventListener('click',()=>{_payPage.pick=b.dataset.paypick;renderPlans();const f=$('plansBox').querySelector('[data-paypick="'+_payPage.pick+'"]');if(f)f.focus({preventScroll:true});}));
   box.querySelectorAll('[data-payplan]').forEach(b=>b.addEventListener('click',()=>payStart(b.dataset.payplan)));
   box.querySelectorAll('[data-payrenew]').forEach(b=>b.addEventListener('click',()=>{_payPage.renew=!_payPage.renew;renderPlans();const f=$('plansBox').querySelector('[data-payrenew]');if(f)f.focus({preventScroll:true});}));
-  box.querySelectorAll('[data-payno]').forEach(b=>b.addEventListener('click',payStay));
+  box.querySelectorAll('[data-payno]').forEach(b=>b.addEventListener('click',payStay));payPromoBind(box);
 }
 /* Profit (Ken, 2 Jan 2027): the same stake on every settled card at the odds it was issued at, a refunded match taken out. */
 /* By month (Ken, 2 Jan 2027): the last full calendar month, so the figure is settled and moves on by itself. */
@@ -22247,7 +22316,7 @@ function renderPlansStay(box){
   box.innerHTML='<div class="pwhero"><div class="pwstar" aria-hidden="true">★</div><h2>'+(_payPage.left?'Payment not finished':'Before you go')+'</h2><p>'+(_payPage.left?'Your plan is still waiting for you.':'This is what stays closed today.')+'</p></div>'
     +'<div class="card pwmiss">'+PAY_GAINS.filter(g=>!g[1]).map(g=>'<div><span aria-hidden="true">🔒</span> '+g[0]+'</div>').join('')+'</div>'
     +(rec?'<div class="card"><div class="pwbig"><strong>'+payPct(best.pct)+'</strong><span>profit on '+best.n+' cards in '+escapeHtml(payMonth().name)+'</span></div>'+rec.map(x=>'<div class="pwrec"><div><b>'+x.n+'</b><small>'+x.won+' of '+x.all+' won</small></div><strong class="'+(x.pct>0?'up':'')+'">'+payPct(x.pct)+'</strong></div>').join('')+'<div class="subnote" style="margin-top:8px">Same stake on every card. Past results do not promise a win.</div></div>':'')
-    +(pick?'<button type="button" class="btn gold pwgo" data-payplan="'+pick.code+'">Get '+escapeHtml(pick.name)+' · '+payMoney(pick.price_kobo)+'</button>':'')
+    +(pick?'<button type="button" class="btn gold pwgo" data-payplan="'+pick.code+'">Get '+escapeHtml(pick.name)+' · '+payMoney(payPrice(pick))+'</button>':'')
     +'<div class="status" id="planStatus" role="status" aria-live="polite"></div>'
     +'<div class="subnote pwfine">'+payFine(pick)+'</div>'
     +'<button type="button" class="btn pwno" data-payleave>Stay on Free</button>';
@@ -22263,11 +22332,12 @@ async function payStart(code){
   if(_payGo||!authUser)return;_payGo=true;const owner=authUser.id,st=m=>{const e=$('planStatus');if(e)e.textContent=m;};
   document.querySelectorAll('[data-payplan]').forEach(b=>{b.disabled=true;});st('Opening Paystack…');
   try{
-    const r=await payCall(_payPage.renew?{action:'start',plan:code,renew:true}:{action:'start',plan:code});
+    const cut=payCut(_pay.plans.find(p=>p.code===code)),r=await payCall(cut?{action:'start',plan:code,promo:cut.code}:_payPage.renew?{action:'start',plan:code,renew:true}:{action:'start',plan:code});
     if(!authUser||authUser.id!==owner)return;
     if(r&&r.ok&&/^https:\/\/checkout\.paystack\.com\//.test(r.url)&&/^mm-[a-f0-9]{32}$/.test(r.reference)){
       try{localStorage.setItem(PAY_REF_KEY,JSON.stringify({r:r.reference,o:owner,t:Date.now()}));sessionStorage.setItem('mm_pay_left','1');}catch(e){}
       payLeave(r.url);return;}
+    if(r&&/^promo_/.test(r.state)){_payPage.promo=null;_payPage.promoOpen=true;_payPage.promoMsg=PAY_PROMO[r.state.slice(6)]||PAY_PROMO.bad;renderPlans();return;}
     st(r&&r.state==='too_many'?'Too many tries. Please wait an hour.':r&&r.state==='age'?'Confirm your age first.':r&&r.state==='renewing'?'Your plan already renews by itself.':'Payment could not start. Nothing was charged.');
   }catch(e){st('Payment could not start. Nothing was charged.');}
   finally{_payGo=false;document.querySelectorAll('[data-payplan]').forEach(b=>{b.disabled=false;});}
@@ -27361,7 +27431,7 @@ function recordMarketsHtml(){
    The EU representative question is NOT RAISED on any page: Ken has ruled out a caveat either way
    and no name or address exists to print, so the honest position is silence rather than a sentence
    in either direction. */
-const LEGAL_VERSION = '1.5';
+const LEGAL_VERSION = '1.6';
 const LEGAL_UPDATED = '2 January 2027';
 /* THE THREE FIGURES, MEASURED AND DATED. `wo13-gap.js`, run 2026-10-17 20:28 UTC, GET only, over
    the record's own population: `engineRecordPayload`'s rows from the record's own start, graded by
@@ -27436,7 +27506,7 @@ const LEGAL_PAGES = {
 <h3>9. Data from third parties</h3>
 <p>Results, fixtures and bookmakers’ odds come from API-Football. We don’t control that data and we are not responsible for errors in it. Where a provider’s figure later turns out to be wrong, the published record keeps what was published rather than being rewritten.</p>
 <h3>10. Availability, changes, and ending the service</h3>
-<p>Scores, past results and the daily Safe card are free. The other cards, match tips and the slip generator may need a paid plan. The price and the number of days are shown in the app before you pay. A payment opens the plan for that number of days and does not renew by itself, unless you switch on automatic renewal. If you do, the same card is charged the price shown every week or every month until you cancel in More. Cancelling stops the next charge, and the plan stays open to the end of the days already paid for. Deleting your account also cancels the renewal. If a payment goes wrong, write to us. Nothing here limits a refund right the law gives you. The app may be unavailable at times, its features may change, and it may stop publishing forecasts or close entirely.</p>
+<p>Scores, past results and the daily Safe card are free. The other cards, match tips and the slip generator may need a paid plan. The price and the number of days are shown in the app before you pay. A payment opens the plan for that number of days and does not renew by itself, unless you switch on automatic renewal. If you do, the same card is charged the price shown every week or every month until you cancel in More. Cancelling stops the next charge, and the plan stays open to the end of the days already paid for. A plan that does not renew closes at its end unless you pay again; we try to remind you before that, but a missed reminder does not extend it. A promo code works once per account, on one payment, has no cash value and may end at any time. Deleting your account also cancels the renewal. If a payment goes wrong, write to us. Nothing here limits a refund right the law gives you. The app may be unavailable at times, its features may change, and it may stop publishing forecasts or close entirely.</p>
 <p>We may amend these terms. The version number and date at the foot of this page identify the text that applies. If you carry on using the app after a change, you accept the amended terms. We may suspend or close an account that breaches clause 7.</p>
 <h3>11. Liability</h3>
 <p>Nothing in these terms excludes or limits our liability for death or personal injury caused by negligence, for fraud or fraudulent misrepresentation, or for any other liability that cannot lawfully be excluded or limited.</p>
@@ -27464,7 +27534,7 @@ const LEGAL_PAGES = {
 <li><b>If you sign in with Google</b>, the name, email address, profile picture and Google account identifier that Google shares with us, to create your account and sign you in. Basis: performance of our contract with you. Google handles the sign-in on its own pages, under its own terms and privacy policy.</li>
 <li><b>Your year of birth and whether you passed the 18+ check</b>, so that only adults can use Analysis, Tips and Favourites. The full date of birth is checked on our server and not kept. If the check is not passed, only that fact is kept, with no date, so that the account cannot try again. Basis: our legitimate interest in keeping the app for adults. <b>Retained</b> while the account exists.</li>
 <li><b>Your favourites and your own copy of the prediction record</b>, so that they appear on your other devices. Basis: performance of our contract with you. <b>Account-deletion requests</b> and their verification limits are described in clause 8; device copies are retained.</li>
-<li><b>Your notification registration</b>, only if you switch notifications on. That is the push address your browser issues, its two encryption keys, which of the three alert types you chose, and your time zone. Basis: your consent (Article 6(1)(a)), which you can withdraw at any time. <b>Retained</b> until you switch notifications off; account-deletion requests have the verification limits described in clause 8. A record of which alerts have already been sent is kept for 7 days to prevent a repeat, then deleted.</li>
+<li><b>Your notification registration</b>, only if you switch notifications on. That is the push address your browser issues, its two encryption keys, which of the three alert types you chose, and your time zone. It also carries reminders that your plan is ending and occasional messages about the app. Basis: your consent (Article 6(1)(a)), which you can withdraw at any time. <b>Retained</b> until you switch notifications off; account-deletion requests have the verification limits described in clause 8. A record of which alerts have already been sent is kept for 7 days to prevent a repeat, then deleted.</li>
 <li><b>Your plan and payments</b>, only if you buy a plan: which plan, the amount, the date, the payment reference, when the plan ends and whether it renews. Card and bank details are typed on Paystack’s page and never reach us. Basis: performance of our contract with you. <b>Retained</b> after an account is deleted only as a payment record that no longer names you.</li>
 <li><b>A count of AI write-ups you have requested</b>, only if you use that feature, to apply the shared allowance. Basis: your consent. <b>Account-deletion requests</b> and their verification limits are described in clause 8.</li>
 </ul>
@@ -29962,6 +30032,7 @@ document.querySelectorAll('[data-nt]').forEach(b=>b.addEventListener('click', as
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev=>{
   const d = ev.data || {};
   if(d.mm === 'open-fixture' && d.fxid) try{ openFixtureById(+d.fxid); }catch(e){}
+  if(d.mm === 'open-plans') try{ if(payReader()) payOpen(); }catch(e){}   // build 405
 });
 $('langSel').addEventListener('change', ()=>{
   prefs.lang = $('langSel').value==='en' ? '' : $('langSel').value;

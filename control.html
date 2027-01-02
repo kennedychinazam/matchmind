@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; style-src 'unsafe-inline'; img-src 'self'; connect-src https://toqfdrcjzwnlydqekude.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>MatchMind control room</title>
+<link rel="icon" href="./icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#070c18;--card:#111a2e;--card2:#182339;--line:#26344f;--text:#eef3fc;--muted:#9fb0cd;--gold:#f6c344;--gold2:#ffd966;--ok:#4ade80;--bad:#f87171;--ink:#1a1405}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#eef1f8;--card:#fff;--card2:#f1f4fb;--line:#d8dfec;--text:#101a30;--muted:#566481;--gold:#c9920f;--gold2:#e6a91a;--ok:#117a3d;--bad:#b91c1c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:12px;margin:4px 0 16px}header h1{flex:1;margin:0;font-size:1.3rem;font-weight:900;letter-spacing:-.02em}header a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font-weight:700;text-decoration:none}
+nav{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 16px;padding:2px 16px 6px;scrollbar-width:none}nav button{flex:none;min-height:42px;padding:0 15px;border:1px solid var(--line);border-radius:21px;background:var(--card);color:var(--muted);font:inherit;font-weight:700;cursor:pointer}nav button[aria-current=page]{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent;color:var(--ink)}
+section{margin:0 0 14px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}h2{margin:0 0 10px;font-size:1rem;font-weight:800}p{margin:0 0 10px;color:var(--muted)}
+.pulse{display:flex;gap:14px;align-items:flex-start;border-color:var(--gold)}.pulse>i{flex:none;width:14px;height:14px;margin-top:6px;border-radius:50%;background:var(--ok)}.pulse.warn>i{background:var(--gold)}.pulse strong{display:block;font-size:1.25rem;font-weight:900;letter-spacing:-.02em}.pulse ul{margin:8px 0 0;padding:0;list-style:none}.pulse li{padding:5px 0;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 14px}.nums div{padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.nums b{display:block;font-size:1.5rem;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.nums span{color:var(--muted);font-size:.84rem;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}.row>div{flex:1;min-width:0}.row b{display:block;overflow-wrap:anywhere}.row small{display:block;color:var(--muted);font-size:.84rem}.row>span{flex:none;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;margin:4px 6px 0 0;padding:2px 9px;border-radius:10px;background:var(--card2);font-size:.76rem;font-weight:800}.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}.tag.gold{color:var(--ink);background:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}button.b{min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--text);font:inherit;font-weight:700;cursor:pointer}button.g{border-color:transparent;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--ink);font-weight:800}button.r{color:var(--bad)}button:disabled{opacity:.5;cursor:default}
+label{display:block;margin:0 0 10px;color:var(--muted);font-size:.84rem;font-weight:700}input,select,textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--text);font:inherit;font-size:16px}textarea{min-height:84px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{position:relative;flex:none;width:50px;height:44px;border:0;background:none;cursor:pointer}.sw:before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:var(--line)}.sw:after{content:"";position:absolute;top:11px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked=true]:before{background:var(--gold)}.sw[aria-checked=true]:after{left:25px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}dialog{width:min(430px,calc(100vw - 32px));padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text)}dialog::backdrop{background:rgba(0,0,0,.6)}dialog p{color:var(--text)}#say{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);transform:translateX(-50%);padding:12px 18px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:700}#say:empty{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Control room</h1><a href="./">‹ App</a></header>
+  <nav id="tabs" aria-label="Sections" hidden></nav>
+  <div id="page" aria-live="polite"><section><p>Opening…</p></section></div>
+</main>
+<dialog id="ask"><h2 id="askT"></h2><p id="askB"></p><div class="acts"><button class="b" id="askNo">Go back</button><button class="b g" id="askYes"></button></div></dialog>
+<div id="say" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="./control.js"></script>
+</body>
+</html>
